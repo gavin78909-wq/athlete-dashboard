@@ -22,6 +22,7 @@ r1 = lambda x, n=1: None if x is None else round(x, n)
 # ---- fresh Garmin reads
 acts = get("/activitylist-service/activities/search/activities", {"start": 0, "limit": 60})
 sleep = get("/sleep-service/sleep/dailySleepSummariesByDate", {"startDate": d(13), "endDate": str(TODAY)}) or []
+sleep = [s for s in sleep if isinstance(s, dict) and s.get("calendarDate")]  # Garmin can return a placeholder with no date
 dsum = (get("/usersummary-service/v2/dailysummaries", {"startDate": d(13), "endDate": str(TODAY)}) or {}).get("data", [])
 zones = [z for z in get("/biometric-service/heartRateZones/v2") if z["sport"] == "DEFAULT"][0]
 
