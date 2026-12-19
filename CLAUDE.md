@@ -1,7 +1,7 @@
 # Athlete dashboard: instructions for Claude
 
 This repository turns one person's Garmin data into a glass-style training dashboard: Today, Health, Train,
-Race, Galaxy and Sources screens. The person you are talking to owns this copy. Set it up for them, then keep it
+Race and Me tabs (Me holds the profile, the galaxy map and the data sources). The person you are talking to owns this copy. Set it up for them, then keep it
 fresh every day.
 
 ## What is here
@@ -56,7 +56,7 @@ Ask one short question at a time, and skip anything they already told you.
 5. **Build.** `export DASH_WORK=$HOME/.dash-work` and run `OUTPUT=plain bash tools/refresh.sh` (first run takes
    a few minutes while it downloads a year of activities). On a Garmin 401/403 at the token step the key is wrong
    or expired: say so plainly. Look at the result before publishing: open `dashboard.html` with Playwright at
-   1440 and 400 px wide, check every screen (`#today #health #workouts #race #galaxy #sources`) for errors.
+   1440 and 400 px wide, check every screen (`#today #health #workouts #race #me`) for errors.
 6. **Publish** `dashboard.html` as a private Claude artifact, with the photos as supporting files:
    `files` = every file in `bg/` at the same path (`bg/nyc.jpg`, `bg/nyc-t.jpg`, ...). Note the artifact URL.
 7. **Save the setup.** Commit `tools/config.json` and push, so later sessions have it. Nothing else.
