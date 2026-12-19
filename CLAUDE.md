@@ -15,8 +15,8 @@ fresh every day. If they ask for the iPhone widgets too, do step 9.
 - `tools/refresh.sh`: runs all of the above. `tools/config.json` is the athlete's own settings (you create it).
 - `tools/make_demo.py`: sample data for the public demo. Not used for a real setup.
 - `bg/`: background photos (Unsplash) and their `-t.jpg` thumbnails.
-- `tools/widget_data.py`: turns `data.json` into the small data files of the 5 iPhone widgets.
-- `widgets/<name>/`: the 5 iPhone widgets (readiness, week, today, race, lifting): `widget.js`, `widget.json`,
+- `tools/widget_data.py`: turns `data.json` into the small data files of the 6 iPhone widgets.
+- `widgets/<name>/`: the 6 iPhone widgets (readiness, week, today, race, lifting, run): `widget.js`, `widget.json`,
   `look.json` and a sample `data.json`. Starting points for the iphone-widget-builder skill, not finished artifacts.
 - `docs/`: the public landing page and demo (GitHub Pages). Sample data only. Not part of a personal setup.
 
@@ -27,6 +27,8 @@ fresh every day. If they ask for the iPhone widgets too, do step 9.
 - Keep every source label and the Garmin attribution ("Derived in part from Garmin device data" with the device name).
 - `data.json`, `dashboard.html` and the work folder hold health data: never commit them (`.gitignore` covers them).
 - The dashboard artifact stays private. Don't share it or change who can open it; the person does that from its Share menu.
+- `$DASH_WORK/route_center.json` holds where the latest run was. It feeds only the Last run widget's map: never put it
+  in `data.json`, the dashboard, a public site or the repository. The first and last 500 m of every route stay trimmed.
 
 ## First-time setup
 
@@ -73,11 +75,12 @@ Ask one short question at a time, and skip anything they already told you.
    readiness verdict and this week's miles against target.
 9. **iPhone widgets** (if they want them and have an iPhone with iOS 26.4 or later and the Claude app). Run
    `python3 tools/widget_data.py $DASH_WORK/data.json $DASH_WORK/widget/data.json`: it writes the readiness file
-   there and one folder each for `week`, `today`, `lifting` (skip it without a lifting app) and `race`. For each
+   there and one folder each for `week`, `today`, `lifting` (skip it without a lifting app), `race` and `run`. For each
    widget, load the `iphone-widget-builder` skill and follow it as a CHANGE of the files in `widgets/<name>/`: copy
    `widget.js`, `widget.json` and `look.json` into a new folder with the file tool, put that widget's file from
    `$DASH_WORK/widget` in as `data.json`, change the `prompt` in widget.json to their own words, run its checks
-   and publish it as a new private widget artifact. Keep the glass look (East River photo, green and amber). Set the race constants at the top of
+   and publish it as a new private widget artifact. Keep the glass look (East River photo, green and amber). The `run` widget (Last run) draws the route on a dark street map from `server.arcgisonline.com`: keep that
+   host and the "© Esri · OSM" credit, and tell them to tap Allow on its card. Set the race constants at the top of
    `widgets/race/widget.js` and `widgets/readiness/widget.js` to their race.
    In widget.json set the routine row's `cron` to their refresh time and zone. Do not make a scheduled task per
    widget: add to the daily refresh (step 8) that, after a good build, it runs `tools/widget_data.py` and

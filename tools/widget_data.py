@@ -112,3 +112,36 @@ save("today", {
     "stepsGoal": st.get("goal") or 0, "stepsYesterday": st.get("yesterday") or 0,
     "sleepH": sl.get("total_h") or 0, "sleepGoalH": 7,
 })
+lr = d.get("last_run") or {}
+def shape(pts, n=120):
+    # route in metres from its own centre (no real coordinates) -> 0..1 square, north up, at most n points
+    pts = [p for p in pts if isinstance(p, (list, tuple)) and len(p) == 2]
+    if len(pts) < 2: return []
+    step = max(1, -(-len(pts) // n)); pts = pts[::step] + ([pts[-1]] if (len(pts) - 1) % step else [])
+    xs, ys = [p[0] for p in pts], [p[1] for p in pts]
+    x0, x1, y0, y1 = min(xs), max(xs), min(ys), max(ys); span = max(x1 - x0, y1 - y0, 1)
+    return [[round((x - x0 + (span - (x1 - x0)) / 2) / span, 3), round((y1 - y + (span - (y1 - y0)) / 2) / span, 3)] for x, y in pts]
+def world_path(pts, n=120):
+    # the route as Web Mercator world fractions (0..1), for the Last run widget's map. Needs the private route_center.json
+    try: c = json.load(open(os.path.join(os.path.dirname(os.path.abspath(src)), "route_center.json")))
+    except Exception: return []
+    import math
+    pts = [p for p in pts if isinstance(p, (list, tuple)) and len(p) == 2]
+    if len(pts) < 2: return []
+    step = max(1, -(-len(pts) // n)); pts = pts[::step] + ([pts[-1]] if (len(pts) - 1) % step else [])
+    kx = 111320 * math.cos(math.radians(c["lat"])); out = []
+    for x, y in pts:
+        lat, lon = c["lat"] + y / 110540, c["lon"] + x / kx; s_ = math.sin(math.radians(lat))
+        out.append([round((lon + 180) / 360, 8), round(0.5 - math.log((1 + s_) / (1 - s_)) / (4 * math.pi), 8)])
+    return out
+runs = [x for x in (d.get("sessions") or []) if x.get("sport") == "Run"][:6]
+if not runs:   # no session list (demo data): newest runs from the galaxy list
+    runs = [{"date": x.get("d", ""), "mi": x.get("mi"), "min": x.get("min")} for x in reversed(d.get("universe") or []) if x.get("s") == "run"][:6]
+save("run", {
+    "date": lr.get("date", ""), "time": lr.get("time") or "", "name": (lr.get("name") or "Run")[:28], "kind": lr.get("kind") or "",
+    "mi": lr.get("mi") or 0, "min": lr.get("min") or 0, "pace": lr.get("pace") or "", "hr": round(lr.get("hr") or 0), "gainFt": lr.get("gain_ft") or 0,
+    "te": lr.get("te") or 0, "zones": [round(z or 0, 1) for z in (lr.get("zones_min") or [])][:5],
+    "route": shape(lr.get("route") or []),
+    "world": world_path(lr.get("route") or []),
+    "recent": [{"date": x.get("date", ""), "mi": round(x.get("mi") or 0, 2), "min": round(x.get("min") or 0)} for x in runs],
+})

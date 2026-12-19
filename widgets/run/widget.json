@@ -1,0 +1,42 @@
+{
+ "harness": "1.1",
+ "name": "Last run",
+ "prompt": "My latest run from my training dashboard: a GPS map of the route as the background, with miles, pace, time and recent runs on frosted glass panes over it for a 3D effect. Green and amber like the dashboard.",
+ "look": {
+  "level": 3,
+  "style": "Map with glass panes",
+  "idea": "Where and how far my last run went",
+  "hero": "The run on a dark street map, miles on a floating glass pane",
+  "archetype": "picture",
+  "palette": "dark gray street map under navy scrim #0B1120, frosted white panes, white ink, green #62D28D route",
+  "type": "rounded"
+ },
+ "hosts": [
+  "server.arcgisonline.com"
+ ],
+ "location": false,
+ "settings": [],
+ "connector": null,
+ "feed": true,
+ "updates": [
+  {
+   "kind": "routine",
+   "origin": "inferred",
+   "words": "daily dashboard refresh",
+   "cron": "CRON_TZ=America/New_York 38 8 * * *",
+   "when": "every morning at about 8:40",
+   "reads": [],
+   "most": {
+    "recent": 12,
+    "route": 120,
+    "world": 120,
+    "zones": 5
+   }
+  },
+  {
+   "kind": "clock",
+   "origin": "inferred",
+   "every": 1440
+  }
+ ]
+}

@@ -43,6 +43,7 @@ lat0 = sum(p[0] for p in keep) / len(keep); lon0 = sum(p[1] for p in keep) / len
 kx = 111320 * math.cos(math.radians(lat0))
 xy = [(round((p[1] - lon0) * kx), round((p[0] - lat0) * 110540)) for p in keep]   # metres from the route's own centre: no absolute coordinates kept
 step = max(1, len(xy) // 300); route = xy[::step] + [xy[-1]]
+json.dump({"lat": round(lat0, 5), "lon": round(lon0, 5), "activity": str(gps["activityId"])}, open(f"{G}/route_center.json", "w"))   # private, for the Last run widget's map only: never in data.json or the site
 
 # ---- today
 runs = O("runs"); lr = runs[-1]
