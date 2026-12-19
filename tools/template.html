@@ -316,7 +316,8 @@ nav.tabs a[aria-current=page]:has(.av)::after{display:none}
     el.style.backgroundImage = id === 'sky' ? 'linear-gradient(180deg,#070b14,#172238)' : url ? 'url("' + url + '")' : '';
     r.dataset.bg = id;
   };
-  window.__setBg(g('dash-bg') || 'nyc');
+  var bg = g('dash-bg'); if (!bg || (bg === 'nyc' && !g('dash-bg-v2'))) { bg = 'east-river'; try { localStorage.setItem('dash-bg-v2', '1'); } catch (e) {} }
+  window.__setBg(bg);
 })();
 </script>
 
@@ -842,7 +843,7 @@ function initGalaxy() {
 
 /* ---------- customize ---------- */
 const STYLES = [['glass', 'Glass'], ['calm', 'Calm'], ['editorial', 'Editorial'], ['night', 'Night'], ['kinetic', 'Kinetic']];
-const BGS = [['nyc', 'NYC dusk'], ['nyc-day', 'NYC day'], ['alps', 'Alps'], ['stars', 'Milky Way'], ['forest', 'Forest'], ['sky', 'Night sky']];
+const BGS = [['east-river', 'East River sunset'], ['nyc', 'NYC dusk'], ['nyc-day', 'NYC day'], ['alps', 'Alps'], ['stars', 'Milky Way'], ['forest', 'Forest'], ['sky', 'Night sky']];
 function setStyle(s) { document.documentElement.dataset.style = s; store.set('dash-style', s); $$('[data-style-pick]').forEach(b => b.setAttribute('aria-pressed', b.dataset.stylePick === s)); if (GX.recolor) GX.recolor(); sky(); }
 function setBg(id) { window.__setBg(id); store.set('dash-bg', id); if (document.documentElement.dataset.style !== 'glass') setStyle('glass'); $$('button[data-bg]').forEach(b => b.setAttribute('aria-pressed', b.dataset.bg === id)); sky(); }
 const stylePills = () => STYLES.map(s => `<button data-style-pick="${s[0]}" aria-pressed="${document.documentElement.dataset.style === s[0]}">${s[1]}</button>`).join('');
