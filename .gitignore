@@ -1,0 +1,12 @@
+.DS_Store
+node_modules
+.env*
+.vercel
+data.json
+dashboard.html
+index.html
+passcode.txt
+tools/lock.json
+.dash-work
+work/
+__pycache__/

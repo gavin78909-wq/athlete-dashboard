@@ -1,0 +1,94 @@
+{
+ "timezone": "America/New_York",
+ "refresh_time": "7:30 AM",
+ "locked": false,
+ "goal": {
+  "race": "Sample Ridge 50K",
+  "title": "Sample Ridge 50K",
+  "long": "Sample Ridge 50K, 31 miles · Example State Park",
+  "date": "2027-03-13",
+  "distance_mi": 31.1,
+  "set_on": "2027-01-03",
+  "strength_per_week": 2,
+  "start": "7:00 AM",
+  "facts": [
+   [
+    "3 × 10.4 mi",
+    "loops"
+   ],
+   [
+    "~4 mi",
+    "between aid"
+   ],
+   [
+    "7:00 AM",
+    "start"
+   ],
+   [
+    "9 h",
+    "time limit"
+   ]
+  ],
+  "facts_source": "Course and cutoffs: race website. Race-day pacing: your plan.",
+  "plan_note": "10-week build from a half marathon to a trail 50K"
+ },
+ "previous_race": {
+  "name": "Half marathon",
+  "date": "2026-12-20",
+  "result": "1:38:12",
+  "dist_mi": 13.1
+ },
+ "places": [
+  [
+   40.4,
+   41.0,
+   "NYC area"
+  ]
+ ],
+ "lift_log": null,
+ "gaps": [
+  [
+   "Body weight",
+   "No weigh-ins on Garmin, so there is no weight card."
+  ],
+  [
+   "Nutrition",
+   "No food log, so there is no nutrition screen."
+  ]
+ ],
+ "plan": [
+  {
+   "week_end": "2027-01-09",
+   "phase": "Base",
+   "lo": 22,
+   "hi": 26,
+   "long_lo": 9,
+   "long_hi": 10,
+   "strength": "Full body x2",
+   "lifts": 2,
+   "focus": "Mostly easy miles. One long run on trails or hills."
+  },
+  {
+   "week_end": "2027-01-16",
+   "phase": "Base",
+   "lo": 26,
+   "hi": 30,
+   "long_lo": 11,
+   "long_hi": 12,
+   "strength": "Full body x2",
+   "lifts": 2,
+   "focus": "Mostly easy miles. One long run on trails or hills."
+  },
+  {
+   "week_end": "2027-03-13",
+   "phase": "Race week",
+   "lo": 40,
+   "hi": 44,
+   "long_lo": 31,
+   "long_hi": 31.1,
+   "strength": "Mobility only",
+   "lifts": 0,
+   "focus": "Race Saturday. Start slower than feels right, eat from the first hour."
+  }
+ ]
+}
