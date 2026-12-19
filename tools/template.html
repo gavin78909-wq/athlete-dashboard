@@ -226,6 +226,44 @@ g[data-open]{cursor:pointer}g[data-open]:hover .bar2{fill:var(--acc);opacity:1!i
 .rip{position:fixed;z-index:40;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;border:1.5px solid var(--acc);pointer-events:none;animation:rip .55s ease-out forwards}
 @keyframes rip{to{transform:scale(7);opacity:0}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* ---- HUD layer ---- */
+#boot{position:fixed;inset:0;z-index:60;display:grid;place-content:center;justify-items:center;background:radial-gradient(circle at 50% 42%,#14203a,#05070c 70%);color:#fff;font:500 13px/1.7 var(--f);transition:opacity .55s ease,visibility .55s;cursor:pointer;padding:16px}
+#boot.out{opacity:0;visibility:hidden}
+#boot svg{width:min(200px,50vw);height:auto;overflow:visible}
+#boot .log{margin-top:22px;min-height:9em;letter-spacing:.12em;text-transform:uppercase;color:rgba(255,255,255,.72);text-align:center;font-size:12px}
+#boot .log div{animation:fadein .3s ease backwards}#boot .log b{color:#8fb0ff;font-weight:700}
+#boot .skip{position:absolute;bottom:calc(20px + env(safe-area-inset-bottom,0px));font-size:12px;color:rgba(255,255,255,.45);letter-spacing:.1em;text-transform:uppercase}
+.spin{transform-box:view-box;transform-origin:100px 100px;animation:spin 18s linear infinite}.spin.rev{animation-direction:reverse;animation-duration:26s}.spin.fast{animation-duration:2.4s}
+@keyframes spin{to{transform:rotate(360deg)}}
+.ring .glow{display:none}:root[data-style=glass] .ring .glow,:root[data-style=night] .ring .glow{display:inline;animation:pulse 3.2s ease-in-out infinite}
+@keyframes pulse{50%{opacity:.45}}
+:root[data-style=glass] .ring .seg{filter:drop-shadow(0 0 5px rgba(140,170,255,.45))}
+:root[data-style=glass] .big,:root[data-style=glass] .ring .cc b,:root[data-style=glass] .navrace b{text-shadow:0 0 28px rgba(107,147,255,.45)}
+.card{position:relative}
+:root[data-style=glass] .card::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:0;transition:opacity .3s;background:radial-gradient(520px circle at var(--mx,50%) var(--my,50%),rgba(255,255,255,.09),transparent 42%)}
+:root[data-style=glass] .card:hover::after{opacity:1}
+:root[data-style=glass] .card:hover{box-shadow:0 0 0 1px color-mix(in srgb,var(--acc) 40%,transparent),0 18px 50px -18px rgba(70,110,255,.45)}
+.hud{margin-right:auto;display:flex;align-items:center;gap:10px;height:42px;padding:0 14px;border-radius:21px;font:600 13px var(--f);font-variant-numeric:tabular-nums;background:var(--card);border:1px solid var(--cb);-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur);letter-spacing:.04em}
+.hud .live{width:8px;height:8px;border-radius:50%;background:var(--good);box-shadow:0 0 0 0 var(--good);animation:live 2s infinite}
+@keyframes live{70%{box-shadow:0 0 0 7px transparent}100%{box-shadow:0 0 0 0 transparent}}
+.hud .sep{opacity:.35}.hud .tm{color:var(--acc)}
+.tminus{display:flex;gap:6px;margin-top:12px;font-variant-numeric:tabular-nums}
+.tminus span{display:flex;flex-direction:column;align-items:center;min-width:52px;padding:8px 6px;border-radius:12px;background:var(--soft);font:300 24px/1 var(--f);letter-spacing:-.02em}
+.tminus small{font:600 11px var(--f);color:var(--mut);margin-top:5px;letter-spacing:.08em;text-transform:uppercase}
+.kbtn kbd{font:600 12px var(--f);padding:2px 7px;border-radius:7px;background:var(--soft);border:1px solid var(--cb);color:var(--mut)}
+#scan{position:fixed;left:0;right:0;top:-30vh;height:30vh;z-index:15;pointer-events:none;background:linear-gradient(180deg,transparent,rgba(107,147,255,.07) 85%,rgba(140,170,255,.35) 99%,transparent);opacity:0}
+#scan.go{animation:scan .9s cubic-bezier(.4,.1,.3,1)}
+@keyframes scan{0%{opacity:1;transform:translateY(0)}100%{opacity:0;transform:translateY(135vh)}}
+.pal{width:min(100%,600px);padding:0;overflow:hidden;align-self:start;margin-top:10vh}
+.pal input{width:100%;border:0;border-bottom:1px solid var(--line);background:transparent;color:var(--ink);font:400 19px var(--f);padding:18px 20px;outline:none}
+.pal ul{list-style:none;margin:0;padding:8px;max-height:min(56vh,460px);overflow:auto}
+.pal li button{width:100%;display:flex;justify-content:space-between;gap:12px;align-items:center;padding:11px 12px;border-radius:12px;font-size:15px}
+.pal li button[aria-selected=true]{background:color-mix(in srgb,var(--acc) 26%,var(--soft))}
+.pal li small{color:var(--mut);font-size:13px;flex:none}
+.pal .empty{padding:14px 12px;color:var(--mut);font-size:15px}
+@media(max-width:860px){.hud .clk,.hud .sep,.kbtn kbd{display:none}.hud{padding:0 12px}}
+@media(max-width:420px){.kbtn .kl{display:none}}
 </style>
 
 <div id="bg"><canvas id="sky"></canvas></div>
@@ -259,6 +297,8 @@ g[data-open]{cursor:pointer}g[data-open]:hover .bar2{fill:var(--acc);opacity:1!i
 </nav>
 <main>
  <div class="bar">
+  <div class="hud" id="hud" aria-live="off"></div>
+  <button class="pbtn kbtn" id="palbtn" aria-label="Search the dashboard"><svg class="ic" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg><span class="kl">Search</span><kbd>/</kbd></button>
   <div class="styles" id="styles" role="group" aria-label="Style"></div>
   <button class="pbtn" id="custbtn"><svg class="ic" viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg>Customize</button>
  </div>
@@ -270,7 +310,7 @@ g[data-open]{cursor:pointer}g[data-open]:hover .bar2{fill:var(--acc);opacity:1!i
  <section class="screen" id="s-sources" hidden></section>
 </main>
 </div>
-<div id="tip" role="tooltip"></div>
+<div id="tip" role="tooltip"></div><i id="scan" aria-hidden="true"></i>
 <div id="ovroot"></div>
 
 <script>
@@ -493,7 +533,13 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape') closeSheet()
 /* ---------- TODAY ---------- */
 function ring(items) {
   const n = items.length, gap = 2.2, len = 100 / n - gap, col = {good: 'var(--good)', caution: 'var(--warn)', bad: 'var(--bad)'}, keys = ['hrv', 'rhr', 'sleep', 'load', 'easy'];
-  return `<svg viewBox="0 0 200 200" role="img" aria-label="Readiness signals"><circle cx="100" cy="100" r="84" fill="none" stroke="var(--soft)" stroke-width="16"/>
+  const ticks = Array.from({length: 72}, (_, i) => { const a = i / 72 * 6.2832, r0 = i % 6 ? 96 : 93; return `<line x1="${(100 + r0 * Math.cos(a)).toFixed(1)}" y1="${(100 + r0 * Math.sin(a)).toFixed(1)}" x2="${(100 + 99 * Math.cos(a)).toFixed(1)}" y2="${(100 + 99 * Math.sin(a)).toFixed(1)}"/>`; }).join('');
+  return `<svg viewBox="0 0 200 200" role="img" aria-label="Readiness signals" style="overflow:visible"><defs><radialGradient id="rglow"><stop offset="0" stop-color="var(--acc)" stop-opacity=".38"/><stop offset="1" stop-color="var(--acc)" stop-opacity="0"/></radialGradient></defs>
+    <circle class="glow" cx="100" cy="100" r="74" fill="url(#rglow)"/>
+    <g class="spin" stroke="var(--mut)" stroke-width="1" opacity=".55">${ticks}</g>
+    <circle class="spin rev" cx="100" cy="100" r="68" fill="none" stroke="var(--acc)" stroke-opacity=".55" stroke-width="1.2" stroke-dasharray="1.5 5.5"/>
+    <circle class="spin" cx="100" cy="100" r="64" fill="none" stroke="var(--acc)" stroke-opacity=".3" stroke-width="1" stroke-dasharray="40 60 12 90"/>
+    <circle cx="100" cy="100" r="84" fill="none" stroke="var(--soft)" stroke-width="16"/>
     ${items.map((it, i) => `<circle class="seg" data-open="m:${keys[i]}" data-tip="${esc(it.item)}|${esc(it.value)} · ${esc(it.status)}" style="animation-delay:${.1 + i * .09}s" cx="100" cy="100" r="84" fill="none" stroke="${col[it.status] || 'var(--mut)'}" stroke-width="16" pathLength="100" stroke-dasharray="${len} ${100 - len}" stroke-dashoffset="${-(i * 100 / n) - gap / 2}" transform="rotate(-90 100 100)"/>`).join('')}</svg>`;
 }
 function routeSvg(w, h) {
@@ -534,7 +580,7 @@ function todayScreen() {
   const liftCard = !ll ? '' : card('Latest lift', `<div class="mut t15">${fdw(ll.date)} · ${esc(ll.name)}</div><div class="row" style="margin-top:8px"><span class="big">${N(ll.volume_lb)}<small>lb</small></span></div>
      <div class="kv"><div><b>${ll.sets}</b><span>working sets</span></div><div><b>${ll.reps}</b><span>reps</span></div></div>
      <div style="margin-top:12px">${ll.exercises.map(e => `<div class="lr" style="grid-template-columns:minmax(0,1fr) auto"><span>${esc(e.name)}</span><span class="m r">${e.sets.map(s => `${s[0]}×${s[1]}`).join('  ')}</span></div>`).join('')}</div>`, SRC.po, '', li >= 0 ? chip('Details', 'ses:' + li) : '');
-  const raceCard = card('Race day', `<div class="row"><span class="big">${N(daysTo)}<small>days</small></span></div>
+  const raceCard = card('Race day', `<div class="tminus" data-tminus aria-label="Countdown to race start"></div>
      <div class="t15" style="margin-top:10px;font-weight:600">${esc(RACE.long)}</div><div class="mut t15">${fdw(g.date)}, ${YR(g.date)}${RACE.start ? ' · ' + esc(RACE.start) + ' start' : ''}</div>
      <div class="sbar"><i style="width:${Math.min(100, Math.max(2, (1 - daysTo / daysBetween(DATA.plan[0].week_start, g.date)) * 100))}%"></i></div>
      <div class="kv"><div><b>${esc(curWeek.phase)}</b><span>this week's phase</span></div><div><b>${esc(curWeek.target)}</b><span>this week's target</span></div></div>
@@ -848,6 +894,70 @@ function show() {
 addEventListener('hashchange', show); show(); sky(); demoSrc(document);
 if (CFG.demo) { const b = document.createElement('button'); b.className = 'pbtn main'; b.id = 'ownbtn'; b.textContent = 'Get your own'; $('.bar').prepend(b);
   for (const s of Object.keys(SCREENS)) { const e = $('#s-' + s + ' .eyebrow'); if (e) e.insertAdjacentHTML('afterbegin', '<span class="chip" style="height:24px;margin-right:8px">Sample data</span>'); } }
+/* ---------- HUD: clock, countdown, glare, scan, palette, boot ---------- */
+const RACE_AT = (() => { const d = pd(DATA.goal.date), m = /(\d{1,2}):(\d{2})\s*(AM|PM)?/i.exec(RACE.start || ''); if (m) { let h = +m[1] % 12; if ((m[3] || '').toUpperCase() === 'PM') h += 12; if (!m[3] && +m[1] >= 12) h = +m[1]; d.setHours(h, +m[2]); } return d; })();
+const p2 = n => String(n).padStart(2, '0');
+function tick() {
+  const now = new Date(), ms = Math.max(0, RACE_AT - now), D = Math.floor(ms / 864e5), H = Math.floor(ms / 36e5) % 24, M = Math.floor(ms / 6e4) % 60, S = Math.floor(ms / 1e3) % 60;
+  const hud = $('#hud'); if (hud) hud.innerHTML = `<span class="live" aria-hidden="true"></span><span class="clk">${p2(now.getHours())}:${p2(now.getMinutes())}:${p2(now.getSeconds())}</span><span class="sep">/</span><span class="tm">T–${D}d ${p2(H)}:${p2(M)}:${p2(S)}</span>`;
+  for (const el of $$('[data-tminus]')) el.innerHTML = [[D, 'days'], [p2(H), 'hrs'], [p2(M), 'min'], [p2(S), 'sec']].map(([v, l]) => `<span>${v}<small>${l}</small></span>`).join('');
+}
+tick(); setInterval(tick, 1000);
+$('#hud').title = `Local time, and time left to the ${DATA.goal.race} start${RACE.start ? ' (' + RACE.start + ')' : ''}`;
+document.addEventListener('pointermove', e => { const c = e.target.closest && e.target.closest('.card'); if (!c) return; const r = c.getBoundingClientRect(); c.style.setProperty('--mx', (e.clientX - r.left) + 'px'); c.style.setProperty('--my', (e.clientY - r.top) + 'px'); }, {passive: true});
+addEventListener('hashchange', () => { if (!motion || document.documentElement.dataset.style !== 'glass') return; const s = $('#scan'); s.classList.remove('go'); void s.offsetWidth; s.classList.add('go'); });
+/* command palette */
+function palItems() {
+  const it = Object.entries({today: 'Today', health: 'Health', workouts: 'Train', race: 'Race', galaxy: 'Galaxy', sources: 'Sources'}).map(([k, v], i) => ({t: v, h: 'Screen · ' + (i + 1), go: k}));
+  const met = {hrv: 'HRV trend', rhr: 'Resting heart rate trend', sleep: 'Sleep trend', load: 'Training load trend', easy: 'Easy-run pace trend'};
+  for (const [k, v] of Object.entries(met)) if (k === 'easy' ? DATA.easy && DATA.easy.length : typeof METRIC !== 'undefined' && METRIC[k]) it.push({t: v, h: 'Detail', open: 'm:' + k});
+  it.push({t: 'This week', h: 'Detail', open: 'wkdays'}, {t: 'Latest run', h: fd(DATA.last_run.date), open: 'last'}, {t: 'Last night’s sleep', h: fd(DATA.sleep.at(-1).date), open: 'night:' + (DATA.sleep.length - 1)});
+  DATA.plan.forEach((p, i) => it.push({t: `Week ${i + 1}: ${p.phase}`, h: `${fd(p.week_start)}–${fd(p.week_end)}`, open: 'wk:' + i}));
+  (DATA.lifts || []).forEach((p, k) => it.push({t: p.exercise, h: 'Lift progress', open: 'lift:' + k}));
+  for (let i = U.length - 1; i >= 0; i--) it.push({t: U[i].t, h: `${fd(U[i].d)}, ${YR(U[i].d)} · ${SPORT[U[i].s] || ''}`, open: 'ses:' + i});
+  return it;
+}
+let PAL = null, palSel = 0;
+function palRender(q) {
+  const w = q.trim().toLowerCase().split(/\s+/).filter(Boolean), list = PAL.filter(x => w.every(t => (x.t + ' ' + x.h).toLowerCase().includes(t))).slice(0, 60);
+  palSel = Math.min(palSel, Math.max(0, list.length - 1));
+  $('#palul').innerHTML = list.length ? list.map((x, i) => `<li><button data-pi="${PAL.indexOf(x)}" aria-selected="${i === palSel}" role="option"><span>${esc(x.t)}</span><small>${esc(x.h)}</small></button></li>`).join('') : '<li class="empty">Nothing matches.</li>';
+  const s = $('#palul [aria-selected=true]'); if (s) s.scrollIntoView({block: 'nearest'});
+}
+function palRun(x, ev) { closeSheet(); if (x.go) location.hash = x.go; else openSheet(x.open, ev); }
+function openPal() {
+  PAL = PAL || palItems(); palSel = 0;
+  $('#ovroot').innerHTML = `<div class="ov" id="ov"><div class="sheet pal" role="dialog" aria-modal="true" aria-label="Search the dashboard"><input id="palq" placeholder="Jump to a screen, metric, week, lift or workout" autocomplete="off" aria-controls="palul"><ul id="palul" role="listbox"></ul></div></div>`;
+  const q = $('#palq'); palRender(''); q.focus();
+  q.addEventListener('input', () => { palSel = 0; palRender(q.value); });
+  q.addEventListener('keydown', e => { const n = $$('#palul button').length;
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); palSel = (palSel + (e.key === 'ArrowDown' ? 1 : -1) + n) % (n || 1); palRender(q.value); }
+    else if (e.key === 'Enter') { e.preventDefault(); const b = $('#palul [aria-selected=true]'); if (b) palRun(PAL[+b.dataset.pi]); } });
+}
+document.addEventListener('click', e => { if (e.target.closest('#palbtn')) return openPal(); const b = e.target.closest('[data-pi]'); if (b) palRun(PAL[+b.dataset.pi], e); });
+document.addEventListener('keydown', e => {
+  const typing = /INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName || '');
+  if ((e.key === 'k' && (e.metaKey || e.ctrlKey)) || (e.key === '/' && !typing)) { e.preventDefault(); return openPal(); }
+  if (!typing && !$('#ov') && !e.metaKey && !e.ctrlKey && !e.altKey && /^[1-6]$/.test(e.key)) location.hash = Object.keys(SCREENS)[+e.key - 1];
+});
+/* boot sequence: once per browser session */
+(() => {
+  let seen = false; try { seen = sessionStorage.getItem('dash-boot') === '1'; sessionStorage.setItem('dash-boot', '1'); } catch (e) {}
+  if (seen || !motion || navigator.webdriver) return;
+  const R = DATA.readiness, sl = DATA.sleep.at(-1), left = Math.max(0, daysBetween(TODAY, DATA.goal.date));
+  const lines = [`Linking ${esc(DATA.pulled.device)}`, `Data through ${fdw(DD)}`, `${esc(R[0].item)} <b>${esc(R[0].value)}</b> · Sleep <b>${hm(sl.total_h)}</b>`, `${U.length} workouts mapped`, `Readiness: <b>${esc(DATA.verdict.verdict)}</b>`, `${left} days to ${esc(DATA.goal.race)}`];
+  const el = document.createElement('div'); el.id = 'boot'; el.setAttribute('aria-hidden', 'true');
+  const tk = Array.from({length: 60}, (_, i) => { const a = i / 60 * 6.2832; return `<line x1="${100 + 88 * Math.cos(a)}" y1="${100 + 88 * Math.sin(a)}" x2="${100 + (i % 5 ? 93 : 97) * Math.cos(a)}" y2="${100 + (i % 5 ? 93 : 97) * Math.sin(a)}"/>`; }).join('');
+  el.innerHTML = `<svg viewBox="0 0 200 200"><defs><radialGradient id="bglow"><stop offset="0" stop-color="#8fb0ff" stop-opacity=".9"/><stop offset=".35" stop-color="#6B93FF" stop-opacity=".35"/><stop offset="1" stop-color="#6B93FF" stop-opacity="0"/></radialGradient></defs>
+    <circle cx="100" cy="100" r="60" fill="url(#bglow)"/><g class="spin fast" stroke="#8fb0ff" stroke-width="1.2" opacity=".8">${tk}</g>
+    <circle class="spin rev" cx="100" cy="100" r="74" fill="none" stroke="#6B93FF" stroke-width="6" stroke-dasharray="30 16" opacity=".7"/>
+    <circle class="spin" cx="100" cy="100" r="48" fill="none" stroke="#fff" stroke-width="1.5" stroke-dasharray="4 8" opacity=".6"/><circle cx="100" cy="100" r="16" fill="#dfe8ff"/></svg>
+    <div class="log"></div><div class="skip">Click to skip</div>`;
+  document.body.appendChild(el);
+  const log = $('.log', el), timers = lines.map((l, i) => setTimeout(() => log.insertAdjacentHTML('beforeend', `<div>${l}</div>`), 180 + i * 230));
+  const done = () => { timers.forEach(clearTimeout); el.classList.add('out'); setTimeout(() => el.remove(), 600); removeEventListener('keydown', done); };
+  timers.push(setTimeout(done, 180 + lines.length * 230 + 650)); el.addEventListener('click', done); addEventListener('keydown', done);
+})();
 document.addEventListener('change', e => {
   const i = e.target.dataset?.i; if (i == null) return;
   let s = {}; try { s = JSON.parse(store.get('chk:' + TODAY) || '{}'); } catch (x) {}
