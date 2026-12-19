@@ -1,4 +1,5 @@
-// Last run: the route's loop inside a HUD bezel, with miles, pace, time, heart rate, climb, zones and recent runs. Glass, like the dashboard and Today's plan.
+// Last run, night broadcast: the run on a dark street map with a glowing green route and mile markers, the miles in big embossed type, the stats on floating glass chips.
+// A switch on the widget picks what counts: runs only, runs and lifts, or all workouts.
 const DAY = 86400000;
 const dayAt = (year, month, day) => Date.UTC(year, month - 1, day) / DAY;
 const FORMATS = new Map(), formatOf = (locale, options) => { const key = locale + JSON.stringify(options); if (!FORMATS.has(key)) FORMATS.set(key, new Intl.DateTimeFormat(locale, options)); return FORMATS.get(key); };
@@ -13,25 +14,40 @@ const dayOf = (when, zone) => {
 const sayDay = (day, locale, options = { weekday: "short", month: "short", day: "numeric" }) => formatOf(locale, { ...options, timeZone: "UTC" }).format(new Date(day * DAY));
 const midnights = (now, n = 3) => Array.from({ length: n }, (_, i) => { const d = new Date(now); return { at: new Date(d.getFullYear(), d.getMonth(), d.getDate() + i + 1).getTime() + 1000, state: {} }; });
 
-// The run on a dark street map, with the words on frosted glass panes that float over it. Green = the route, amber = hard effort.
 const FULL = { maxWidth: "infinity", maxHeight: "infinity" }, LEFT = { maxWidth: "infinity", frameAlign: "leading", textAlign: "leading" };
 const NAVY = "#0B1120";
-const ACC = "#62D28D", CAUTION = "#F3BB52", HOT = "#FF8A7A", INK = "#FFFFFF", GRAY = "#FFFFFFC2", MUTED = "#FFFFFFA6", TRACK = "#FFFFFF24", TICK = "#FFFFFF4D";
+const ACC = "#62D28D", CAUTION = "#F3BB52", HOT = "#FF8A7A", INK = "#FFFFFF", GRAY = "#FFFFFFC2", MUTED = "#FFFFFFA6";
 const OLD = 2 * DAY + 3600000;
 const t = (s, font, weight, o = {}) => Text(String(s), { font, weight, color: INK, lineLimit: 1, ...o });
 const second = (s, font = 15, o = {}) => t(s, font, "regular", { color: GRAY, ...o });
 const num = v => (typeof v === "number" && isFinite(v) ? v : null);
 const NF = new Map(), fmt = (n, locale, digits = 1) => { const k = locale + digits; if (!NF.has(k)) NF.set(k, new Intl.NumberFormat(locale, { maximumFractionDigits: digits })); return NF.get(k).format(n); };
-const rad = a => a * Math.PI / 180;
 const dur = m => (m >= 60 ? Math.floor(m / 60) + "h " + String(Math.round(m % 60)).padStart(2, "0") + "m" : Math.round(m) + " min");
+
+// What the widget counts. "extra" holds the lifts and other workouts of the data.
+const MODES = [
+  { word: "Runs", icon: "person-simple-run", w: 56, on: "Runs only, on", off: "Runs only" },
+  { word: "+ Lifts", icon: "barbell", w: 74, on: "Runs and lifts, on", off: "Runs and lifts" },
+  { word: "All", icon: "list-bullets", w: 44, on: "All workouts, on", off: "All workouts" }];
+const isLift = x => x.sport === "Strength";
+const modeOf = s => (MODES[s.show] ? s.show : 0);
+const extraOf = s => (modeOf(s) === 0 ? [] : (s.extra || []).filter(x => modeOf(s) === 2 || isLift(x)));
+const ICONS = { Run: "person-simple-run", Strength: "barbell", Ride: "bicycle", Swim: "person-simple-swim", Hike: "person-simple-hike", Walk: "person-simple-walk" };
+const iconOf = sport => ICONS[sport] || "heartbeat";
+const SAY = { Run: "Run", Strength: "Lift", Ride: "Ride", Swim: "Swim", Hike: "Hike", Walk: "Walk" }, sayOf = sport => SAY[sport] || "Workout";
 
 // Parts. x, y, w, h are points from the top left of their block.
 const box = (x, y, w, h, ...kids) => ZStack({ align: "topLeading", width: w, height: h, frameAlign: "topLeading", offset: { x, y } }, kids);
-// A frosted glass pane: white at 22 to 12 %, a rim of white at 40 %, so it floats over the map.
-const pane = (w, h, ...kids) => ZStack({ align: "topLeading", width: w, height: h },
-  RoundedRectangle({ radius: "concentric", fill: { linear: ["#FFFFFF38", "#FFFFFF1F"], from: "topLeading", to: "bottomTrailing" }, width: w, height: h }),
-  RoundedRectangle({ radius: "concentric", stroke: "#FFFFFF66", lineWidth: 1.5, width: w - 2, height: h - 2, offset: { x: 1, y: 1 } }),
-  VStack({ align: "leading", spacing: 4, padding: 14, width: w, height: h, frameAlign: "topLeading" }, kids));
+// raised: embossed type, 3 Texts: a light edge up and left, a dark edge down and right, the white face. The 3D of the hero.
+const raised = (text, size, props = {}) => { const e = Math.min(1, Math.max(0.6, size * 0.025)), one = (color, x, y, more) => Text(String(text), { font: size, weight: "bold", lineLimit: 1, fixedSize: true, ...props, color, offset: { x, y }, ...more });
+  return ZStack({ align: "topLeading" }, one("#000000", e, e * 1.3, { opacity: 0.5 }), one("#FFFFFF", -e * 0.7, -e * 0.7, { opacity: 0.5 }), one(INK, 0, 0, { accentable: true })); };
+// A glass chip that floats over the map: frosted white, a white rim, an icon and a value.
+const CH = 32, chipW = s => Math.round(44 + String(s).length * 6.8);
+const chip = (icon, label, value) => HStack({ spacing: 5, height: CH, padding: { leading: 10, trailing: 12 }, background: { linear: ["#FFFFFF40", "#FFFFFF24"], from: "top", to: "bottom" }, cornerRadius: 10, border: { color: "#FFFFFF66", width: 1 } },
+  Icon(icon, { font: 17, weight: "bold", color: ACC, label }), t(value, 13, "semibold", { privacy: true, fixedSize: true }));
+// As many chips as fit in w, in their order.
+const chips = (list, w) => { const out = []; let used = 0; for (const c of list) { const cw = chipW(c[2]) + (out.length ? 8 : 0); if (used + cw > w) break; used += cw; out.push(c); }
+  return HStack({ spacing: 8, align: "top" }, out.map(c => chip(...c))); };
 const CREDIT = "© Esri · OSM";
 const TILE = (z, x, y) => "https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/" + z + "/" + y + "/" + x;
 
@@ -53,21 +69,42 @@ const mapView = (world, W, H, fx, fy, fw, fh) => {
   }
   return null;
 };
-// The map block: tiles, a scrim that darkens toward the panes, the route with a dark casing so it stands off the streets, start and end dots
-const mapBlock = (s, W, H, fit, scrim, ...over) => {
-  const v = mapView(s.world, W, H, ...fit);
+// Mile markers: where each mile (each 2nd past 6 mi) falls along the route. The route lacks its first and last 500 m (0.31 mi), so each mile is placed on the part that is left.
+const TRIM = 0.31;
+const markers = (pts, mi) => {
+  if (!mi || mi < 1.5 || pts.length < 2) return [];
+  const len = [0]; for (let i = 1; i < pts.length; i++) len.push(len[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]));
+  const L = len[len.length - 1], step = mi > 6 ? 2 : 1, out = [];
+  for (let m = step; m < mi - 0.2; m += step) {
+    const f = (m - TRIM) / (mi - 2 * TRIM); if (f <= 0.02 || f >= 0.98) continue;
+    const at = f * L; let i = 1; while (i < len.length - 1 && len[i] < at) i++;
+    const k = (at - len[i - 1]) / ((len[i] - len[i - 1]) || 1), p = [pts[i - 1][0] + (pts[i][0] - pts[i - 1][0]) * k, pts[i - 1][1] + (pts[i][1] - pts[i - 1][1]) * k];
+    if (out.every(o => Math.hypot(o.p[0] - p[0], o.p[1] - p[1]) > 24)) out.push({ m, p });
+  }
+  return out;
+};
+// The map block: tiles, a scrim, the route as a glowing green line on a dark casing, start and finish dots, mile markers.
+// The tiles are smaller than the block, so their layer needs frameAlign: without it the iPhone centers them.
+const mapBlock = (world, pic, mi, W, H, fit, scrim, marks, ...over) => {
+  const v = mapView(world, W, H, ...fit), P = H >= 200 ? 88 : 56;
   const line = v ? v.pts.map((p, i) => [i ? "L" : "M", p[0] / W, p[1] / H]) : null;
   const dot = (p, fill, d) => Circle({ fill, width: d, height: d, offset: { x: p[0] - d / 2, y: p[1] - d / 2 } });
-  return ZStack({ align: "topLeading", width: W, height: H, cornerRadius: 1 },
+  const path = (o) => Path({ d: line, lineCap: "round", lineJoin: "round", width: W, height: H, ...o });
+  const disc = m => ZStack({ width: 22, height: 22, offset: { x: m.p[0] - 11, y: m.p[1] - 11 } },
+    Circle({ fill: NAVY, width: 22, height: 22 }), Circle({ stroke: ACC, lineWidth: 2, width: 20, height: 20 }), t(m.m, 13, "bold", { fixedSize: true }));
+  return ZStack({ align: "topLeading", width: W, height: H, frameAlign: "topLeading", cornerRadius: 1 },
     Rectangle({ fill: "#1C1F26", width: W, height: H }),
-    v ? ZStack({ align: "topLeading", width: W, height: H, privacy: true, label: "Map of the run" },
+    v ? ZStack({ align: "topLeading", width: W, height: H, frameAlign: "topLeading", privacy: true, label: "Map of the run" },
+      Rectangle({ fill: "#1C1F26", width: W, height: H }), // as large as the block, so the layer starts at its corner
       v.tiles.map(tl => Image(tl.url, { mode: "fill", width: v.T, height: v.T, offset: { x: tl.x, y: tl.y } }))) : null,
     Rectangle({ fill: scrim, width: W, height: H }),
-    v ? ZStack({ align: "topLeading", width: W, height: H, privacy: true },
-      Path({ d: line, stroke: "#0B1120B3", lineWidth: 8, lineCap: "round", width: W, height: H }),
-      Path({ d: line, stroke: ACC, lineWidth: 3.5, lineCap: "round", width: W, height: H }),
-      dot(v.pts[v.pts.length - 1], ACC, 9), dot(v.pts[0], INK, 9))
-      : box(fit[0] + fit[2] / 2 - 28, fit[1] + fit[3] / 2 - 28, 56, 56, Icon("person-simple-run", { font: 40, style: "duotone", color: INK, fill: ACC, width: 56, height: 56, label: s.mi === null ? "No run yet" : "No route for this run" })),
+    v ? ZStack({ align: "topLeading", width: W, height: H, frameAlign: "topLeading", privacy: true },
+      path({ stroke: ACC, opacity: 0.2, lineWidth: 13 }),
+      path({ stroke: "#0B1120", opacity: 0.8, lineWidth: 7 }),
+      path({ stroke: ACC, lineWidth: 3.5 }),
+      dot(v.pts[0], INK, 10), dot(v.pts[v.pts.length - 1], ACC, 10),
+      marks ? markers(v.pts, mi).map(disc) : null)
+      : box(fit[0] + fit[2] / 2 - P / 2, fit[1] + fit[3] / 2 - P / 2, P, P, Icon(pic.icon, { font: P * 0.72, style: "duotone", color: INK, fill: ACC, width: P, height: P, label: pic.say })),
     over);
 };
 
@@ -80,11 +117,10 @@ const zones = (z, w, label) => {
     HStack({ spacing: gap, width: w, height: 10 }, z.map((m, i) => Capsule({ fill: ZC[i], width: Math.max(6, (m / tot) * room), height: 10, privacy: true }))),
     HStack({ spacing: 0, width: w }, z.map((m, i) => VStack({ align: "leading", spacing: 6, width: w / 5 }, t("Z" + (i + 1), 13, "semibold", { color: ZC[i] === ZC[0] ? GRAY : ZC[i] }), second(Math.round(m) + " min", 13, { privacy: true })))));
 };
-const stat = (label, value) => VStack({ align: "leading", spacing: 2, ...LEFT }, second(label, 13, { height: 16 }), t(value, 15, "semibold", { height: 18, privacy: true }));
 
 widget = {
   layout: 2,
-  initialState: { at: 0, date: "", name: "", kind: "", mi: null, min: null, pace: "", hr: null, gainFt: null, zones: [], route: [], world: [], recent: [] },
+  initialState: { at: 0, date: "", name: "", kind: "", mi: null, min: null, pace: "", hr: null, gainFt: null, zones: [], route: [], world: [], recent: [], extra: [], show: 0 },
   refreshMinutes: 60,
   // The morning refresh writes data.json, which the iPhone keeps under "data". Each key is tested: a run can lack GPS or heart rate.
   async load(ctx) {
@@ -96,70 +132,118 @@ widget = {
     const pts = k => (Array.isArray(o[k]) ? o[k] : []).filter(p => Array.isArray(p) && num(p[0]) !== null && num(p[1]) !== null).slice(0, 120).map(p => [Math.min(1, Math.max(0, p[0])), Math.min(1, Math.max(0, p[1]))]);
     s.route = pts("route"); s.world = pts("world");
     for (const k of ["tiles", "view", "mapPath"]) delete s[k];
+    const newest = (a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : 0);
     s.recent = (Array.isArray(o.recent) ? o.recent : []).filter(x => x && typeof x.date === "string" && num(x.mi)).slice(0, 12).map(x => ({ date: x.date, mi: x.mi, min: num(x.min) || 0 }));
+    // A run of the refresh that sends no "extra" keeps the lifts of the last one that did.
+    if (Array.isArray(o.extra)) s.extra = o.extra.filter(x => x && typeof x.date === "string" && !isNaN(dayOf(x.date)) && typeof x.sport === "string").sort(newest).slice(0, 16)
+      .map(x => ({ date: x.date, sport: x.sport.slice(0, 16), name: String(x.name || x.sport).slice(0, 20), mi: num(x.mi) || 0, min: num(x.min) || 0, sets: num(x.sets) || 0, lb: num(x.lb) || 0 }));
   },
   timeline(ctx) {
     const s = ctx.state, list = midnights(ctx.now);
     if (s.at) list.push({ at: s.at + OLD, state: {} });
     return list.filter(e => e.at > ctx.now).sort((a, b) => a.at - b.at);
   },
+  actions: {
+    show(ctx, a) { ctx.state.show = MODES[a?.to] ? a.to : 0; },
+  },
   render(ctx) {
-    const s = ctx.state, f = ctx.family, loc = ctx.locale, W = ctx.width, H = ctx.height;
-    const has = s.mi !== null, old = s.at > 0 && ctx.now - s.at >= OLD, day = dayOf(s.date);
-    const when = isNaN(day) ? "" : sayDay(day, loc);
-    const title = has && s.kind === "Long" ? "Long run" : "Last run";
-    const pace = s.pace ? s.pace + " /mi" : "–", time = s.min ? dur(s.min) : "–";
+    const s = ctx.state, f = ctx.family, loc = ctx.locale, W = ctx.width, H = ctx.height, mode = modeOf(s);
+    const has = s.mi !== null, old = s.at > 0 && ctx.now - s.at >= OLD;
+    // The hero is the newest workout that counts: the last run, or a later lift or other workout.
+    const extra = extraOf(s), x = extra.length && extra[0].date > s.date ? extra[0] : null, lift = x && isLift(x);
+    const day = dayOf(x ? x.date : s.date), when = isNaN(day) ? "" : sayDay(day, loc, { month: "short", day: "numeric" });
+    const setsOf = r => (r.sets ? r.sets + (r.sets === 1 ? " set" : " sets") : r.min ? dur(r.min) : "");
+    const title = x ? (lift ? "Last lift" : "Last " + sayOf(x.sport).toLowerCase()) : has && s.kind === "Long" ? "Long run" : "Last run";
+    const big = x ? (lift ? x.name : x.mi ? fmt(x.mi, loc) + " mi" : x.name) : has ? fmt(s.mi, loc) + " mi" : "No run yet";
+    const wordy = !!x && big === x.name;
+    // the stats as chips: [icon, label, value]
+    const stats = x ? (lift ? [["stack", "Sets", setsOf(x)], ["barbell", "Pounds", x.lb ? fmt(x.lb, loc, 0) + " lb" : ""]] : [["timer", "Time", x.min ? dur(x.min) : ""]]).filter(c => c[2])
+      : has ? [["gauge", "Pace", s.pace ? s.pace + " /mi" : ""], ["timer", "Time", s.min ? dur(s.min) : ""], ["heart", "Heart rate", s.hr ? Math.round(s.hr) + " bpm" : ""], ["mountains", "Climb", s.gainFt ? fmt(s.gainFt, loc, 0) + " ft" : ""]].filter(c => c[2]) : [];
+    const real = has || !!x, world = x ? [] : s.world, mi = x ? 0 : s.mi;
+    const pic = x ? { icon: iconOf(x.sport), say: sayOf(x.sport) } : { icon: "person-simple-run", say: has ? "No route for this run" : "No run yet" };
     const root = (...kids) => ZStack({ align: "topLeading", containerBackground: { linear: [NAVY, NAVY] }, tint: ACC, color: INK, design: "rounded", lineGap: 3, fullBleed: true, padding: 0, ...FULL }, kids);
-    const credit = (x, y, w) => s.world.length < 2 ? null : box(x, y, w, 16, second(CREDIT, 13, { color: GRAY, width: w, height: 16, textAlign: "trailing", frameAlign: "trailing" }));
+    const credit = (cx, y, w) => world.length < 2 ? null : box(cx, y, w, 16, second(CREDIT, 13, { color: GRAY, width: w, height: 16, textAlign: "trailing", frameAlign: "trailing" }));
     const age = z => HStack({ spacing: 4, height: z * 1.2, maxWidth: "infinity" }, second("From", z, { fixedSize: true }), Text({ date: s.at, style: "relative", font: z, color: GRAY, lineLimit: 1, ...LEFT }));
-    // the words on the big pane: label, miles, pace and time, the day
-    const words = z => [
-      second(title, 15, { height: 18, ...LEFT }),
-      t(has ? fmt(s.mi, loc) + " mi" : "No run yet", has ? z : 20, "bold", { accentable: true, contentTransition: "numericText", privacy: has, height: (has ? z : 20) * 1.2, ...LEFT }),
-      t(has ? pace + " · " + time : "Runs come daily", 15, "semibold", { height: 18, privacy: has, ...LEFT }),
-      old ? age(15) : second(has ? when : " ", 15, { height: 18, ...LEFT })];
-    const SIDE = { linear: ["#0B1120CC", "#0B112033"], from: "leading", to: "trailing" };
-    const row = rh => r => HStack({ spacing: 8, height: rh, maxWidth: "infinity" },
+    // The label line, then the embossed hero
+    const label = w => old ? age(15) : second(real ? title + " · " + when : title, 15, { height: 18, width: w, frameAlign: "leading" });
+    const hero = (z, w) => real && !wordy ? box(0, 0, w, z * 1.2 + 2, raised(big, z, { privacy: true, contentTransition: "numericText" }))
+      : t(big, wordy ? 20 : 20, "bold", { accentable: true, privacy: real, height: 26, width: w, frameAlign: "leading", minScale: 0.8 });
+    const heroH = z => (real && !wordy ? z * 1.2 + 2 : 26);
+    // Darkens the map behind the words: from the left, and to the navy at the bottom where rows follow.
+    const SIDE = { linear: ["#0B1120D9", "#0B112040", "#0B112014"], from: "leading", to: "trailing" };
+    const FADE = { linear: ["#0B112066", "#0B112026", "#0B1120F2"], from: "top", to: "bottom" };
+
+    // The switch: 3 parts side by side where there is room, else 1 button that goes to the next choice.
+    const choices = (cx, y) => box(cx, y, 190, 32, HStack({ spacing: 8, width: 190, height: 32 }, MODES.map((m, i) =>
+      Button({ action: "show", args: { to: i }, label: i === mode ? m.on : m.off }, t(m.word, 13, "semibold", { color: i === mode ? NAVY : INK, width: m.w, height: 32, background: i === mode ? INK : "#FFFFFF38", clip: "capsule", border: i === mode ? { color: INK, width: 2 } : undefined })))));
+    const next = { action: "show", args: { to: (mode + 1) % 3 } }, M = MODES[mode];
+    const knob = cx => box(cx, 16, 32, 32, Button(next, Icon(M.icon, { font: 17, color: INK, width: 32, height: 32, background: "#3A4152", clip: "circle", label: mode === 0 ? "Shows runs only" : mode === 1 ? "Shows runs and lifts" : "Shows all workouts" })));
+    const pill = (cx, y) => box(cx, y, 100, 32, Button(next, HStack({ spacing: 6, width: 100, height: 32, background: "#3A4152", clip: "capsule" }, Icon(M.icon, { font: 17, color: INK }), t(M.word, 13, "semibold", { padding: { trailing: 4 } }))));
+
+    // Rows: runs alone as before, else each row leads with the icon of its kind.
+    const end = text => t(text, 15, "regular", { color: MUTED, width: 64, textAlign: "trailing", frameAlign: "trailing", privacy: true });
+    const runRow = rh => r => HStack({ spacing: 8, height: rh, maxWidth: "infinity" },
       second(sayDay(dayOf(r.date), loc), 15, LEFT),
       t(fmt(r.mi, loc) + " mi", 15, "semibold", { fixedSize: true, privacy: true }),
-      t(r.min ? dur(r.min) : "", 15, "regular", { color: MUTED, width: 64, textAlign: "trailing", frameAlign: "trailing", privacy: true }));
-    const recent = rh => s.recent.length
-      ? List({ id: "runs", spacing: 0 }, Header({ height: 32 }, t("Recent runs", 17, "semibold", { maxWidth: "infinity", frameAlign: "leading", minScale: 0.8 })), s.recent.map(row(rh)))
-      : VStack({ align: "leading", spacing: 4, ...FULL }, t("Recent runs", 17, "semibold", { height: 22 }), second("Your runs show here after the morning refresh", 15, { lineLimit: 2, ...LEFT }));
-    const hrZones = zw => s.zones.length ? zones(s.zones, zw, s.hr ? "Heart rate · avg " + Math.round(s.hr) + " bpm" : "Heart rate zones") : null;
+      end(r.min ? dur(r.min) : ""));
+    const mixRow = rh => r => HStack({ spacing: 8, height: rh, maxWidth: "infinity" },
+      Icon(iconOf(r.sport), { font: 17, width: 20, color: r.sport === "Run" ? ACC : GRAY, label: sayOf(r.sport) }),
+      second(sayDay(dayOf(r.date), loc, { month: "short", day: "numeric" }), 15, { width: 52, frameAlign: "leading" }),
+      t(r.mi ? (r.sport === "Run" ? "" : r.sport + " ") + fmt(r.mi, loc) + " mi" : r.name, 15, "semibold", { maxWidth: "infinity", frameAlign: "trailing", textAlign: "trailing", privacy: true }),
+      end(isLift(r) ? setsOf(r) : r.min ? dur(r.min) : ""));
+    const rows = mode === 0 ? s.recent : [...s.recent.map(r => ({ ...r, sport: "Run" })), ...extra].sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : 0));
+    const heading = mode === 0 ? "Recent runs" : mode === 1 ? "Runs and lifts" : "All workouts";
+    const recent = rh => rows.length
+      ? List({ id: "runs" + mode, spacing: 0 }, Header({ height: 32 }, t(heading, 17, "semibold", { maxWidth: "infinity", frameAlign: "leading", minScale: 0.8 })), rows.map(mode === 0 ? runRow(rh) : mixRow(rh)))
+      : VStack({ align: "leading", spacing: 4, ...FULL }, t(heading, 17, "semibold", { height: 22 }), second("Your workouts show here after the morning refresh", 15, { lineLimit: 2, ...LEFT }));
+    const zoned = !x && s.zones.length > 0;
+    const hrZones = zw => zoned ? zones(s.zones, zw, s.hr ? "Heart rate · avg " + Math.round(s.hr) + " bpm" : "Heart rate zones") : null;
 
     if (f === "small") {
-      const ph = 70;
-      return root(mapBlock(s, W, H, [20, 20, W - 40, H - ph - 16 - 26], { linear: ["#0B112000", "#0B1120B3"], from: "top", to: "bottom" },
-        box(16, H - ph - 16, W - 32, ph, pane(W - 32, ph,
-          t(has ? fmt(s.mi, loc) + " mi" : "–", 20, "bold", { accentable: true, privacy: has, height: 24, ...LEFT }),
-          old ? second("Old data", 15, { height: 18, ...LEFT }) : second(has ? pace : "Runs soon", 15, { height: 18, privacy: has, ...LEFT }))),
+      const line = x ? (wordy ? sayOf(x.sport) : stats.length ? stats[0][2] : " ") : has ? (s.pace ? s.pace + " /mi" : stats.length ? stats[0][2] : " ") : "Runs come daily";
+      return root(mapBlock(world, pic, mi, W, H, [20, 52, W - 40, H - 52 - 74], { linear: ["#0B112033", "#0B112000", "#0B1120E6"], from: "top", to: "bottom" }, false,
+        box(20, H - 20 - 18 - 36, W - 40, 36, real && !wordy ? t(big, 28, "bold", { accentable: true, privacy: true, minScale: 0.8, height: 36, width: W - 40, frameAlign: "bottomLeading", contentTransition: "numericText" })
+          : t(big, 17, "bold", { accentable: true, privacy: real, lineLimit: 2, lineGap: 0, height: 36, width: W - 40, frameAlign: "bottomLeading" })),
+        box(20, H - 20 - 18, W - 40, 18, old ? second("Old data", 15, { height: 18, ...LEFT }) : second(line, 15, { height: 18, privacy: real, ...LEFT })),
+        knob(16),
         credit(W - 20 - 94, 20, 94)));
     }
     if (f === "medium") {
-      const pw = 178;
-      return root(mapBlock(s, W, H, [pw + 32, 20, W - pw - 52, H - 56], SIDE,
-        box(16, 16, pw, H - 32, pane(pw, H - 32, ...words(28))),
-        credit(W - 20 - 110, H - 16 - 16, 110)));
+      const col = 186, one = stats.length ? [[stats[0][0], "Stats", stats.slice(0, 2).map(c => c[2]).join(" · ")]] : [];
+      return root(mapBlock(world, pic, mi, W, H, [col + 14, 20, W - col - 14 - 56, H - 60], SIDE, false,
+        box(20, 20, col, 18, label(col)),
+        box(20, 44, col + 40, heroH(34), hero(34, col + 40)),
+        one.length ? box(20, H - 20 - CH - 3 + 3, W - 40, CH + 3, chips(one, col + 40)) : null,
+        knob(W - 48),
+        credit(W - 20 - 110, H - 20 - 16, 110)));
     }
     if (f === "extraWide") {
-      const mw = Math.round(W * 0.54), pw = 178, n = Math.max(1, Math.min(6, s.recent.length));
+      const mw = Math.round(W * 0.54), n = Math.max(1, Math.min(6, rows.length));
       return root(HStack({ align: "top", spacing: 0, ...FULL },
-        mapBlock(s, mw, H, [pw + 32, 20, mw - pw - 52, H - 56], SIDE,
-          box(16, 16, pw, 148, pane(pw, 148, ...words(28))),
-          s.zones.length ? box(16, 180, mw - 32, 110, pane(mw - 32, 110, hrZones(mw - 60))) : null,
+        mapBlock(world, pic, mi, mw, H, [20, 100, mw - 40, H - 100 - 108], SIDE, true,
+          box(20, 20, mw - 140, 18, label(mw - 140)),
+          box(20, 44, mw - 40, heroH(34), hero(34, mw - 40)),
+          box(20, H - 16 - 32 - 16 - CH - 3, mw - 40, CH + 3, chips(stats, mw - 40)),
+          choices(16, H - 48),
           credit(mw - 20 - 110, H - 16 - 16, 110)),
-        VStack({ padding: 20, ...FULL }, recent(Math.floor((H - 40 - 36) / n)))));
+        VStack({ align: "leading", spacing: 16, padding: 20, ...FULL },
+          zoned ? hrZones(W - mw - 40) : null,
+          VStack({ ...FULL }, recent(Math.floor((H - 40 - 36 - (zoned ? 96 : 0)) / n))))));
     }
-    const xl = f === "extraLarge", MH = xl ? 250 : 170, pw = 178;
-    const below = H - MH - 12 - 16 - (xl && s.zones.length ? 96 : 0), n = Math.max(1, Math.min(s.recent.length || 1, xl ? 6 : 4));
+    // large and extraLarge: the map on top fades into the navy, rows under it. Both have the hero of large; extraLarge adds more rows and the heart-rate zones.
+    const xl = f === "extraLarge", MH = 160, hz = xl && zoned, chipY = MH - 8 - CH - 3;
+    const below = H - MH - 12 - 16 - (hz ? 82 + 16 : 0), n = Math.max(1, Math.min(rows.length || 1, Math.floor((below - 40) / 32))), rh = Math.min(44, Math.floor((below - 40) / n));
+    const two = chips(stats, W - 40 - 92);
     return root(VStack({ align: "leading", spacing: 0, ...FULL },
-      mapBlock(s, W, MH, [pw + 32, 20, W - pw - 52, MH - 56], SIDE,
-        box(16, 16, pw, xl ? 148 : MH - 32, pane(pw, xl ? 148 : MH - 32, ...words(28))),
-        credit(W - 20 - 110, MH - 16 - 16, 110)),
+      mapBlock(world, pic, mi, W, MH, [196, 20, W - 196 - 56, chipY - 28], FADE, true,
+        box(20, 20, W - 140, 18, label(W - 140)),
+        box(20, 44, W - 40, heroH(34), hero(34, W - 40)),
+        box(20, chipY, W - 40 - 92, CH, two),
+        knob(W - 48),
+        credit(W - 20 - 88, chipY + 8, 88)),
       VStack({ align: "leading", spacing: 16, padding: { leading: 20, trailing: 20, top: 12, bottom: 16 }, ...FULL },
-        xl && s.zones.length ? hrZones(W - 40) : null,
-        VStack({ ...FULL }, recent(Math.max(32, Math.min(44, Math.floor((below - 36) / n))))))));
+        hz ? hrZones(W - 40) : null,
+        VStack({ ...FULL }, recent(rh)))));
   },
   extraWide: ctx => widget.render(ctx),
   leftOut: {},

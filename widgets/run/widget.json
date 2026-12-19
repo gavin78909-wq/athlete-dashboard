@@ -1,14 +1,14 @@
 {
  "harness": "1.1",
  "name": "Last run",
- "prompt": "My latest run from my training dashboard: a GPS map of the route as the background, with miles, pace, time and recent runs on frosted glass panes over it for a 3D effect. Green and amber like the dashboard.",
+ "prompt": "My latest run from my training dashboard: a GPS map of the route as the background, with miles, pace, time and recent runs overlaid for a 3D effect, and a switch for runs only, runs and lifts, or all workouts. Green and amber like the dashboard. Make it look epic.",
  "look": {
-  "level": 3,
-  "style": "Map with glass panes",
-  "idea": "Where and how far my last run went",
-  "hero": "The run on a dark street map, miles on a floating glass pane",
+  "level": 4,
+  "style": "Night broadcast",
+  "idea": "How far and where my last run went",
+  "hero": "Embossed miles over the run's glowing route on a dark street map",
   "archetype": "picture",
-  "palette": "dark gray street map under navy scrim #0B1120, frosted white panes, white ink, green #62D28D route",
+  "palette": "dark gray street map under navy #0B1120, green #62D28D route with a soft halo, white embossed type, frosted glass chips with hard drops",
   "type": "rounded"
  },
  "hosts": [
@@ -28,6 +28,7 @@
    "reads": [],
    "most": {
     "recent": 12,
+    "extra": 16,
     "route": 120,
     "world": 120,
     "zones": 5

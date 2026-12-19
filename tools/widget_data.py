@@ -144,4 +144,8 @@ save("run", {
     "route": shape(lr.get("route") or []),
     "world": world_path(lr.get("route") or []),
     "recent": [{"date": x.get("date", ""), "mi": round(x.get("mi") or 0, 2), "min": round(x.get("min") or 0)} for x in runs],
+    # lifts and other workouts, for the widget's Runs / + Lifts / All switch
+    "extra": [{"date": x.get("date", ""), "sport": x.get("sport") or "Workout", "name": (x.get("lift") or x.get("name") or x.get("sport") or "Workout")[:20],
+               "mi": round(x.get("mi") or 0, 2), "min": round(x.get("min") or 0), "sets": x.get("sets") or 0, "lb": round(x.get("volume_lb") or 0)}
+              for x in (d.get("sessions") or []) if x.get("sport") and x.get("sport") != "Run"][:16],
 })
