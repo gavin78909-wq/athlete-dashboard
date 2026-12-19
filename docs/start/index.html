@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Setup guide</title>
+<meta name="description" content="Step-by-step: get your own Garmin training dashboard and iPhone widgets with Claude in about 15 minutes.">
+<meta property="og:title" content="Build your own training dashboard">
+<meta property="og:description" content="Step-by-step guide. About 15 minutes, no coding.">
+<meta property="og:image" content="../img/today.jpg">
+<meta name="theme-color" content="#0B1120">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#fff;--soft:rgba(255,255,255,.72);--mute:rgba(255,255,255,.5);--glass:rgba(16,20,34,.42);--line:rgba(255,255,255,.14);--good:#62D28D;--warn:#F3BB52;--blue:#6B93FF}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:#0B1120;color:var(--ink);font:400 16px/1.55 Inter,system-ui,-apple-system,sans-serif;-webkit-font-smoothing:antialiased}
+body::before{content:"";position:fixed;inset:0;z-index:-2;background:url(../demo/bg/east-river.jpg) center/cover no-repeat}
+body::after{content:"";position:fixed;inset:0;z-index:-1;background:linear-gradient(180deg,rgba(11,17,32,.55),rgba(11,17,32,.82) 60%,rgba(11,17,32,.94))}
+a{color:inherit}
+.wrap{max-width:1080px;margin:0 auto;padding:0 16px}
+.glass{background:var(--glass);border:1px solid var(--line);border-radius:24px;backdrop-filter:blur(12px) saturate(1.4);-webkit-backdrop-filter:blur(12px) saturate(1.4)}
+nav{display:flex;align-items:center;justify-content:space-between;padding:18px 0}
+.wm{font:italic 600 22px/1 Georgia,serif;letter-spacing:-.01em}
+.pill{display:inline-flex;align-items:center;gap:8px;padding:12px 20px;border-radius:999px;font-weight:600;text-decoration:none;border:1px solid var(--line);background:rgba(255,255,255,.08);white-space:nowrap}
+.pill.solid{background:#fff;color:#0B1120;border-color:#fff}
+.pill:hover{transform:translateY(-1px)}
+header.hero{padding:40px 0 24px;text-align:center}
+.eyebrow{display:inline-block;font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--soft);border:1px solid var(--line);border-radius:999px;padding:6px 12px}
+h1{font-weight:300;font-size:clamp(38px,8vw,72px);line-height:1.02;letter-spacing:-.035em;margin:18px auto 14px;max-width:14ch}
+h1 b{font-weight:600}
+.lede{color:var(--soft);font-size:clamp(17px,2.4vw,20px);max-width:36ch;margin:0 auto 26px}
+.ctas{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.shots{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;padding:28px 16px 8px;margin:0 -16px;scrollbar-width:none}
+.shots::-webkit-scrollbar{display:none}
+.shot{flex:0 0 auto;width:min(68vw,250px);scroll-snap-align:center;text-align:center}
+.shot img{width:100%;aspect-ratio:400/860;object-fit:cover;object-position:top;border-radius:28px;border:1px solid var(--line);box-shadow:0 20px 50px rgba(0,0,0,.45);display:block}
+.shot span{display:block;margin-top:10px;color:var(--soft);font-size:14px}
+section{padding:48px 0}
+h2{font-weight:400;font-size:clamp(28px,5vw,42px);letter-spacing:-.025em;line-height:1.1;margin:0 0 10px}
+.sub{color:var(--soft);margin:0 0 26px;max-width:52ch}
+.grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr))}
+.card{padding:22px}
+.card h3{margin:10px 0 6px;font-size:18px;font-weight:600}
+.card p{margin:0;color:var(--soft);font-size:15px}
+.ic{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:rgba(255,255,255,.08)}
+.ic svg{width:22px;height:22px;stroke:#fff;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.widgets{display:flex;gap:14px;flex-wrap:wrap;justify-content:center}
+.widgets img{height:162px;width:auto;border-radius:22px;box-shadow:0 14px 36px rgba(0,0,0,.45)}
+.widgets img.lg{height:358px}
+.note{color:var(--mute);font-size:13px;text-align:center;margin-top:14px}
+ol.steps{list-style:none;counter-reset:s;padding:0;margin:0;display:grid;gap:12px}
+ol.steps li{counter-increment:s;padding:20px 20px 20px 64px;position:relative}
+ol.steps li::before{content:counter(s);position:absolute;left:20px;top:20px;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-weight:600;font-size:14px;background:var(--good);color:#0B1120}
+ol.steps b{display:block;font-weight:600;margin-bottom:4px}
+ol.steps span{color:var(--soft);font-size:15px}
+.prompt{display:flex;gap:10px;align-items:center;margin-top:12px;padding:12px 12px 12px 16px;border-radius:16px;background:rgba(0,0,0,.35);border:1px solid var(--line)}
+.prompt code{flex:1;font:500 15px/1.4 ui-monospace,SFMono-Regular,Menlo,monospace;color:#fff;word-break:break-word}
+.copy{border:0;border-radius:10px;padding:10px 14px;font:600 14px Inter,sans-serif;background:#fff;color:#0B1120;cursor:pointer;min-height:40px}
+details{padding:18px 20px}
+details+details{margin-top:10px}
+summary{cursor:pointer;font-weight:600;list-style:none;display:flex;justify-content:space-between;gap:12px}
+summary::after{content:"+";color:var(--soft);font-weight:400}
+details[open] summary::after{content:"–"}
+details p{color:var(--soft);margin:10px 0 0;font-size:15px}
+.need{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+.need span{padding:8px 12px;border-radius:999px;border:1px solid var(--line);background:rgba(255,255,255,.06);font-size:14px}
+footer{padding:36px 0 60px;color:var(--mute);font-size:13px;text-align:center}
+@media (min-width:860px){.shots{justify-content:center;overflow:visible}.shot{width:200px}.shot:nth-child(2),.shot:nth-child(4){transform:translateY(24px)}}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.pill:hover{transform:none}}
+
+.hero2{padding:28px 0 8px}
+.hero2 h1{text-align:left;margin:14px 0 12px;max-width:16ch;font-size:clamp(36px,8vw,60px)}
+.hero2 .lede{margin:0 0 20px;text-align:left;max-width:44ch}
+.time{display:inline-flex;gap:8px;align-items:center;color:var(--good);font-weight:600;font-size:14px}
+ol.steps li .go{margin-top:12px}
+ol.steps li ul{margin:10px 0 0;padding-left:18px;color:var(--soft);font-size:15px}
+ol.steps li ul li{padding:0;margin:4px 0}
+ol.steps li ul li::before{display:none}
+ol.steps li ul li{counter-increment:none}
+.tip{margin-top:12px;padding:12px 14px;border-radius:14px;background:rgba(98,210,141,.12);border:1px solid rgba(98,210,141,.35);font-size:14px;color:#fff}
+.warn{background:rgba(243,187,82,.12);border-color:rgba(243,187,82,.4)}
+.need{gap:10px}
+.need div{flex:1 1 220px;padding:16px 18px}
+.need div b{display:block;margin-bottom:2px}
+.need div span{border:0;background:none;padding:0;color:var(--soft);font-size:14px}
+</style>
+</head>
+<body>
+<div class="wrap" style="max-width:760px">
+  <nav><a class="wm" href="../" style="text-decoration:none">Training</a><a class="pill" href="../demo/">See the demo</a></nav>
+
+  <header class="hero2">
+    <span class="time">&#9201; About 15 minutes &middot; no coding</span>
+    <h1>Build your own <b>training dashboard</b></h1>
+    <p class="lede">Follow these steps in order. You copy a template, paste one sentence into Claude, and answer a few questions. Claude builds the rest.</p>
+  </header>
+
+  <section style="padding-top:8px">
+    <h2>What you need</h2>
+    <div class="need">
+      <div class="glass"><b>A Garmin watch</b><span>Synced to the Garmin Connect app</span></div>
+      <div class="glass"><b>A Claude plan with Claude Code</b><span>Pro or Max, at claude.ai</span></div>
+      <div class="glass"><b>A free GitHub account</b><span>Make one at github.com/signup</span></div>
+      <div class="glass"><b>For widgets: an iPhone</b><span>iOS 26.4 or later, Claude app installed</span></div>
+    </div>
+    <p class="note" style="text-align:left">Use a computer for steps 1 to 4. It's easier than a phone.</p>
+  </section>
+
+  <section style="padding-top:0">
+    <h2>Steps</h2>
+    <ol class="steps" style="margin-top:18px">
+      <li class="glass"><b>Copy the template</b><span>Tap the button, sign in to GitHub, pick <em>Private</em>, then <em>Create repository</em>. Any name works.</span>
+        <div class="go"><a class="pill solid" href="https://github.com/new?template_name=athlete-dashboard&amp;template_owner=gavin78909-wq">Copy the template</a></div></li>
+      <li class="glass"><b>Open Claude Code</b><span>Go to <a href="https://claude.ai/code">claude.ai/code</a> and sign in.</span>
+        <ul><li>First time? It asks to connect GitHub. Allow it, and give it access to the repository you just made.</li>
+        <li>Pick your new repository at the top, then start a new session.</li></ul></li>
+      <li class="glass"><b>Paste this and send</b><span>Tap Copy, paste it into the message box, and send.</span>
+        <div class="prompt"><code id="p">Set up my training dashboard and iPhone widgets. Follow CLAUDE.md.</code><button class="copy" data-copy="p" type="button">Copy</button></div></li>
+      <li class="glass"><b>Answer Claude's questions</b><span>One at a time, about 6 in all: your time zone, your goal race and date, how much you run now, how many days you can train, and what time you want the daily update.</span>
+        <div class="tip">No race yet? Say "no race, just general fitness" or pick any date and Claude plans to it.</div></li>
+      <li class="glass"><b>Connect your Garmin</b><span>Claude shows you a card or a settings link to save your Garmin key, and tells you where to make it in Garmin Connect.</span>
+        <div class="tip warn">Only ever save the key in that card or settings box. Never paste it into the chat.</div></li>
+      <li class="glass"><b>Get your dashboard</b><span>Claude pulls a year of your data (a few minutes the first time), builds the dashboard and sends you the link. It's private to your Claude account and updates every morning on its own.</span></li>
+      <li class="glass"><b>Add the widgets to your iPhone</b>
+        <ul><li>Open the same chat in the Claude app on your iPhone and tap each widget card to add it.</li>
+        <li>Or: touch and hold your Home Screen &rarr; <em>Edit</em> &rarr; <em>Add Widget</em> &rarr; <em>Claude</em>.</li>
+        <li>For see-through glass: hold the Home Screen &rarr; <em>Edit</em> &rarr; <em>Customize</em> &rarr; <em>Clear</em>.</li></ul></li>
+    </ol>
+  </section>
+
+  <section style="padding-top:0">
+    <h2>Stuck?</h2>
+    <p class="sub">Paste this into the same chat and Claude will pick up where it stopped:</p>
+    <div class="prompt glass" style="margin-bottom:22px"><code id="p2">Something went wrong in setup. Check what's done, tell me in one line what's missing, and finish the rest. Follow CLAUDE.md.</code><button class="copy" data-copy="p2" type="button">Copy</button></div>
+    <details class="glass"><summary>I don't see my repository in Claude Code</summary><p>Claude's GitHub app needs access to it. On GitHub go to Settings &rarr; Applications &rarr; Claude &rarr; Configure, add the repository, then reload claude.ai/code.</p></details>
+    <details class="glass"><summary>Claude says my Garmin key doesn't work</summary><p>Make a new key in Garmin Connect, save it again in the same settings box, then start a new session on the repository and send the "Stuck?" message above.</p></details>
+    <details class="glass"><summary>No widgets on my iPhone</summary><p>Update iOS to 26.4 or later and the Claude app to the newest version, then open the setup chat in the app.</p></details>
+    <details class="glass"><summary>Is my data private?</summary><p>Yes. Your dashboard and widgets live in your own Claude account, and your repository is private and never stores your health data.</p></details>
+    <details class="glass"><summary>What does it cost?</summary><p>The template is free. You need a Claude plan that includes Claude Code (Pro or Max).</p></details>
+  </section>
+
+  <footer>Not affiliated with Garmin, Apple or Instagram. Data is derived in part from Garmin device data.</footer>
+</div>
+<script>
+document.querySelectorAll('[data-copy]').forEach(b => b.addEventListener('click', async () => {
+  const t = document.getElementById(b.dataset.copy).textContent;
+  try { await navigator.clipboard.writeText(t); b.textContent = 'Copied'; } catch (e) { b.textContent = 'Select it'; }
+  setTimeout(() => { b.textContent = 'Copy'; }, 1800);
+}));
+</script>
+</body>
+</html>

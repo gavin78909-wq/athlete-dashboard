@@ -14,4 +14,5 @@ __pycache__/
 # Public site and widget samples (sample data only)
 !docs/index.html
 !docs/demo/index.html
+!docs/start/index.html
 !widgets/*/data.json

@@ -36,6 +36,8 @@ Ask one short question at a time, and skip anything they already told you.
    five short facts such as loops, aid stations or cutoffs); their most recent race, if any (name, date, result,
    distance); how many days a week they can train and roughly how many miles a week they run now; whether they log
    lifts in an app that Claude can read through a connector; and what time the daily refresh should run.
+   No goal race? Use a 12-week "Fitness block" ending on a Saturday 12 weeks out, with its distance set to their
+   longest recent run, and say so.
 2. **Garmin access.** The refresh needs a Garmin Connect personal API key in the environment variable
    `GARMIN_API_KEY`, and network access to `personal.connectapi.garmin.com`.
    - Call `read_documentation` with topic `environment.secrets` and help them add `GARMIN_API_KEY` in this

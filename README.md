@@ -15,6 +15,8 @@ refreshes it every morning.
 
 ## Set it up
 
+Step-by-step with pictures of each screen: **[setup guide →](https://gavin78909-wq.github.io/athlete-dashboard/start/)**
+
 1. On this page, click **Use this template → Create a new repository**, and choose **Private**.
 2. Go to [claude.ai/code](https://claude.ai/code) and start a session on your new repository.
 3. Paste this and answer Claude's questions:
