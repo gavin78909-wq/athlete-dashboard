@@ -1,3 +1,4 @@
+// Font: the nearest to Barlow that widgets have: the standard face, condensed for the big miles.
 // Last run, night broadcast: the run on a dark street map with a glowing green route and mile markers, the miles in big embossed type, the stats on floating glass chips.
 // A switch on the widget picks what counts: runs only, runs and lifts, or all workouts.
 const DAY = 86400000;
@@ -39,7 +40,7 @@ const SAY = { Run: "Run", Strength: "Lift", Ride: "Ride", Swim: "Swim", Hike: "H
 // Parts. x, y, w, h are points from the top left of their block.
 const box = (x, y, w, h, ...kids) => ZStack({ align: "topLeading", width: w, height: h, frameAlign: "topLeading", offset: { x, y } }, kids);
 // raised: embossed type, 3 Texts: a light edge up and left, a dark edge down and right, the white face. The 3D of the hero.
-const raised = (text, size, props = {}) => { const e = Math.min(1, Math.max(0.6, size * 0.025)), one = (color, x, y, more) => Text(String(text), { font: size, weight: "bold", lineLimit: 1, fixedSize: true, ...props, color, offset: { x, y }, ...more });
+const raised = (text, size, props = {}) => { const e = Math.min(1, Math.max(0.6, size * 0.025)), one = (color, x, y, more) => Text(String(text), { font: size, weight: "bold", fontWidth: "condensed", lineLimit: 1, fixedSize: true, ...props, color, offset: { x, y }, ...more });
   return ZStack({ align: "topLeading" }, one("#000000", e, e * 1.3, { opacity: 0.5 }), one("#FFFFFF", -e * 0.7, -e * 0.7, { opacity: 0.5 }), one(INK, 0, 0, { accentable: true })); };
 // A glass chip that floats over the map: frosted white, a white rim, an icon and a value.
 const CH = 32, chipW = s => Math.round(44 + String(s).length * 6.8);
@@ -161,7 +162,7 @@ widget = {
       : has ? [["gauge", "Pace", s.pace ? s.pace + " /mi" : ""], ["timer", "Time", s.min ? dur(s.min) : ""], ["heart", "Heart rate", s.hr ? Math.round(s.hr) + " bpm" : ""], ["mountains", "Climb", s.gainFt ? fmt(s.gainFt, loc, 0) + " ft" : ""]].filter(c => c[2]) : [];
     const real = has || !!x, world = x ? [] : s.world, mi = x ? 0 : s.mi;
     const pic = x ? { icon: iconOf(x.sport), say: sayOf(x.sport) } : { icon: "person-simple-run", say: has ? "No route for this run" : "No run yet" };
-    const root = (...kids) => ZStack({ align: "topLeading", containerBackground: { linear: [NAVY, NAVY] }, tint: ACC, color: INK, design: "rounded", lineGap: 3, fullBleed: true, padding: 0, ...FULL }, kids);
+    const root = (...kids) => ZStack({ align: "topLeading", containerBackground: { linear: [NAVY, NAVY] }, tint: ACC, color: INK, lineGap: 3, fullBleed: true, padding: 0, ...FULL }, kids);
     const credit = (cx, y, w) => world.length < 2 ? null : box(cx, y, w, 16, second(CREDIT, 13, { color: GRAY, width: w, height: 16, textAlign: "trailing", frameAlign: "trailing" }));
     const age = z => HStack({ spacing: 4, height: z * 1.2, maxWidth: "infinity" }, second("From", z, { fixedSize: true }), Text({ date: s.at, style: "relative", font: z, color: GRAY, lineLimit: 1, ...LEFT }));
     // The label line, then the embossed hero
@@ -202,7 +203,7 @@ widget = {
     if (f === "small") {
       const line = x ? (wordy ? sayOf(x.sport) : stats.length ? stats[0][2] : " ") : has ? (s.pace ? s.pace + " /mi" : stats.length ? stats[0][2] : " ") : "Runs come daily";
       return root(mapBlock(world, pic, mi, W, H, [20, 52, W - 40, H - 52 - 74], { linear: ["#0B112033", "#0B112000", "#0B1120E6"], from: "top", to: "bottom" }, false,
-        box(20, H - 20 - 18 - 36, W - 40, 36, real && !wordy ? t(big, 28, "bold", { accentable: true, privacy: true, minScale: 0.8, height: 36, width: W - 40, frameAlign: "bottomLeading", contentTransition: "numericText" })
+        box(20, H - 20 - 18 - 36, W - 40, 36, real && !wordy ? t(big, 28, "bold", { fontWidth: "condensed", accentable: true, privacy: true, minScale: 0.8, height: 36, width: W - 40, frameAlign: "bottomLeading", contentTransition: "numericText" })
           : t(big, 17, "bold", { accentable: true, privacy: real, lineLimit: 2, lineGap: 0, height: 36, width: W - 40, frameAlign: "bottomLeading" })),
         box(20, H - 20 - 18, W - 40, 18, old ? second("Old data", 15, { height: 18, ...LEFT }) : second(line, 15, { height: 18, privacy: real, ...LEFT })),
         knob(16),
