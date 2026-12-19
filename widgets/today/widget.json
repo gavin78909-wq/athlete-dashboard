@@ -1,0 +1,36 @@
+{
+ "harness": "1.1",
+ "name": "Today's plan",
+ "prompt": "Today's planned workout and a daily checklist I can tick: workout, recovery work, sleep 7 h, step goal.",
+ "look": {
+  "level": 3,
+  "style": "Glass HUD ring",
+  "idea": "Today's workout and what is left to tick",
+  "hero": "A progress ring of checklist items with a HUD tick scale, workout title beside it",
+  "archetype": "ring",
+  "palette": "glass: blurred East River dusk photo under navy #0B1120 tint, white ink, green #62D28D done, amber #F3BB52 attention, track #FFFFFF24",
+  "type": "rounded, hero semibold, rows semibold over regular"
+ },
+ "hosts": [
+  "images.unsplash.com"
+ ],
+ "location": false,
+ "feed": true,
+ "settings": [],
+ "connector": null,
+ "updates": [
+  {
+   "kind": "routine",
+   "origin": "inferred",
+   "words": "daily dashboard refresh",
+   "cron": "CRON_TZ=America/New_York 38 8 * * *",
+   "when": "every morning at about 8:40",
+   "reads": []
+  },
+  {
+   "kind": "clock",
+   "origin": "inferred",
+   "every": 1440
+  }
+ ]
+}

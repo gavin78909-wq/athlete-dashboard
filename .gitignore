@@ -10,3 +10,8 @@ tools/lock.json
 .dash-work
 work/
 __pycache__/
+
+# Public site and widget samples (sample data only)
+!docs/index.html
+!docs/demo/index.html
+!widgets/*/data.json

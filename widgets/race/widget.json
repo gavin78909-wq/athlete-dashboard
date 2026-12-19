@@ -1,0 +1,39 @@
+{
+ "harness": "1.1",
+ "name": "Race countdown",
+ "prompt": "Days to my goal race and my week-by-week plan to it.",
+ "look": {
+  "level": 3,
+  "style": "Glass HUD ring",
+  "idea": "Days to the goal race and this week's plan",
+  "hero": "Days left inside a HUD ring of the block done",
+  "archetype": "number",
+  "palette": "glass: blurred East River dusk photo under navy #0B1120 tint, white ink, green #62D28D now, amber #F3BB52 race week",
+  "type": "rounded, hero semibold"
+ },
+ "hosts": [
+  "images.unsplash.com"
+ ],
+ "location": false,
+ "settings": [],
+ "connector": null,
+ "feed": true,
+ "updates": [
+  {
+   "kind": "routine",
+   "origin": "inferred",
+   "words": "daily dashboard refresh",
+   "cron": "CRON_TZ=America/New_York 38 8 * * *",
+   "when": "every morning at about 8:40",
+   "reads": [],
+   "most": {
+    "weeks": 12
+   }
+  },
+  {
+   "kind": "clock",
+   "origin": "inferred",
+   "every": 1440
+  }
+ ]
+}

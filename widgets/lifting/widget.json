@@ -1,0 +1,40 @@
+{
+ "harness": "1.1",
+ "name": "Lifting",
+ "prompt": "My latest strength session with its best sets, lifts this week against my target, and my best lifts.",
+ "look": {
+  "level": 3,
+  "style": "Glass HUD barbell",
+  "idea": "My last lift and this week's count",
+  "hero": "The session name, a barbell loaded per lift and a HUD ring",
+  "archetype": "ring",
+  "palette": "glass over a blurred East River dusk photo, navy #0B1120 tint, white ink, green #62D28D, amber #F3BB52",
+  "type": "rounded"
+ },
+ "hosts": [
+  "images.unsplash.com"
+ ],
+ "location": false,
+ "settings": [],
+ "connector": null,
+ "feed": true,
+ "updates": [
+  {
+   "kind": "routine",
+   "origin": "inferred",
+   "words": "daily dashboard refresh",
+   "cron": "CRON_TZ=America/New_York 38 8 * * *",
+   "when": "every morning at about 8:40",
+   "reads": [],
+   "most": {
+    "exercises": 6,
+    "top": 6
+   }
+  },
+  {
+   "kind": "clock",
+   "origin": "inferred",
+   "every": 1440
+  }
+ ]
+}

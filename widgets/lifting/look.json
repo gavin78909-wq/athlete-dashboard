@@ -1,0 +1,11 @@
+{"level": 3, "use": "personal",
+"core": "latest strength session: how long ago, name, sets, reps, volume lb, exercises with best set; lifts this week of weekly target; large: best lifts by est. 1RM",
+"asked": "can the widget have a translucent glass background like ours? also the widget isn't cool enough. match the dashboard: glass, green and amber, HUD ticks", "ownLook": true,
+"theme": false, "build": "digest",
+"things": ["weight plate", "barbell", "dumbbell", "squat rack", "chalk bowl", "training log"],
+"ideas": [
+ {"name": "Plate count", "body": "a big round yellow plate with a hole, on deep green", "holds": "plate holds lifts this week of target; rows hold the session's exercises", "detail": "no knurling, no rim shine", "own": false, "ground": "#03642B #EFDD71 #FFFFFF #01421A", "type": "rounded", "rows": "exercise name left, best set right in yellow", "fit": 5},
+ {"name": "Loaded barbell", "body": "a flat bar with plates, one plate per lift this week, yellow when done", "holds": "plates = lifts of target; title above = session", "detail": "no collars, no rack", "own": false, "ground": "#03642B #EFDD71 #FFFFFF #01421A", "type": "rounded", "rows": "name and best set", "fit": 4},
+ {"name": "Log page", "body": "big session name with volume as hero, thin yellow rule", "holds": "hero = volume lb; meta = sets, reps, ago", "detail": "no lines of paper", "own": false, "ground": "#03642B #EFDD71 #FFFFFF #01421A", "type": "rounded", "rows": "name with best set", "fit": 4},
+ {"name": "Calm card", "body": "white card, ink and gray, green for the count", "holds": "number of lifts this week leads, rows below", "detail": "no motif", "own": false, "ground": "#FFFFFF #1C1C1E #8E8E93 #03642B #1C1C1E", "type": "rounded", "rows": "name and best set", "fit": 3, "calm": true}
+]}

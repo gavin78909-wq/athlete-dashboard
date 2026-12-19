@@ -1,0 +1,39 @@
+{
+ "harness": "1.1",
+ "name": "This week",
+ "prompt": "This week's running miles against my target, one bar per day, with lift days marked.",
+ "look": {
+  "level": 3,
+  "style": "Glass HUD week",
+  "idea": "How far I've run this week versus goal",
+  "hero": "A ticked HUD ring of week miles with the goal marked",
+  "archetype": "ring",
+  "palette": "glass: blurred East River dusk under navy #0B1120, white ink, green #62D28D, amber #F3BB52",
+  "type": "rounded"
+ },
+ "hosts": [
+  "images.unsplash.com"
+ ],
+ "location": false,
+ "settings": [],
+ "connector": null,
+ "feed": true,
+ "updates": [
+  {
+   "kind": "routine",
+   "origin": "inferred",
+   "words": "daily dashboard refresh",
+   "cron": "CRON_TZ=America/New_York 38 8 * * *",
+   "when": "every morning at about 8:40",
+   "reads": [],
+   "most": {
+    "days": 7
+   }
+  },
+  {
+   "kind": "clock",
+   "origin": "inferred",
+   "every": 1440
+  }
+ ]
+}

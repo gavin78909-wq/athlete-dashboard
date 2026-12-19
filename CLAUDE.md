@@ -2,7 +2,7 @@
 
 This repository turns one person's Garmin data into a glass-style training dashboard: Today, Health, Train,
 Race and Me tabs (Me holds the profile, the galaxy map and the data sources). The person you are talking to owns this copy. Set it up for them, then keep it
-fresh every day.
+fresh every day. If they ask for the iPhone widgets too, do step 9.
 
 ## What is here
 
@@ -15,6 +15,10 @@ fresh every day.
 - `tools/refresh.sh`: runs all of the above. `tools/config.json` is the athlete's own settings (you create it).
 - `tools/make_demo.py`: sample data for the public demo. Not used for a real setup.
 - `bg/`: background photos (Unsplash) and their `-t.jpg` thumbnails.
+- `tools/widget_data.py`: turns `data.json` into the small data files of the 5 iPhone widgets.
+- `widgets/<name>/`: the 5 iPhone widgets (readiness, week, today, race, lifting): `widget.js`, `widget.json`,
+  `look.json` and a sample `data.json`. Starting points for the iphone-widget-builder skill, not finished artifacts.
+- `docs/`: the public landing page and demo (GitHub Pages). Sample data only. Not part of a personal setup.
 
 ## Rules
 
@@ -65,7 +69,19 @@ Ask one short question at a time, and skip anything they already told you.
    step 4; run `OUTPUT=plain bash tools/refresh.sh`; if it fails, change nothing and report the error in one line;
    otherwise republish `dashboard.html` to the same artifact URL (pass `url`) and reply with two lines: the
    readiness verdict and this week's miles against target.
-9. **Tell them** what's on each screen in a few lines, where the artifact is, that it refreshes daily, and that
+9. **iPhone widgets** (if they want them and have an iPhone with iOS 26.4 or later and the Claude app). Run
+   `python3 tools/widget_data.py $DASH_WORK/data.json $DASH_WORK/widget/data.json`: it writes the readiness file
+   there and one folder each for `week`, `today`, `lifting` (skip it without a lifting app) and `race`. For each
+   widget, load the `iphone-widget-builder` skill and follow it as a CHANGE of the files in `widgets/<name>/`: copy
+   `widget.js`, `widget.json` and `look.json` into a new folder with the file tool, put that widget's file from
+   `$DASH_WORK/widget` in as `data.json`, change the `prompt` in widget.json to their own words, run its checks
+   and publish it as a new private widget artifact. Keep the glass look (East River photo, green and amber). Set the race constants at the top of
+   `widgets/race/widget.js` and `widgets/readiness/widget.js` to their race.
+   In widget.json set the routine row's `cron` to their refresh time and zone. Do not make a scheduled task per
+   widget: add to the daily refresh (step 8) that, after a good build, it runs `tools/widget_data.py` and
+   publishes only each widget's `data.json` to its artifact URL (read the artifact first, then publish with
+   `url`, `file_path` the data.json and `root` its folder). Never commit the widget data files.
+10. **Tell them** what's on each screen in a few lines, where the artifact is, that it refreshes daily, and that
    the Customize button changes the style and background (their own photo works too).
 
 ## Changing things later

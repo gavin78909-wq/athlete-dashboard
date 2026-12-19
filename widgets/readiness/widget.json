@@ -1,0 +1,40 @@
+{
+ "harness": "1.1",
+ "name": "Training readiness",
+ "prompt": "Today's training readiness from my Garmin data: the verdict and its 5 signals, this week's miles against the target, and days to my goal race.",
+ "look": {
+  "level": 3,
+  "style": "Glass readiness ring",
+  "idea": "Should I train hard today, and how close is race day",
+  "hero": "The readiness verdict inside a ring of 5 signal arcs",
+  "archetype": "ring",
+  "palette": "glass: blurred East River dusk photo under a navy tint, white ink, green good, amber caution",
+  "type": "rounded"
+ },
+ "hosts": [
+  "images.unsplash.com"
+ ],
+ "location": false,
+ "settings": [],
+ "connector": null,
+ "feed": true,
+ "updates": [
+  {
+   "kind": "routine",
+   "origin": "inferred",
+   "words": "daily dashboard refresh",
+   "cron": "CRON_TZ=America/New_York 38 8 * * *",
+   "when": "every morning at about 8:40",
+   "reads": [],
+   "most": {
+    "signals": 5,
+    "days": 7
+   }
+  },
+  {
+   "kind": "clock",
+   "origin": "inferred",
+   "every": 1440
+  }
+ ]
+}
