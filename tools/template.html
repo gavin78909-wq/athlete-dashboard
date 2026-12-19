@@ -264,6 +264,43 @@ g[data-open]{cursor:pointer}g[data-open]:hover .bar2{fill:var(--acc);opacity:1!i
 .pal .empty{padding:14px 12px;color:var(--mut);font-size:15px}
 @media(max-width:860px){.hud .clk,.hud .sep,.kbtn kbd{display:none}.hud{padding:0 12px}}
 @media(max-width:420px){.kbtn .kl{display:none}}
+
+/* ---- tab bar, profile, logos ---- */
+.app{display:block;max-width:1240px}
+main{padding:14px max(3vw,16px,env(safe-area-inset-right,0px)) calc(108px + env(safe-area-inset-bottom,0px)) max(3vw,16px,env(safe-area-inset-left,0px))}
+nav.tabs{position:fixed;z-index:6;top:auto;left:50%;bottom:calc(14px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);height:auto;width:min(420px,calc(100% - 24px));display:flex;flex-direction:row;justify-content:space-around;align-items:center;gap:0;padding:6px 8px;border-radius:32px;background:var(--pop);-webkit-backdrop-filter:saturate(1.5) blur(22px);backdrop-filter:saturate(1.5) blur(22px);border:1px solid var(--cb);box-shadow:0 14px 40px rgba(0,0,0,.35)}
+nav.tabs a{flex:1;height:50px;padding:0;margin:0;justify-content:center;align-items:center;border:0;border-radius:24px;color:var(--mut);background:transparent!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;position:relative}
+nav.tabs a svg{margin:0!important;width:26px;height:26px;stroke-width:1.7}
+nav.tabs a:hover{color:var(--ink)}
+:root nav.tabs a[aria-current=page]{color:var(--ink)!important}
+nav.tabs a[aria-current=page] svg{stroke-width:2.5}
+nav.tabs a[aria-current=page]::after{content:"";position:absolute;bottom:2px;width:4px;height:4px;border-radius:50%;background:var(--acc)}
+.av{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font:700 13px var(--f);color:#fff;background:linear-gradient(135deg,#6B93FF,#9b6bff)}
+nav.tabs a[aria-current=page] .av{box-shadow:0 0 0 2px var(--pop),0 0 0 3.5px var(--ink)}
+nav.tabs a[aria-current=page]:has(.av)::after{display:none}
+@media(max-width:860px){nav.tabs{left:0;right:0;bottom:0;transform:none;width:100%;border-radius:0;border-width:1px 0 0;box-shadow:none;padding:4px max(6px,env(safe-area-inset-right,0px)) calc(4px + env(safe-area-inset-bottom,0px)) max(6px,env(safe-area-inset-left,0px))}
+ main{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}}
+.wm{margin-right:auto;font:italic 500 28px/1 Newsreader,Georgia,serif;letter-spacing:-.02em;padding-left:4px}
+.hud{margin-right:0}
+.hud .sl{width:18px;height:18px}
+@media(max-width:520px){.hud .syn,.kbtn .kl,#custbtn .kl{display:none}#custbtn,#palbtn{padding:0 12px}.wm{font-size:24px}}
+.sls{display:inline-flex;gap:4px;flex:none;align-self:center}
+.sl{width:16px;height:16px;border-radius:4px;display:inline-grid;place-items:center;font:700 10px var(--f);flex:none}
+.src.hl::before{display:none}
+.mono{background:var(--acc);color:#fff}
+.logo img,.logo .mono{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;font-size:20px}
+.logo{background:none}
+.pf{display:flex;gap:28px;align-items:center;flex-wrap:wrap}
+.pav{width:118px;height:118px;border-radius:50%;padding:4px;background:conic-gradient(from 200deg,#6B93FF,#9b6bff,#ff7d70,#f3bb52,#6B93FF);flex:none}
+.pav span{display:grid;place-items:center;width:100%;height:100%;border-radius:50%;background:var(--pop);border:3px solid var(--pop);font:300 48px var(--f)}
+.pinfo{flex:1;min-width:min(100%,240px)}.pinfo h2{font:var(--hw) 32px/1.1 var(--hf);letter-spacing:-.03em;margin:0 0 12px}
+.pst{display:flex;gap:8px 24px;flex-wrap:wrap;margin-bottom:8px}.pst div{display:flex;flex-direction:column}.pst b{font-weight:600;font-size:20px;font-variant-numeric:tabular-nums}.pst span{font-size:13px;color:var(--mut)}
+.pbtns{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.hls{display:flex;gap:18px;margin-top:20px;flex-wrap:wrap}
+.hlc{display:flex;flex-direction:column;align-items:center;gap:6px;font-size:13px;color:var(--mut);width:84px;text-align:center}
+.hlc i{width:66px;height:66px;border-radius:50%;padding:3px;border:1.5px solid var(--cb);display:grid;place-items:center}
+.hlc img,.hlc .mono{width:100%;height:100%;border-radius:50%;display:grid;place-items:center;font:700 22px var(--f);font-style:normal}
+.mesec{margin-top:var(--gap)}
 </style>
 
 <div id="bg"><canvas id="sky"></canvas></div>
@@ -284,30 +321,25 @@ g[data-open]{cursor:pointer}g[data-open]:hover .bar2{fill:var(--acc);opacity:1!i
 </script>
 
 <div class="app">
-<nav aria-label="Screens">
- <div class="brand">Training<small id="navdate"></small></div>
- <a href="#today" data-s="today"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.2M12 19.3v2.2M4.6 4.6l1.6 1.6M17.8 17.8l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.6 19.4l1.6-1.6M17.8 6.2l1.6-1.6"/></svg><span>Today</span></a>
- <a href="#health" data-s="health"><svg viewBox="0 0 24 24"><path d="M3 12h4l2-5 4 10 2-5h6"/></svg><span>Health</span></a>
- <a href="#workouts" data-s="workouts"><svg viewBox="0 0 24 24"><path d="M6.5 7v10M17.5 7v10M3.5 9.5v5M20.5 9.5v5M6.5 12h11"/></svg><span>Train</span></a>
- <a href="#race" data-s="race"><svg viewBox="0 0 24 24"><path d="M5 21V4M5 4.5c4-2 7 2 14 0v9c-7 2-10-2-14 0"/></svg><span>Race</span></a>
- <a href="#galaxy" data-s="galaxy"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="2"/><ellipse cx="12" cy="12" rx="9.5" ry="4" transform="rotate(-28 12 12)"/><circle cx="19" cy="6.5" r="1"/></svg><span>Galaxy</span></a>
- <a href="#sources" data-s="sources"><svg viewBox="0 0 24 24"><ellipse cx="12" cy="6" rx="7.5" ry="3"/><path d="M4.5 6v6c0 1.7 3.4 3 7.5 3s7.5-1.3 7.5-3V6M4.5 12v6c0 1.7 3.4 3 7.5 3s7.5-1.3 7.5-3v-6"/></svg><span>Sources</span></a>
- <button class="navrace" id="navrace" data-go="race"></button>
- <div class="navfoot" id="navsrc"></div>
+<nav class="tabs" aria-label="Screens">
+ <a href="#today" data-s="today" aria-label="Today" title="Today"><svg viewBox="0 0 24 24"><path d="M3.5 10.5L12 3.5l8.5 7V20a1 1 0 0 1-1 1H15v-6H9v6H4.5a1 1 0 0 1-1-1z"/></svg></a>
+ <a href="#health" data-s="health" aria-label="Health" title="Health"><svg viewBox="0 0 24 24"><path d="M12 20.5s-8-4.6-8-10.6A4.4 4.4 0 0 1 12 7.3a4.4 4.4 0 0 1 8 2.6c0 6-8 10.6-8 10.6z"/><path d="M6.5 12.5h3l1.5-2.5 2 4 1.5-1.5h3"/></svg></a>
+ <a href="#workouts" data-s="workouts" aria-label="Train" title="Train"><svg viewBox="0 0 24 24"><path d="M6.5 7v10M17.5 7v10M3.5 9.5v5M20.5 9.5v5M6.5 12h11"/></svg></a>
+ <a href="#race" data-s="race" aria-label="Race" title="Race"><svg viewBox="0 0 24 24"><path d="M5 21V4M5 4.5c4-2 7 2 14 0v9c-7 2-10-2-14 0"/></svg></a>
+ <a href="#me" data-s="me" aria-label="Me" title="Me"><span class="av" id="navav"></span></a>
 </nav>
 <main>
  <div class="bar">
+  <div class="wm" id="wm">Training</div>
   <div class="hud" id="hud" aria-live="off"></div>
   <button class="pbtn kbtn" id="palbtn" aria-label="Search the dashboard"><svg class="ic" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg><span class="kl">Search</span><kbd>/</kbd></button>
-  <div class="styles" id="styles" role="group" aria-label="Style"></div>
-  <button class="pbtn" id="custbtn"><svg class="ic" viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg>Customize</button>
+  <button class="pbtn" id="custbtn"><svg class="ic" viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg><span class="kl">Customize</span></button>
  </div>
  <section class="screen" id="s-today" hidden></section>
  <section class="screen" id="s-health" hidden></section>
  <section class="screen" id="s-workouts" hidden></section>
  <section class="screen" id="s-race" hidden></section>
- <section class="screen" id="s-galaxy" hidden></section>
- <section class="screen" id="s-sources" hidden></section>
+ <section class="screen" id="s-me" hidden></section>
 </main>
 </div>
 <div id="tip" role="tooltip"></div><i id="scan" aria-hidden="true"></i>
@@ -347,6 +379,17 @@ const SPORT = {run: 'Run', lift: 'Lift', ride: 'Ride', swim: 'Swim'};
 const ICO = { run: '<path d="M13.5 5.5a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3zM7 21l3-6 2.5 2V21M10 15l1-5-3 1.5V14M11 10l3 1 2 3h3"/>', lift: '<path d="M6.5 7v10M17.5 7v10M3.5 9.5v5M20.5 9.5v5M6.5 12h11"/>',
   ride: '<circle cx="6" cy="16" r="3.5"/><circle cx="18" cy="16" r="3.5"/><path d="M6 16l4-8h5l3 8M10 8l4 8"/>', swim: '<path d="M3 17c2 0 2-1.5 4.5-1.5S10 17 12 17s2-1.5 4.5-1.5S19 17 21 17M3 21c2 0 2-1.5 4.5-1.5S10 21 12 21s2-1.5 4.5-1.5S19 21 21 21M8 13l4-4 4 3M17 7a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3z"/>' };
 const ico = s => `<svg class="ic" viewBox="0 0 24 24">${ICO[s] || ICO.run}</svg>`;
+
+const LOGO = {g: 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAIAAAACACAYAAADDPmHLAAAqSUlEQVR42u2deXicV33vP+fdZteMdnmXbNnxFtuxIQtJSEIhcYCwy2y30FKgQFfacqG95RIove3T9pa196GsLRQKCUsIIXH2jezE+25LtmXLkq1tZqRZ3/c95/5x3hlL8SYnsSU7Os8ziR8/49Ho/f3O7/tbvz/BRI5SAjAQwgeY/WR3JO/XXo3yfkdJcTmodpRsBMKAYPqcy6NQFDFEP8LYixDPCqEeivZmnzi8bm4hkJcJSIRQZ/qwMwvrNmWyTgu+4bFjiySh31dCvQOMRcIJg/RRngu+D0pOi+d8HGGAaSIsGwwTVS6AErsx1M9Nj+8NXJ/c+0LZvRgFENymDNYJv/6+gzNVpO5vlVC/L6KJMIU8qlQAgY9CAAIhpm/+ebUDSgEKgUJhilAEIlFUbqQI6rvm6PAXB25u7Q2UQAJq4gqgTT4IoeofHvof0nb+RUSizWokDVJ6CAythtNnCmmERCExDEskUqhCrk+Vi3+Vfl3jD8fK84X/yjip8IWhuPVWUfvI8NdVvOYHKNms0kMeSiqEsKaF/7Ld4pcXF4SwUFKp9KCHUi1Gova/ah8Z/BoV41xRhFNagOAN7V+9xxlcddVtoib1FjU85IE0Eca0iX85xaUk0rQQUp3KOr9Ug6DA8EVtnaUyw3cMHzvybrYv87gVNdYSiHHCvx2D7aja6wbvELX1t6jhQRch7GlxvdzSF/hOBCc7iLQdlGm9zNZg3KV2RW29rdKDvxy+vv7t3I5Bx/EI4bgpf+QRk3XCr722/2vTwj+3wheey8Jffo1XfeWjzHzmLrxQFCH9c/XzbDU86IpU/VtrH+r/KuuEzyOPmON9gNuUyQ03eLUP9r1XpOo/odJD08J/kWZdSFn98ylvtRDU7tuAMzJI3e5nMMtFlGGcS6WzVXrYFcn6P669v/fd3HCDx23K1ArwOWWw/VbV9EBfM6bzdVXMSVDmtDjP3qHznAhuNAFC4IVjSNsJbvZxRRC+hxtLMrjkSpTlEO0/TLS/G2mFzh0MACBNVcxLnPDXm+/tbWI7is8pw2AZgs9/XpaF8XmRqK2jVJLTXv7pBS2kr2/4mL9Tlk3y4HYu+fm/suqbf8nCO75KKN2PG0uihDnGxAuE9EnPX4m0HKzCCMn9W7WynNNEmjAoFaWIpxrKpriVzwvJrQiDdcJP3t83X9ih31ejaYkhpm//qaWPtBzcWBIvFEMF90Qoie+Ead78EHMeu53IwGFmPvtrLvvmJ2l94PuYbgk3mqx+hlEuMTJrEcVUE0L61HZuxPBcONe5NEOYajQtccIfSj483IoQvgEgLOujIl7j4Pvy3H+LC+WWS31rK2ZZKZRhER7uY96DP2Dpj/8eJ5dGGfq+COkzsPhKyolarSSRBGapyLwHf8Cqb/4FM5+9C2WYeJEEhlemHE8xMmcxIIgf6SQ83Ie0nHMMA0Lg+1LEkyED7yMA5uzbuiNu1P43FLVIj1e8AiiFMk28UBQZimhFUPrlReLMe+iHzL/vu8T6DjA6ayHZOYsx3RKg8KI1NG57HKswirJsEGBIH7NcpGHHk6Q6N+HGU+Sb5uGHYzi5NPW7nsF0i4zObGdk9iX6s4Q4rggvtzgECIWgVJzZPH/ZN03745++TtnhP6NcUohXOPYrhTItrGKOhl1PM+vpOyk0zMGNpTCkh7IcTLdE7d7nUaaNsmwGll2D4bkIKXFjSRKH95Do2YMXibPnHX8BQhDr2w+GSWh0iMYtjxA/so9iXQvZOYtp2voodi6DH44xuPRqDK8Ehom0HJRhvqx+gVZkJZTvKxlP1qWXr3nIDH3gM39oRGLX4L0SnD+lHfKT3apA+HY+w4rv/Q0znr2bur0bKNa3kG5fjVkuAuBGa2ja+hhmqYBZytO//LX4oTBC+vhOGKuUo373s5jlAoNLrqTrjR8m39xGOH2U8FAfyrKJDhymZeMDWKU8dj6Dk8tglgv0X3otfiiKWS4S7+3EKuVxYynEi4UFpRDBC8PAd6L4oQhC+jLZ3220PHNPjyXgCqSv60ri4hW8kAppWSjDwqiY2XG3Q+HbIRKH9xLrO0C5pg5l2qS6NnPo2g6UYWJ4LuWaerJzFtO47XFC2QESh3czuPQ1GJ6L6ZbIzltGOZ4ilBmgYcdT9C+/juGFa0gvWEXjlkeZ8/htRI91o0ybmU//Cmk5eJEY4eGjJA7vYWDZ1dTvfJpYXxdutAZp2RRrWxATdRKV0lZDCKRp49shlBA4o2lqDu6gtnMjya7NombwMLJUvNxSqHY8d3xa+CI06144TCjTjzM6TK65DcMrB/G5qCqJMgxifV06W+f7SNMifqSTyOARCvUzMUsFlDAYbl9N47bHEb5PbecGBpZdo51sr0yxtoXRGe2EMgMkevbgjA7jhyKgJH1rbmRwyZXMePbXzHrqTpwRnQBShglKkeraxMCyqxHSw4skUJaN4ZZR4vR3s5J0UsJA2g7SchBSEsr0U3NoJ7X7NpA8sI3wUC+G5yItR8hQGBmKtFsC0YDvc8HX8yumDlBCVB0pZVqEsgPMffhHJA/uIJQ+Svf17+XA6z+IXcjqFE3wfuF7xHs7q+GdhoQsyQPbyDW3YpYKGG6JzLxluNEaHcMf2KY/x7QQvoe0bNILVlG351lCmf6qhbAKo9h5/b7uG95H/4rrmf2bn9G84X7sXBbDLVG3+znMm4pk5y4hdvQgbiRBoX7mSUPEqtANE9+JIANliQz2kDywjdp9G6g5tAsnO4BQCmmHkE4YPxRFKCmEUqBUo4UhwhdmJ4+qVtKUYR0vqgDCK2N6ZQB8y8bJDjHjt+t1ds4J0/rA9xHSY/+NH8IqjIJSSEMLOzpwGFAMLrmS5P6t2Lk0tfs20PvqN4JhYHguxboZjM6YT23XJiKDR4j1dpFpXY7lexhumfT8FXiROHYuS23nxsBCqOCmS+xchnKijr1v/ROOrn4Ds574BYZXpv/S6xDSpxyvo5yoDzKHQSZxrIKbJp4TQ5kmVjFHvGcvqa5N1HZuJH6kUyuaEEg7hBeJ6+RToDBC+RVvCKVU2LpQb7m0LPxQGCUMrMIIsaP7CQ8fAyXJNbdSaJiNWcpjlnWIlZm7lHjffpQJXiTBvIf/G+H7dN38Eez8CNK0CB87ipMdBGFwbMUNOKNpIoNHSPTsIZTRWT3DLSFth/SCy6jdtxFDlqnt3ER6waoqDOQb55JvnEsyt52a7p1YxVGUYVUhRxkmwnOx3RKjMxawa93/rMZoZimPUB4oEIHgT43nG0h1bSF6rBuzlEeZFr4dwo3W6AsS5DNOhx7WBYXllo1nhxBK4WQHSezbSKpzE8mD24gM9GCWCyjDRNohDt7wPg5f/U7s4ijleIps63JqDu3EC8d0PkSGmfPY7RjSp/Pmj1Tx3yqMUo7XMjpjAZm5S6nb/SxOdpCaw7voX/5aDLeE4bmk56/ED0Uw3BKprk3Vgo6QPl4kTrptBan9W0j07KGmeyfD7auxSrkqvCAESpiY5cL4IEXo26qEgW+HJoLnSFtnJysO4NlUFi8YBZC2Qzh9jOSBbaQ6N1FzaCeRgcNYpTy+HaKcqMeNpbBKOVCKBfd8i9yM+aTnr8TwXIYXXMbMp+7ELOXpvv69NOx8knhvJ7Oe+DmGV2bnuz9F7OgBDK9MqbYZN1ZDpnU5vhPBcIvU7tvAsUuvAyEw3BK5prnkG+cQP7KPaH83kYEe8o1zMMsFhOcxvHANM55fz+iMBbjRGoROsp2o18IYh+fSDp0Gzwd12nk8nlfrEy/mWFMFz08ZhAQOzPz136Ll+fswywXMcglp2eSaW8nOW056/kpyLW14oQhzHrudlufvRRkGjVsfY2jhGqxijpFZCynWzSDWu49QdoBtv/sFVn3zLwhl+pnxzK9BSmJHD4AQ5BrnoAyTfHMrhfoZxPr2U3NwB3Yug7JshO/hxZJk2laQOLwbJztE/a6nGZ25QH+/ILO34RNfp5yoAyWr3vwJDusJeL6HVNfmU+B57KR4/lLOpCtAtTXK9wMdODE+V6aFM5rGKubwQlHS81fRff17yDW1Uk7UIpTCKBdRtkP39e+lcdvjGPksoXQ/hu8jfJ9yopbs3MXEju6ndu/zdK39MFs+9I9c+r2/ITx8lJYN9yFNG2k55FraEEriRhJk5i0n1ref8HAf8b4u0m0rsDwX4XsMLVzDzKd+SaFxDsVUM8L3xnnrbrQGI0ggVeoF5xDPL0QFEHhOBCeXwY3EMaQP8sR6lBKC/mXX0LDtN5jlAvnG2QwsuZJwuh9nNI0yNF56ToSGA49heGUMt0S+aQ7StLCUtjDDCy6jeeMDhLKD1HZu5OjK17HtA19g+X/dSnioV0cSXplccytCSpQQpNsvY8Zv78EsFWjY/iTD7atBCMxykZFZi9j0sS9TrG3Gc6LVPEG1+Oa52vufeHz+kvD8AlMAXXSZf9/3aH7+XgaWX8u+W/5IZ+kCz7cifLNcZGT2IsqJWpyRIWr3biCc7tfJEiGwSnnifV00bnuclufvwyqMkp23lEPXdmjnzDR1lm7uUkqJeiLDfST3b2VgyWsopprZ+sEvsvz7/5vosYOUaxoo1s9C+B6GkmTnLKGcqMPOZXGjCYQ35pYLQa5pHobnYpXzJ+C5H6rE5yUig0cCPH+emkO7q/H5y4nnU0MBlJ5VGHt7T8D3wKMPZQaY8cxdCOkz8+lfgVLsfdufYhbzx5VACAzfpZRsYmTWIhp2PkUo00/9rmcoNMyifseTpLo2ETt6MLhxMLT4cra//3MgJcL3UMIIsnTNjM5aSGSol+SBbdphk5JSspGtH/wiK7/9KZRpUUo2aHOOwgvH2PG+z+KFYhTrWjDd4rhbrmsEgQ9jiBPwvLZrM6l9G4n3Tiw+P9/Hejlusk7IaIdGWrZ+QEJo3PLcEypaAoVvWtVboEwLL5LQNXPLZu+bP4FVzB1/sEqnadPtq2nc/htkKEr7nV/HKo5iF0YpJeq092xqqxJK9xPv2UumdTl2YURXVoOfk16wivqdTxEZOkLs6AGysxdjF0cpJRvZ/ru3Eu/ZF9xkrYBCeoy2zEcoqfE8yDBW8+2WjRyH59up7dw4KXh+3hVASIkyTdxoFKEUVmGESPoYdn4E4WtMK9TPxHciL2ihAmWYhNPHMEs5CvUzg4fiM+vJO5CmTecbP6qFJ6je4HTr8uMhlaFz8sPta0i3X4YSBvPXf4vafRsQfi8rvvfXdK39A3quehtWKQ++0lm6thX4ToTwUB/1u54m03ppACM5CvWzyDW1YpbyY/wQgekWq/V5xSnwfO8GkgfH4HnwnvOJ5+dVAYSSuNEEdi5D844HqNv7PLG+LpzsUDW5Ybol+la/gd3v/KvxSRD07Qqlj2KV8ozMWUL3de9m5bc+hQpHmfP47UjLZv+NH9J5dmFguGUKDbMYnTGf1P6t+E6Ezjd9jOzcpTqTZxhs+8Df0Xbf97QSWQ7td32DWN8Bum7+CNKyMd0ShYZZDC2+AjuXYXjBZRhuMUjKGAjPxfLKwfcMQrVKfO6EXoDnW4P4fOrg+XlSAG2WvVCMlufvZc5jtxPt79ZCFwZ+KIpvh5GmqW+waeuWZ6XGuAICpCQy1AcI3EiC9Pyl7H7XX7Hkx3+PG0kw7+EfIS2bg7/zu9i5LKDzAen5q0h1bcEs5anb8xy5ljbMcgFDGCjDYN+bP87IzHbaf/0NDLfE3Ed+TLy3k20f+DvdeOn77H77J5G2o5X0BZ47qhKamvhO+CzwnKrCTBaenx8FUCCdEAt+/Q1mP/lzlNDZq+FFr2J4wWpyLa240SRKCELZQQoNswI8F+McQ9MrE0ofQxkGxboZ2LkCg0uuovPNn2DRL76MG0nQdv9/okyb7uvfiz06rFOwC1bhP3Ybplsi1bmZw9e8C2mYgclW2LkMR1e/gXzTXOY+8mMK9TPJtK0IlPC49bJK+YoHc8r4PHlwO7X7NpLav5nosUMnx3M5dfD8nCuAkNrsz330J8z5zU/xwjGKtS3se/PHybStQJo2QnoYvgdKkZuxoFqaNTy36kQpw8Qs5ghlB5BWiFJNPSiFXchy6Np3YLhl5q//Fm4syfz130FaNoeveRd2LlMt9ESPHSTe10Vk4DCFupm6vh98duV9O9732SC3rrSFCnD8tPXz7p3U7nue5MHtFxyen1sFULolOjLUy6wnfo4XiuJGa9j+/v9Nvmkedi6DST6oT4ehUqU7dpD6nU8zMnsR/UuvxirlkY6Nk0tj59J44Si55lb8cBSrlKNu70bsfEZ34Lgl3GiCBb/+d6Qd4sgVbwalyMxbSqpzI7KUJ3qsm3zTPIRbqqZa9b8tI8ql45GE4CT184sLz8+pAggl8ZwQqc5NOLkMKEXfmhvJNbcSyg4iLbtaKEnu36pDoc6NRAd6sPJZsq3LGbzkiqAcahHKDGAV87iROMmD22je+AD1u58h3tuFWcpTqJ9FOZ4iMtSL74S55PZ/xiwX6X5tB/0rrsfwXIYuuZzMvGVBFdA4ZbZRmibSfgGed24m1Tl14/Op6QMIQWSwR3MRmBa5GQswPLfaG6+EwdIffZGGHU8AglKqkXK8VlfyhnqJHT1ArqUNhCA83KcnbKRkyW3/BNKnWNdC//JrGW5fTaZ1OcW6Gcy/+5s0bX6YTNsKhPSxinldqn3HckTQcj22d/9U/XDj8bxbO38XGZ6fFyewagaVGlf8EEohTYvRme0ow2Rg2TUML1yNPTrMpf/5WazCKMkDWxmZfQmgCA/1VTOCPVe+haFLXs3I7Esoppp046ZXQkhJ55s+Rs9r3k6xtll33RZ1udfOZcab9hPw/FiA5xteMXh+XhSgXFOvTaSUJHr2cnTV6xDKRxq6ht110x+AYSBNE7NcJN84h+ycxdTveppU5yaOXHEL0rIJZQcwy0XSbSvY8f6/xSwWMHxXe+eBQCsRY6F+BobnYudHdNNF4M4rwxhTPw/wfH+A54dfeXh+bhVA6H647JylumomDJo2PUjvq28m3zAbO5/VcbXUVkFYDr4T0XX0fBZph6r4DhHiR/ahhCDTdilmsaDfY1pBGnn8jzYrBSJ0wsZ3IhrPCzkSPXtIdW4i1bnpoorPp5wC6KpcgezsRaTnr6Ju97MIJVny439gzzs+yeiM+dUMmlkuEevtomXj/TRtfhgrn0VaDt3XvRsvWoNVzNHzmreRa5rHyKxFmOWCdiJfWFQag+dyHJ5vm8bzl6sgX/vw4ITHTrQ5dYgM9LDyO5/GKoygTEtn6FovpZRqwnBLxI51Ez+yV/fEOxGyc5ey//Uf0H1xxVx1fl74vs6zj4k0XgyeV/rqxTRP4VkWbpU8KwWoJIO8cJREz14W/vKrxHs7A0GWQPoIFNK0KdU0kJ23jGMrb2BgyVVI28Eq5qvhWvV2jonPJ4rnKqg4npaFY/qcGwWoCK/SEVu35zlqDu7Qo9JC4MZS2rTPXUy+cS7SNLGK+Wqn67jW7sB6VPA8dvQAqa5NQXzeNQbPw0jLGofn02cSFaBirlVQ/NG3MRg4ECaggrassq73B63OJ8Pz+JG9Gs+7Nuui0hg814Me6txRqU0rgHzR5eBKmGYVRqmUdyvO2wvfN3Xic503UJX8wUk7kdX4oYzpKOAMimAcr/FXW51fiOcDY/Lt5zM+F6LaklZRKOF5AftHQJ87VsiV9wtDdzcZlnYwx3YBTSvAC0O143juOxU8HyVxeM8p8fycxudBcwdKw5DplRFSIm0HL5KgHK+lHK/FjdXgh2P4VgiCiR6jXMQqjuKMpnFGh7FH01jFUYTvj4eli0gZrBcn9JPl24eD+Dzob+8/v/F5pQ/R8MpYQSdwMdXCyKyFjMxZzGhLG8XaZtxoMnA8reMNq6LiYgTQ43lY5Tz2yDDRwR7iPXup6d5JvK9LD4cEFU9lmMctycWcB5jK8XnFFzHLBQzfo1DXwvDCVzG4+ApGZi3Cjae0oHzdpyCCvQZCncyxHOMjGIbOTAYdTYZbIjLUR6prE/U7niJ5cDtmOY8figZ9EBdelvE0UcAL+uHG4XkPqQPbSE12fB6YerOUR0hJdu5ijq6+icHFl1OqaQi6eEu6OSVwUrXzJ87S2gUj6MIIBjdCGH6ZeM8+mjc+QOO2x3BGhvEi8WA4VF6gCnDK+Hw0iM83T5n4XNO1lDHLRTJzl9JzzTsYvOQKfCesLUFAqHDSmYSX7PPo8Fc6YaRpE+3vZuYzv9Jzi6U8XiR+weQqlFJS1D14TJ0Ynw8T79l3fF5tqsTngVDt/AjFVDPd17+Ho5e9HmmHMEs53aZuGJwPtpuKlZN2CN8JE+/ZS+uDP6B+x1NBB7Ez5WFBKSVF4qmiOhHPtxEe6ptS+XZlGBi+h1EucvSy13PgDb9HsbYZqzCCkOrcki1PwCr4TgRlmDRvvJ+2e7+Lk0vjheNTWgmUUlIs/tJtKtW5kZruXTgjg8fjc8vWSyimQL5dGSZmSTtcnW/8Q/rW3IhZLmJ45Wo30qR708HFcKM1RPsPsfCOr1K7bwNurGbKZjKVUlLccv21airn25VhYhVGyDW3savjU4zOWqhDsSDsexl+wvgo4KUqQsAXiIIF67/FrCfvqOY9pppfoJSSlhtNBF986tXPlWFi5zMMt69h57s/gxutwR7NoEzzxfy2x0O/SrKo8v9AD7TiyxPfd7bWyi2hhMHet/wxxWQT8+/9Nr4TGU8BO1USQVM1bKn09w8sv4ad6z6t28yLubMUfuCoCpCWjW+Fqjw+hlsOMoVudfi0EuZVOpyF52F6pWrv40SVoZKJtHNZuq9/D344ysJffi1ol59aSmBNWeHnswwsu5qd7/5rkBLDPwu8Dxwzadp40QhC+oTTx4j3dmrix4FDhDKDWMVRPVBSUQAnjBtNUkw1k2uex+isheSa5mm6Vulhlgq6ujkRhzOIWJzRYXqufAsopZUgHL3AU8HnBfNHSbetYNe6T2t+HelN+PYJ6SMtGy+UwMkO0rjtMRp2PEni8B6c0SGd16+wcwpjHKlkZeVLZcuHb4cp1rWQnr+KgeXXkJm7DGVamMWc3tc4ge+kDFMrwVVvxS6M0Hbvd3CjySkTHYib166dMvZICQPTLVFMNbH5w/+EG01qPJ3AjRNKohB4kQShbD8znltP88YHiAz2BCnsENK0qjOE1ZLviaBRLRULJat0M9IKkZm3jCNXvoXBJVfq9HMpP2GrVBmru+TnX2LGs7/GjU2+ErykfoBzoItaiKbJ7nf+JeWaes27P4EHXPW8Ecx6+k7mPHYb4WCiaFwRSskzRmOiwigeHGk5+HYYoSSp/VtIdW1maNGrOPD6DzAyZzFWfqRq8k+v3JrKZt+bPkb06AFqDu/GC0cn3fE2F7a33zplcL8wQtfaD9O/8nU61DOtCQnfiySIDPWy+Kf/xOwnfq4VIhzTZd6qV/9SYnxVVQZpO8SOHqRp88NgCNJtKxEoTXB1OiUQepZCOiFGZi+maesjATPapDL0qymhAMowsAo5hi65nM43fRy7OPGb78aSNOx8imU//AKxvi68aE1ATyPPgY3SoaR0wggU9TueIjZwiKFFlwdFIu+MSmC4ZYoNs1CGScOOJzV//+RFBWpKLIgQvo8XjrH/pg9NWHCVDR0zn/4VS3/4haAQkxi/5+dcfV/pAwI3nqJxy6Ms//7fYhVG8J3QGU26Mk2sfJbeK95Mev4KHdpOohUwJv/264ndI1fewujMhXrS9wwPRN/8GmY9eQeL7vhK4OCd75q8bl9z4ymSB3ew/AefwyrmJrT+Tc9R2hy84f3jRt1eeQoQmMRC/UyOXPkWzFLujB6/kD5utIbmjQ/Q/qv/hxeOnzOTPzHr5QW7gnaz5Cf/OGauUZ0e8oo50u2rGVxyFWYxN2nFrMn1QISBWS7Q++o3Uko2BDx/4rRm3wvHSHbvYOEdXw0ya0x6Zq2iBHV7fsv89d/WU09n8u4FoCQ9V71V8w9P0u8wiQogquSNx1a97kSyppOY3ArBw8JffEVXAk1zyqRVhe9RjieZ+fSdNG19TO8WCDgST/ZSgFXIkZ2zmHTbSswxU1OvCAVQhoFZKjCw7GqKtc1Vjp/T3v5QjHkP/ZB47z78idyy860EFWbzu/+d6LFDlJIN+E4ELxQ94eWHoshQGC+a0NQ3k+QHTFoiSEi9brV/+WvPuDZVKIkfipI8uI0Zz92NF60JqFyn2AmcO2d0mOXf/yzd17+HYt0M9EoecQqFcajp3qF3Dk2CNZsUBahg/8jsSxid2Y7xAv7dU2XS5jx+O4ZbwrOcKTvrrxc66A1li3/6L1U+wlPEEVWGVN1D8ApRgApt3HD7avxQpNprf6oH6jlRkge3U7fnucD0T+1eO6EkyrJxbeeMt1pVFWFy4MyarAck7ZAmfjpT9izY5du88QEMtxzk5S+AHvwxXdZndodfSXkAIRCeSynVSK5p7vhVKie5H9LSu4Jq9z6P74SnWT8udAVQgfnXjRZJjFMsU9KOosJ3QiQPbCOU6Q9oZKbHxC9wCNDcvMW6luq2Tk6F/1IipCK5f0tgTsW0xC6WMDDfOBc3FqnuDjhdviB27KBu5phmBrnwFUAoXROv2/0c4eGjJ93kPR4uPN3VY9nTJFDnQh6T0hImhG6w9IMEkDopUgQ8zwIvFH2ZZgCmz/hAZbJawpQ6K6FOs3pehD7ARPrzps/FmAeYPtMKMH2mIeCsmTqmz0WmAIZX1nuCz6wp1Vm96XMxKEDQB7j/xt9jZPYlerfvqYQrNDlT+6/+TdPSTCeDLnwFUAGVWzHVzOAlr8bOn2EGQAjmPvpjnJEhvWZ+WmYXOgToQcxofzdWqag3ip6mFuBGEuSa5lHTvRNfGDC99OFCjwIUCINo/6HAIpgoYZz6ZRik5688PtQ5fS5sBRBKIS2L2NGDQT/86QpBQlPBtV5KqaYBwzt16Xj6XCgWIFhAGR7uJTJ4RHv4p3TsjreODy1cc4b9gFPsBFtMJ/KaTKWenKbQgP4l2b09iAQKwZ6Bkz9I4fscXf0Gmjc/dEFUBJXQlHZWaWRC7/dD0UlT7EkrBinDpHbv8/RccctpY3wlDKxynsw8vXm0Yftvjg+BTkXhB/MObjxF76vXajaQUyitCniPmrY8MoYLQV38CqCJFcPUdO8kOnCYQv1MDLd8xtmAQ69dR93e305x4RfJN81lx/s+S65pXnUz+amjnDBWYYQZv12PG60577/b5E0GmRZ2LkPDjieRdui0pr1CCp2du4Seq96mF0iaU4zeSAgM38MPRdi17jMU6mcRGhnCzmexc5mTvqzCKJHBYySO7NPUspMAb5OmAJXW8KYtj2DnsmcUaIU8qvv695BuXa5X1k0RltBKgsssFeh84x8y2jJf70o0rdM4fuBGE9Tvepr4kX34TmhSspyT51Irhe+EifXtp2HHE3ih6BnNX4X6bc87Pqk7iidIIHU+nFpnNE33a9fRt+ZG7HxmYgpdyjPr6Ts1t8EkpTgm9ekJJZGWzcyn7tRMGWe40ZWRsnzTPHau+0x1ne1kKkGFBq738jex/6YPTYjYSvMaxWna9BCJw3vwQ5FgfvAVpgDaCkRIHNlDy4b7NNf+GaxAhTt4uH01O977NzrkckvnHw4C5lBndJgjV7yZPW/7U73KfoJ5kFCmnzmP3YZ/Bv/n4laAakQQYc5jtxMe6kXaZ8bCCpPo4OIr2faBz+t9xFWfQJyXWy98D6uY48DrP8iet/25jmKUOmPZWk86R5j38I+IDB2Z0O97USvA2BvRdv9/TvhGVJQg07aCzR/+Z9LzV2Ln0qDkObMGytD1CTufwYsk2PHe/8X+N/ye3og+EeEH9DYN259gxnN3406BfMaUoIkTgUOYOLybUm0L2XnL9EM9E7YHzKJuLEn/ytfhhyLUHNqFnc9Ul1y8ZHsQpHQFYJXyCOlzbNXvsLPj02Rbl2Lns/p7TuDmSztMKDvA0h//vbYYkx/FqClDFCkADJPazk0ML3wVpWQjplc+M5FikHZFKYYXrmFo8RUYvkesv1sLRwi9Ii6AhzM2FlVYwYPVM0Zg6gHS7avZd8sfcfjad6FsB2uiVLFKV0CVYbL0J/+gw77KsszJjl6nFFdwkEbNN81jyx/8I74T1l7+WRBF+04YaTnEe7to2vwQ9bueITLQU+UUkqZdJYqurogL/ktAFK3Xy3l692CyiXT7ao6tvIFM63JN+VrMHyeZPvNvhVAKN5Jg0S++xMxnpgZPsNZLJaeUAozz8heuYfv7P6c3gJ4FW3hlLt93Qkg7hJ3LkDi8h+SBbSSO7CU81Iudy2K4Rb1KNlhurdfj6e2ixVQzozMXkJ23jOzsxZSSDQjp62mmCbKEV78LCjdaQ9v67zDv4R9NGeFPWQU47uBl6F9+LTvX/TVC+Ried3bxfmXFm2nh22GUaWJ4LlZhRKdiCyNaoFLTx/tOBC8Sx40lcSMJnZ6WEsMt6j4EwdkxegaevRdN0Hr/f9D64H9pp28KVTOnGFv4C73lJI1bH0dIya51n8Z3QrqBdKKOkxC6xKwUVilXJXD07TBefYy8MKowoHla9A5j4ettIjqmFyhDnHWiSUipdy86IRbc9Q3m/OZ23EjNlCxli5vXrpVM0TabSqiXbruUXes+QynZiJUfeXE7g8Zg8rhdAWNoB06/Vn7iyuuHohjlIot++VWaNj0UbA6besJXSvmGUqrIFD2VuDl5YDsrv/0pkvu34MZTwZr5F/tARdXTr/QcVv7MS9g0Wlmv58ZSRI8eYOV3P03T5ocDzJ+CN18IhBBFc+HChR81DCOp1NSk4KjQs9v5LE1bHkYAmdZL9bZQr1QV6GQmsio8hsq0mPn0nSz+6b8QyvRPKLU9eQGXIZRSR8z2BQtuMU2zTUqphJia4zcVdm2EoH7XMyS7t1NonEO+aa6OEnz3/CtCxcm0HbxInMThPSz6xZeY/eQdKNPSrOFTdSObUso0TSGVes5sX7hwsWma10oppRBiynZcVjDbD0WIDvTQtPlhwpl+8o1zKdU2B0kbV3MJvUQcP1OIKVBIO4wfjhEZPELrA9+n/e5/JzpwSLerCSZzCcREjjRN01BS/rd444033oBpPjRVIeDk6Su9CsYqjlKO1XJs5Q30rbmRXMt83ZhRCd0qMfuLVgh1fItqsGBbU9X5xHs7adlwP41bHsEZHcYLX1Dr45UQAqnUDeK6664LR8PhbYZpLpBSSi6gkfGxVTkvEmd4wWUMXPpa0q3LKdc06DE030V4XpD0kS9wBscHB8cbMkU1OaQsu7qMIpTpJ7V/Cw3bHie1fzNWMYcfiumRtQuHxUSapml4nrcXIS4VAGvXrv0/Icf563K57DFFl0meFhyCbaBmKQ9AKdVMdu4S0m0rGJ3ZTrG2BS8SP742buwa2ardE+N2CFaSRpGhXhI9e0ju30rNoV2EMgMoIfBDelu4vvEX1MSS5ziOVS6Xv3jP+vWfFQA33XRTq2kYu5RSdvA4Lsjxm0rCxvBcDLeECLiIyjX1FOtaKNS2UEo24sZSeOEY0nLAEEHGr4RVzGGPDhPO9BMe6iM8fBRnZLC6xqa6VjZI9lyIjygw/2WEWHz33XcfFB0dHebtt9/u33TTTf8WcpxPuK57AVqBk2UBtR4L6SN8T0OBlFU8P748WlRxvhLLV0rA0rTGVBLVlNqq/mJvv23bVrlc/vr6e+/9k46ODlNUMH/t2rX1AnYIIeqklEzliOBFKcS4MHHscsgxvu9YZzHw9i8WPgKllDRNE6XUoGGaS++6664hAuHLjo4OsX79+n6h1B9ZlmUIIS6uGezqXmA/eI1d36KO/1mOeU/FGlw0d0D4pmka0vM+cddddw10dHQIQJoAO3bsUNddd531wIMPbm1ta6sPhUJXeZ7nCiFMps/FcPvdUChkl0ulr6y///5/ve6666y7777bZ2zI9+ijj/odHR3mvffe+2dl1/1FKBSylVLu9OO7OITvlss/W3/ffX/e0dFhPvroo/6YYPgFMRWINWvWmE1NTT9xbPvt5XLZU0oZF5VP8MoQvBRCSMdxLLdc/lmuUHjP9Y8+Kj9fWVJyCgUY93c3r137Zdu2/9T3faSUHjC5w+zTZ6Khnm8YhmUYBp7vf/mee+755Bi5jXNszFNmV0Ds27fvngVtbXuEYbzGsqyklFIAnlKKqVo4eoXfeB8wbds2lFJHfCk/cs899/zfMVB/gldrnEaLZEdHh3n3vff+t4LVnut+XQhRcBzHskzTCH6or5S64FJhF4/MlVRKs2ZZpmk4jmMJIfK+532tUCyuvueee37S0dFhAqeU0RlvcSVRBHDjjTe226b5QeCdCpYEceW41/Q5LyHduJfv+yjYCfxMKfUf69ev73yh7DiNqZ/Qz+zo6DAqH7Z27dqQYRivUUq9TsDlSqmFQKNSKjLtI5xz4UugCPQLIfYixDNCiId8339q/fr1pTGCn5Bl/v8bwKGC8LWaTgAAAABJRU5ErkJggg==', po: 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAIAAAACACAYAAADDPmHLAAAR6ElEQVR42u2daZBcV3XHf+e+19usnpZGi2XJsjbkTV6Fd2xZNjYQFhvbIRQBkoABO0mZFKlKSIUshECVIQlUApVQRSAVAkmlknwAYifyAgbHC2BhY8taLEteZGuZTbN0v+737smH+3rUM9aMR9Mjq9Vz/1VTpZnq0XSf879nu+edIzQGSb9s3c/Mgo4F6+LAnGsNG4yyVmEdaC8iHQKdQIDH0ZAoDKM6AnJAYKcVdkii20Rk29BQ7zPwTKXu9UEqe21EgbOFqVN80Nm5cDUBNwpyo8AqYBVCxut0DqBYFd0ryi5Ethji7w8MDGyrk7+ZdAiPKwFk/G2B6erpvV7QD4LcACwQEUdHVeqYKV6Ls1T9uPwEEVAn1z7Qe63yneHBQ/cA8SS9HDcCjDOtu3vBNYp8EmGzMaZdjyjc1rkGr/i5JYNNdSAigrU2QrhXrP710FDfg7OxBnIMrxPAFovF02IrnwTzESPSpY5w1iv8hJAhwBFhxKh8IwiSu/v7+19KSaAzsQbBDJWvgHZ3L9pskX8UMTeLkJvkg7zy3zhIvZLFmJwYuSRRszlXaHs+Ko/tmukBD2aofLq7F96lhq+KyBmgSd2b8Io/sUQQVJUkUQnMUuCd+VxbOYrGHpkJCYLXV/5Fmc7u+LNi5HMC+XHT4xXfJM5AIROK9HQJIyUrgSkg3JjPtRWiaOWP4GAyna6C14kNwq6e+EtG5FN1/sR4qTcJjEHHIjI3XEbu47eQPPaUMDymBAGIXJnPjZwSRWdugVemJEEwXWDY3d375yLy+6A+yGs65QsaVTHLl5D/9G8SXnk+GlVJHnlKMMaZBjGX5guDmag89sBU7iCYItXT7u6Fd2Hks5OyAI8mygPECLm73k94zUUwWsasPwP73EvY7XtEcpm0FiNXFvL5gXK59Ehd4DglAQxgu7sXXKvGfE2g4As5zWn6KZUJf+Uqsh+/BbEKiUXa8wRnLCX5vydhcFgIA6c7MZfkc52PR9Ho7skkCCYHfcVicZkV8y3BrKwrPHg0kemnXEVWLyf/xx/BLDgFqgkEBqoJclovks0S//gJVy0CC9KmYs9rb8t/r1QqHa4/0MGkEy6ZfMefGTHvSf2+V35TJX0C1kI2JPepDxJetgHKkbMINSSKWbcC+9IB9OnnIJsRVK0RszSxIlF57N56lx5M9PsLrgG5G8h6v9+kgV+5QubW68n9xrugGjtSTCCIIvkswerlxI/+EvqGIAxqdzNnF/JtD5fLY3trOq8VciwQKvJJMdKZ+giv/GYz/aUKwTmryP7We9z3qlO6CLPmNLIfuxmyIVgrCGqMdFmV34Orw1TnYmpmvqundzMim9PrJq/8ZjP9sYXONrKfuBVz2iKoVCee/smvL1fIvO0KwnddjUZVEBFVVUSv6yo+c21dOIkFMqJ8yBhp96e/GQkAWqkS3nod4aaLoTTJ7x+tkmMVjCH70ZsJzlmNliuCETXGtIvyISADWANosaO4BtEb0itdr/ymS/kigovPIvfBd878otcIVKqYFUtcqthegNhK2qtxY0fHgtW1GIAkI28HKfrT34SmvxpDTxe5O29DlhShOo3pPxp5xsqEmy4mc+v1aLXq7nfEFINA3laL/jOo2exSxtm1FXkcP6i1ZD7wdoJLz3190z8Nsh9+J8EF69FSZCUwKHIdEJr2np43ga7z5r8ZTX+Z8LINZN9/I8TJ7K1IJUYWF8neeRtS7BKtxkgga4vF4joTJMG5iJxeVw/waAbTX6nCkgVk77gVOaXLEUBmeT6NQCkivOI8sh94u9E4BlgZq9lgVORMIKSB1mKPOTf8KJD90LsILjwzrfbNgXGuJmR+7UbCy89TylFGw+BMY4Q3eYE3l+nXUoXw2o1kb73eBX1zVkuIkWIX2TtuQ3qLMBqtMwpr67JHjxNt+qMKZvlisp+4BdpzR0x/rcVzRq2e44Zk4pcYGIsILlwvmV9/B4iuCUEXed03TcgPYUD2ozcRnLUaSmUIgqmPp+r0ZJIpSJEkZG+7jmT3i6dKV8/CQUG6vfSb4/SH776G3J/cjhgzvYJVpw8Kp6voKBAa7MsHYunu6Y3xz+o1B6wiyxYhPR2u9i/TEOUdV7lLoahyhAiuQRT7ah/R3d9CX9wPmfDoRFKQ0Gjold9MAaCge/dhn0vS274pCFCNCa/ZePTMQEHCALvvAMnPtiGFvOshOLoVkdBLvcmQyyL5aUy7gFYTKOSmCAbdJZC0tSFteaQt7y6GpoAnQNMFgjq9708vebRv8EhPQL0LEIOWI3Tg8JEOomkI4Ct/J2nAmDz+DLrvILTlIbHuSwQpZLE/fxbdsw/JhNMqHyDIF9r/9LhGtkZc/lljqfiUc/rUTdw9wHgaJ6/18ZkAe6Af7R/CnL0aKXY7l2CV+KEniP7m2zA4fCSFnO5Pdvf0zm0JWNKCg7XuKtNaVBVBXOdqGLg39nqmbj4qPklc4SexKIpITWahI4XaCX5f45jgTSsJrjwf6WrH7n6Z+Ic/h4HDkM3MSL5zSwA3wQAtRUgugywqQmebS0ViC6Nj6MEBdKSE5HPuw813Eog4hZcjpKOA9PZAexuErs2bw6PowX40qiKF3LiMx3+3UkUrVWfqQ4PkskcO2Ez+/JwRoHaDlQ0Jrjif8No3E6xfiSxZAG05iGL04ADJzhdIHnqC+P7H0aERJJ+dvyQQQaMK0t1BuGkj4VsuwKxZ4UiQC2Gsgr56iOTZ54nve5zk4a1QiSee7pr1GH+I/9gs69wQwAiMRci608ndcQvBVRdiujvQatWdfFX3BoMAyYRouULys21Uvv4fxA8/6UiAzp/7yJpvL0WYyzeQ/dh7CS9cj+RzaDV2rkBT5YYGyYTYoVGSH/2cyt//O8n2vc4a2MYF1ngQKALliODSc8n/xR0El21AVN0VZpIqv8bMxDorAZhVywgv34AOHMY+vduZPOYRAaIq4Xs2kfvM7QTrV7p4Kaq42GlcZml0H1WRMMSctYrgorPQ3S+je/Y513pCCVC7vTp7NfnP3YlZswJGS6lVMBPN0/i/06g2qiKd7QRvPhu7Zx92xwtINmx9KyDu4Y7w+kvJf+Z2zCmdMJbe99fLaLLMVJ3Mliwk2LCWeOt2eLXPBYiNGO/GgpcE2gtk77wNs3q5U35gZpbqBQZS/5f73fdhViyFqNraaWIaJ5nlS8j9zvuQ7nZ36gMzs98NDIyWMGuWk/vtX4WOgtNBAzJriABaiV3wcsX57uryWLtW0pZns+50MjdtOhIrtHilL3PTJsy6FVCqHHuTpzFQKhFeeT7hNRtdBvCGEyA9/dJRIPOOKyCXcb5LZjl2MLGEmzciyxY5K2BakAVpCVdOW0x4/SXOt882frBANkP4tsuRjraGrMDsLUCcIIsXYNavcvlqIw2L1Rhz+qmY1cvQ2Xa/ngyHP04wq5ZhTl/qgr7ZEl2c/IOzViGLi7PvGJ69BXD96mbFYmjPp0+SN2YWCQPMilPT4lArat/FPWbl0mMq1EwJa6EtjzltCWrtrF2naegDdbYj4wpr0GyLQHdH6weBXR1zEOe4XgEJAuhqb+jANJR8i5nbMYFiWr8WIDKHMhNxB5ATRACPFohNvQg8ATw8ATw8ATw8ATw8ATzmGZqrLbzWRDrVQxEndwHgyJWvJ8AUiGMoRWitkaTVCFCpus/oCfAa6YC1mPUrybx3czrZstUsABAnmPUr00e1xBNgsnDCqy4gvOoCWrctKFV6nDRN30PYnDJq4QuhJuN28xGg1QfViSfASSUgXwfw8ATw8ATw8ATw8ATw8ATw8ATw8ATw8ATwaAk0Xz/AfEATXXU3DwHCgPihJ4gf+Gk63aoF74OThHDTxe7Gs0megQyb5kQYg/3lc1T/+QcznnB1cuk/nQ3Q2wNXXwQaN4XFay4XEIbQlkNalAAamoYnerQ2AVTd4CPbgjMEa8scm+xz+SzAp4EengAengAengAengAengAengAzTtutZS5Ltmpbf3m5qp3L/8w9RndCCCC4WfZJbUSZNvxhGBpp7dHxqnB4Lj6jm6iqidsn0EgrvZn13zcG++J+GC27DSGNQATiBLt3X7r7pgWVL0BisXteaXi+r9OcgbEy9sVX0yWTb7QFCAN0fx/Jtt2QaeBhTquQDUn27MPufhkJW3eNoYQBdvfLjgQzWOg0rSUJA5Knd6P7+9zDtG+sBVAIAnRkjOr3f3xkvu+sTJu7CUzuewx9+UA6d7gF3YBVyGbQl/YTb3n02IdE18veGIiqxPf8BB0tNTR5tIFJoYpkMyQP/pT4J1uhkD92xVkLhRx2+16q//XAkS3ZrQwRqv/5AHbnC1DITr3VczoiFXLEP3a9E43enDZEAIIARstU/vZfsbteSOfXz3C4Q2Ihl0WHRoi+8l3sC6+609/qQWAug31xP9GX/wUdHIFcdmaTw2sbV9oL2F0vUfm7f0v3MzQ2d7jxlTFhgL5yCPvcSwRnnoGc2uve6ARmy5Esobbpsj2PHhokuvufSO55eP4sj0r3/umuF9GDg5jz1iHFLtchNJ3MggDa8tidL1D+7D9gt26HfK5hmc3N4shsiD6/j/hn2zBdncjyxUhXexrpputPjIFM6JYdxQnxY7+k8oVvEm95dP5tDhMgDLFP7yJ59nk3dn9ZL9JWeK3Msk5mOhqR/O8jRH/5DZInd7q1e3Mgs7lfG5cJCa44j/DajQTrz0CWLnRbLSsxeqCfZOdekoe2Ej/wOAyNgl8bh3S1E167kfDKCzBrV7h9i9kQShH2lUPYbc8T3/84ycO/cHsG5rBj6vgtjsxmkEU9bpx5GDq3MDqGHhhAR/3iyAkySxdH0l7ALEoXRwYGqjE6PAoH+tFK/NrFkU1HgPoihbVuIlYyaXVsprYG1a+OnUCC2qbvajy+OtaNgw9cnaW2jneOcXx6AmtvNJOBLE75tWAGPS4f5KTPDmoLs7IZp/haxDi+DfT4yCw8/h8M5s9K0MYzBKf0N05e/jp4nsMTwBPAY74TIPFimLdBR2wUHfGCmLcYNijDXg7zNvscMYgc8KKYpwQQDhhRdtVnoR7zQ/cARmWnscp2L4/5Cat2hxHVbUCMH9M8nyAoVVHZZoIgeQrVPTVSeNm0/sF3l0/ssaF90gwMDGwH2SkyF839HidH7AcKO0b6+3cYoIrolvT+wVcGWx9GFcTqFiA2AInRH6C2jwmNaB4tGv0Lavus1f+unXgZ6et7DpF7vRuYB+bf+f97hof7dpM+02WAqgrfstaOeivQ2qffWjuCtd8EqqSPp1hADvcfvB/lPpwZ8ARozdMvCFuGhvofTA96Ysb9AsRG+JJae9hbgVY9/XrYKH9FXd0nqH9BuTy2t5BvXyRGLqsjhkdrnH6jyleHBg99vf6AvybtCwL7Rat2axof+MLQyQ8LYqzarZnAfvE1+p6cI5ZKpcP5XGGHirxboOAtwUlv+g3QL1Y/MjDQ92T6vU5FAAVMFJWeL+Tbyoi8tU75ngQnn/Kd+Vf9w6Ghvu+myrfTWYAapFweezSfa88g8pb6n3u5njTKVxCD1S8MDR36wlQvnJIAAFE09qNcrq1bRC71JDjZTr4YrH5laOj0T8MryVSZ3XSzRQSwUTR2Xz7XFgBXpY/4WE+CZg740sDe8vmhod4/gier06X1rzdcRoAkisbuz+Xb+0W4BKQN10ksngjNZ/IVBlX1Dw4PHfo8HEx4nZrOTKYLCSBReezRfK7wU0XOFSPLauTwRGgGxWMQEcVuJTG3Dw8d/E6dXqYt6M10vJSk2cFu05b/vrEowtlGTMET4YQp3o4rXnVELF+rBnrn6OChX9TVd3Qmij0WjKcRp5yy8C1WuAuV64yRTlWtf2PiCXFc/HstrxcRwVpbAu4x8OXBwUM/nKyjmZ7sY4XUs6u7WLwONR8GbgBZKCLpQ64THgv2RGgslxeQdDaEAtoH3GPh28MDh/6nzgLP6NQ3SgCOwjTT2blwjQRyA8pbRXQVyFqEjNfhnNDAgu4G2YnwYCDJ9/r7+5+tlz+zLNs3ejJrZn7CH1+4cOHaalXOt3COEdapsA7VRYh0CHQeQ+wx35AoDKM6IiL7UXZaZYeoPhsEwVMDA/ufmSTroM41zAr/D0nDRtm3d6RAAAAAAElFTkSuQmCC'};
+const gLogo = (c = 'sl') => `<img class="${c}" src="${LOGO.g}" alt="Garmin Connect">`;
+const lLogo = (c = 'sl') => !LL ? '' : LL.api === 'progressiveoverload' ? `<img class="${c}" src="${LOGO.po}" alt="${esc(LL.name)}">` : `<span class="${c} mono" role="img" aria-label="${esc(LL.name)}">${esc(LL.name[0])}</span>`;
+const ME = CFG.demo ? 'Sample athlete' : ((CFG.title || '').match(/^(.+?)['’]s\b/) || [0, 'Athlete'])[1];
+function srcLogos(root) {
+  if (CFG.demo) return;
+  for (const el of $$('.src:not(.hl)', root)) { const t = el.textContent; let h = '';
+    if (t.includes(DATA.pulled.device) || /Garmin/.test(t)) h += gLogo(); if (LL && t.includes(LL.name)) h += lLogo();
+    if (h) { el.insertAdjacentHTML('afterbegin', `<span class="sls" aria-hidden="true">${h}</span>`); el.classList.add('hl'); } }
+}
 
 /* ---------- charts ---------- */
 let pending = [];
@@ -504,7 +547,7 @@ function openSheet(key, ev) {
     <div style="display:flex;justify-content:space-between;gap:14px;align-items:flex-start;margin-bottom:16px"><div><h2>${esc(d.t)}</h2><p class="mut t15" style="margin:6px 0 0">${esc(d.sub || '')}</p></div><button class="x" id="ovx" aria-label="Close"><svg class="ic" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
     ${d.body}${d.src || ''}</div></div>`;
   if (ev && ev.clientX) { const sh = $('.sheet', root), r = sh.getBoundingClientRect(); sh.style.transformOrigin = `${ev.clientX - r.left}px ${ev.clientY - r.top}px`; }
-  mount(); hideTip(); demoSrc(root); $('#ovx').focus();
+  mount(); hideTip(); demoSrc(root); srcLogos(root); $('#ovx').focus();
 }
 function closeSheet() { $('#ovroot').innerHTML = ''; }
 
@@ -553,38 +596,21 @@ function routeSvg(w, h) {
     <line x1="${w - 14 - bar}" x2="${w - 14}" y1="${h - 14}" y2="${h - 14}" stroke="var(--mut)" stroke-width="2"/><text x="${w - 14}" y="${h - 20}" text-anchor="end">500 m</text>`;
 }
 function todayScreen() {
-  const v = DATA.verdict, R = DATA.readiness, H = DATA.hr, S = DATA.sleep, wk = DATA.week, g = DATA.goal, lr = DATA.last_run, ll = DATA.last_lift;
+  const v = DATA.verdict, R = DATA.readiness, wk = DATA.week, sl = DATA.sleep.at(-1), W = DATA.week_days;
   const plan = DATA.today_plan.find(p => p.date === TODAY) || DATA.today_plan.find(p => p.date === DD);
-  const daysTo = Math.max(0, daysBetween(TODAY, g.date)), curWeek = DATA.plan.find(p => TODAY >= p.week_start && TODAY <= p.week_end) || DATA.plan[0];
-  const good = R.filter(r => r.status === 'good').length, keys = ['hrv', 'rhr', 'sleep', 'load', 'easy'], last14 = H.slice(-14), sl = S.at(-1), max = wk.target_hi * 1.15;
+  const good = R.filter(r => r.status === 'good').length, keys = ['hrv', 'rhr', 'sleep', 'load', 'easy'], own = {load: 1, easy: 1}, max = wk.target_hi * 1.15;
+  const rows = R.map((r, i) => `<button class="rd ${RST[r.status] || ''}" data-open="m:${keys[i]}"><span class="it"><span class="dot"></span>${esc(r.item)}</span><span class="v">${esc(r.value)}</span><span class="nt">${own[keys[i]] ? esc(r.baseline) + '. ' : ''}${esc(r.note)} <span class="tag">${esc(r.basis)}</span></span>${ARROW}</button>`).join('');
+  const hero = card('Readiness', `<div class="hero"><div class="ring">${ring(R)}<div class="cc"><b>${esc(v.verdict)}</b><span>${good} good · ${R.length - good} caution</span></div></div><div>${rows}</div></div>`,
+     `<p class="src">One ring segment per signal. Derived in part from Garmin device data · ${DEV}</p>`, 's3');
   const wkbar = `<div class="track" style="margin:14px 0 2px"><div class="rng" style="left:${wk.target_lo / Math.max(max, wk.mi) * 100}%;width:${(wk.target_hi - wk.target_lo) / Math.max(max, wk.mi) * 100}%"></div><div class="fill a" style="width:${Math.min(wk.mi / Math.max(max, wk.mi), 1) * 100}%"></div></div>`;
-  const tiles = [['m:hrv', 'HRV', 'last night', `${N(H.at(-1).hrv)}<small>ms</small>`, spark(last14.map(x => x.hrv))], ['night:' + (S.length - 1), 'Sleep', fd(sl.date), hm(sl.total_h), spark(S.map(x => x.total_h))],
-    ['m:rhr', 'Resting HR', 'today', `${N(H.at(-1).rhr)}<small>bpm</small>`, spark(last14.map(x => x.rhr))], ['wkdays', 'This week', `target ${wk.target_lo}–${wk.target_hi}`, `${N(wk.mi, 1)}<small>mi</small>`, wkbar]];
-  const hero = card('Readiness', `<div class="hero"><div class="ring">${ring(R)}<div class="cc"><b>${esc(v.verdict)}</b><span>${good} good · ${R.length - good} caution</span></div></div>
-     <div class="tiles">${tiles.map(t => `<button class="tile" data-open="${t[0]}"><div class="l"><span>${t[1]}</span><span>${t[2]}</span></div><div class="v">${t[3]}</div>${t[4]}</button>`).join('')}</div></div>`,
-     `<p class="src">One ring segment per signal below. Derived in part from Garmin device data · ${DEV}</p>`, 's3', `<span class="chip ${VST[v.verdict] || ''}"><span class="dot"></span>${esc(v.verdict)}</span>`);
-  const rows = R.map((r, i) => `<button class="rd ${RST[r.status] || ''}" data-open="m:${keys[i]}"><span class="it"><span class="dot"></span>${esc(r.item)}</span><span class="v">${esc(r.value)}</span><span class="nt">${esc(r.baseline)}. ${esc(r.note)} <span class="tag">${esc(r.basis)}</span></span>${ARROW}</button>`).join('');
   const zt = wk.easy_min + wk.mod_min + wk.hard_min || 1;
-  const weekCard = card('Weekly volume', `<div class="row"><span class="big">${N(wk.mi, 1)}<small>mi</small></span><span class="mut t15">target ${wk.target_lo}–${wk.target_hi} mi</span></div>${wkbar}
+  const weekCard = card(`This week · ${fd(W[0].date)}–${fd(W.at(-1).date)}`, `<div class="row"><span class="big">${N(wk.mi, 1)}<small>mi</small></span><span class="mut t15">target ${wk.target_lo}–${wk.target_hi} mi</span></div>${wkbar}
      <div class="kv"><div><b>${N(wk.runs)}</b><span>runs</span></div><div><b>${N(wk.long_mi, 1)}</b><span>longest, mi</span></div><div><b>${N(wk.gain_ft)}</b><span>climb, ft</span></div><div><b>${wk.strength_n} of ${wk.lifts_target}</b><span>lifts</span></div></div>
      <div class="sb" style="margin-top:18px"><i style="width:${wk.easy_min / zt * 100}%;opacity:.35"></i><i style="width:${wk.mod_min / zt * 100}%;opacity:.7"></i><i style="width:${wk.hard_min / zt * 100}%"></i></div>
-     <div class="lg"><span><i style="opacity:.35"></i>Easy ${Math.round(wk.easy_min)} min</span><span><i style="opacity:.7"></i>Moderate ${Math.round(wk.mod_min)} min</span><span><i></i>Hard ${Math.round(wk.hard_min)} min</span></div>`,
-     `<p class="src">Runs: derived in part from Garmin device data · ${DEV}.${LL ? ` Lifts: ${LLN}.` : ''}</p>`, '', chip(wk.mi > wk.target_hi ? 'Over target' : wk.mi >= wk.target_lo ? 'On track' : `${esc(curWeek.phase)} week`, 'wkdays'));
-  const zl = ['Z1', 'Z2', 'Z3', 'Z4', 'Z5'], zs = lr.zones_min.reduce((a, b) => a + b, 0) || 1, zop = [.2, .4, .6, .8, 1];
-  const lastCard = card('Latest run', `<div class="mut t15">${fdw(lr.date)} · ${esc(lr.time)} · ${esc(lr.name)}</div>
-     <div data-open="last" style="cursor:pointer;margin-top:10px">${chart(190, routeSvg)}</div>
-     <div class="kv"><div><b>${N(lr.mi, 2)}</b><span>miles</span></div><div><b>${esc(lr.pace)}</b><span>pace, /mi</span></div><div><b>${N(lr.hr)}</b><span>avg HR</span></div><div><b>${N(lr.gain_ft)}</b><span>climb, ft</span></div></div>
-     <div class="sb" style="margin-top:14px">${lr.zones_min.map((m, i) => `<i data-tip="${zl[i]}|${Math.round(m)} min" style="width:${m / zs * 100}%;opacity:${zop[i]}"></i>`).join('')}</div>
-     <div class="lg">${lr.zones_min.map((m, i) => m >= .5 ? `<span><i style="opacity:${zop[i]}"></i>${zl[i]} ${Math.round(m)} min</span>` : '').join('')}</div>`, SRC.g, '', chip(`${fd(lr.date)} · ${fmt(lr.mi, 1)} mi`, 'last'));
-  const li = ll ? U.findIndex(x => x.s === 'lift' && x.d === ll.date) : -1;
-  const liftCard = !ll ? '' : card('Latest lift', `<div class="mut t15">${fdw(ll.date)} · ${esc(ll.name)}</div><div class="row" style="margin-top:8px"><span class="big">${N(ll.volume_lb)}<small>lb</small></span></div>
-     <div class="kv"><div><b>${ll.sets}</b><span>working sets</span></div><div><b>${ll.reps}</b><span>reps</span></div></div>
-     <div style="margin-top:12px">${ll.exercises.map(e => `<div class="lr" style="grid-template-columns:minmax(0,1fr) auto"><span>${esc(e.name)}</span><span class="m r">${e.sets.map(s => `${s[0]}×${s[1]}`).join('  ')}</span></div>`).join('')}</div>`, SRC.po, '', li >= 0 ? chip('Details', 'ses:' + li) : '');
-  const raceCard = card('Race day', `<div class="tminus" data-tminus aria-label="Countdown to race start"></div>
-     <div class="t15" style="margin-top:10px;font-weight:600">${esc(RACE.long)}</div><div class="mut t15">${fdw(g.date)}, ${YR(g.date)}${RACE.start ? ' · ' + esc(RACE.start) + ' start' : ''}</div>
-     <div class="sbar"><i style="width:${Math.min(100, Math.max(2, (1 - daysTo / daysBetween(DATA.plan[0].week_start, g.date)) * 100))}%"></i></div>
-     <div class="kv"><div><b>${esc(curWeek.phase)}</b><span>this week's phase</span></div><div><b>${esc(curWeek.target)}</b><span>this week's target</span></div></div>
-     <button class="pbtn main" data-go="race" style="margin-top:16px">Open race plan</button>`, `<p class="src">Race date and start time: race website. Phase and target: your plan, ${SETON}.</p>`, '', `<span class="chip">${fd(g.date)}</span>`);
+     <div class="lg"><span><i style="opacity:.35"></i>Easy ${Math.round(wk.easy_min)} min</span><span><i style="opacity:.7"></i>Moderate ${Math.round(wk.mod_min)} min</span><span><i></i>Hard ${Math.round(wk.hard_min)} min</span></div>
+     <div style="margin-top:18px"><div class="days">${W.map(d => { const past = d.date < DD || (d.date === DD && d.done);
+      return `<button class="day ${d.date === TODAY ? 'today' : ''}" data-open="day:${d.date}"><b>${DOW[pd(d.date).getDay()]} ${pd(d.date).getDate()}</b>${d.run_mi ? `<span class="m">${fmt(d.run_mi, 1)}</span><span class="mut">mi run</span>` : d.planned_mi && !past ? `<span class="m">${fmt(d.planned_mi, 0)}</span><span class="mut">mi planned</span>` : ''}<span class="${past ? '' : 'mut'}">${d.done ? esc(d.run_mi ? d.done.replace(/Run [\d.]+ mi,?\s*/, '') : d.done) : d.planned ? esc(d.planned) : 'Rest'}</span></button>`; }).join('')}</div></div>`,
+     `<p class="src">Done: ${DEV}${LL ? ' and ' + LLN : ''}. Planned: your plan, adjusted by readiness.</p>`, 's2', chip(wk.mi > wk.target_hi ? 'Over target' : wk.mi >= wk.target_lo ? 'On track' : 'Under target', 'wkdays'));
   const items = [];
   if (plan) {
     if (plan.kind === 'rest') items.push(['Rest day', plan.date === DATA.workout.date ? DATA.workout.detail : 'Off. Walk, stretch, sleep.']);
@@ -592,15 +618,13 @@ function todayScreen() {
     if (plan.lift) items.push([`Lift: ${plan.lift}`, '']);
     if (plan.date === DATA.workout.date && DATA.workout.strength && plan.kind === 'rest') items.push(['Recovery work', DATA.workout.strength]);
   }
-  items.push(['Sleep 7 h or more', `Last night ${hm(sl.total_h)}.`], [`${fmt(DATA.steps.goal)} steps`, 'Garmin step goal']);
+  items.push(['Sleep 7 h or more', 'In bed early enough to get there.'], ['Hit your step goal', 'Garmin daily goal']);
   let saved = {}; try { saved = JSON.parse(store.get('chk:' + TODAY) || '{}'); } catch (e) {}
-  const chk = card(`Today's rhythm · ${fdw(TODAY)}`, `<ul class="chk">${items.map((it, i) => `<li><label><input type="checkbox" id="chk${i}" data-i="${i}" ${saved[i] ? 'checked' : ''}><span class="b"></span><span class="tx">${esc(it[0])}${it[1] ? `<small>${esc(it[1])}</small>` : ''}</span></label></li>`).join('')}</ul>`,
+  const chk = card(`Today's rhythm`, `<ul class="chk">${items.map((it, i) => `<li><label><input type="checkbox" id="chk${i}" data-i="${i}" ${saved[i] ? 'checked' : ''}><span class="b"></span><span class="tx">${esc(it[0])}${it[1] ? `<small>${esc(it[1])}</small>` : ''}</span></label></li>`).join('')}</ul>`,
      `<p class="src">From your plan and readiness. Ticks save in this browser only.</p>`);
   const [h1a, ...h1b] = v.headline.split(/(?<=\.)\s|(?= or )/);
-  return `<header class="top"><p class="eyebrow">${fdw(TODAY)} · Week ${DATA.plan.indexOf(curWeek) + 1} of ${DATA.plan.length} · ${esc(curWeek.phase)}</p>
-     <h1>${esc(h1a)} <span>${esc(h1b.join(' ') || `${good} of ${R.length} signals good.`)}</span></h1>
-     <p class="sub">HRV ${esc(R[0].value)} <i>/</i> ${hm(sl.total_h)} sleep <i>/</i> ${fmt(wk.mi, 1)} mi this week <i>/</i> data through ${fdw(DD)}</p></header>
-   <div class="grid">${hero}${weekCard}${lastCard}${raceCard}${card('What readiness is based on', rows, SRC.gd, 's2')}<div class="side">${chk}${liftCard}</div></div>`;
+  return `<header class="top"><p class="eyebrow">${fdw(TODAY)}</p><h1>${esc(h1a)}${h1b.length ? ` <span>${esc(h1b.join(' '))}</span>` : ''}</h1></header>
+   <div class="grid">${hero}${weekCard}${chk}</div>`;
 }
 
 /* ---------- HEALTH ---------- */
@@ -619,21 +643,21 @@ function healthScreen() {
          s += `</g><text x="${x0 + bw / 2}" y="${h - 6}" text-anchor="middle">${DOW[pd(x.date).getDay()]}</text>`; });
        return s + `<line x1="${L}" x2="${w}" y1="${Y(need)}" y2="${Y(need)}" stroke="var(--ink)" stroke-dasharray="4 4" opacity=".6"/>`; })}`, SRC.g, 's2', chip('90 days', 'm:sleep'));
   const hrvCard = card('HRV', `<div class="row"><span class="big">${N(hl.hrv)}<small>ms last night</small></span></div>
-     <div class="mut t15" style="margin-top:6px">3-night average ${esc(DATA.hrv_now.v3)} · baseline ${DATA.hrv_now.base} ms · balanced ${hl.lo}–${hl.hi} ms</div>
+     <div class="mut t15" style="margin-top:6px">Baseline ${DATA.hrv_now.base} ms · balanced ${hl.lo}–${hl.hi} ms</div>
      ${chart(170, (w, h, svg) => lineChart(w, h, svg, {dates, series: [{v: H.map(x => x.hrv), name: 'HRV', f: v => fmt(v) + ' ms', end: true}], band: {lo: H.map(x => x.lo), hi: H.map(x => x.hi)}}))}
      <div class="lg"><span><i></i>Nightly HRV</span><span><i style="opacity:.2"></i>Garmin balanced range</span></div>`, SRC.g, '', chip(hl.hrv >= hl.lo ? 'Balanced' : 'Low', 'm:hrv'));
   const rhrCard = card('Resting HR', `<div class="row"><span class="big">${N(hl.rhr)}<small>bpm today</small></span></div>
      <div class="mut t15" style="margin-top:6px">60-day baseline ${fmt(hl.rhr_base, 0)} bpm. Lower is fresher.</div>
      ${chart(170, (w, h, svg) => lineChart(w, h, svg, {dates, series: [{v: H.map(x => x.rhr), name: 'Resting HR', f: v => fmt(v) + ' bpm', end: true}, {v: H.map(x => x.rhr_base), cls: 'lm', name: 'Baseline', f: v => fmt(v, 1)}]}))}
-     <div class="lg"><span><i></i>Resting HR</span><span><i style="background:var(--mut)"></i>60-day baseline</span></div>`, SRC.gd, '', chip(`baseline ${fmt(hl.rhr_base, 0)}`, 'm:rhr'));
+     <div class="lg"><span><i></i>Resting HR</span><span><i style="background:var(--mut)"></i>60-day baseline</span></div>`, SRC.gd, '', chip('90 days', 'm:rhr'));
   const bbCard = card('Body Battery', `<div class="row"><span class="big">${N(bl.bb_hi)}<small>high</small></span><span class="mid">${N(bl.bb_lo)}<small class="mut t15"> low</small></span></div>
      <div class="mut t15" style="margin-top:6px">${fdw(bl.date)} · charged ${bl.charged}, drained ${bl.drained}</div>
      ${chart(160, (w, h) => bars(w, h, B.map((x, i) => ({v: x.bb_hi, lo: x.bb_lo, hi: i === B.length - 1, label: i === 0 || i === B.length - 1 ? fd(x.date) : '', tip: `${fdw(x.date)}|High ${x.bb_hi}, low ${x.bb_lo}|Charged ${x.charged}, drained ${x.drained}`})), {ymax: 100, ticks: [25, 50, 75, 100], lo: true}))}
-     <div class="mut t13">Each bar runs from the day's low to its high.</div>`, SRC.g, '', `<span class="chip">Peak ${bl.bb_hi}</span>`);
+     <div class="mut t13">Each bar runs from the day's low to its high.</div>`, SRC.g);
   const sav = Math.round(avg(B.map(x => x.stress)));
   const stressCard = card('Daily stress', `<div class="row"><span class="big">${N(bl.stress)}<small>average</small></span></div>
      <div class="mut t15" style="margin-top:6px">${fdw(bl.date)} · 14-day average ${sav}. Under 26 is rest.</div>
-     ${chart(160, (w, h) => bars(w, h, B.map((x, i) => ({v: x.stress, hi: i === B.length - 1, label: i === 0 || i === B.length - 1 ? fd(x.date) : '', tip: `${fdw(x.date)}|Average stress ${x.stress}`})), {ymax: Math.max(50, ...B.map(x => x.stress || 0)) * 1.1, ticks: [25, 50]}))}`, SRC.g, '', chip(`${sav} avg · ${sav < 26 ? 'rest' : sav < 51 ? 'low' : 'medium'}`, 'm:stress'));
+     ${chart(160, (w, h) => bars(w, h, B.map((x, i) => ({v: x.stress, hi: i === B.length - 1, label: i === 0 || i === B.length - 1 ? fd(x.date) : '', tip: `${fdw(x.date)}|Average stress ${x.stress}`})), {ymax: Math.max(50, ...B.map(x => x.stress || 0)) * 1.1, ticks: [25, 50]}))}`, SRC.g, '', chip(sav < 26 ? 'Rest' : sav < 51 ? 'Low' : 'Medium', 'm:stress'));
   const stepsCard = card('Steps', `<div class="row"><span class="big">${N(st.avg7)}<small>7-day average</small></span></div>
      <div class="track"><div class="fill a" style="width:${Math.min(st.avg7 / (st.goal * 1.3), 1) * 100}%"></div><div class="rng" style="left:${1 / 1.3 * 100}%;width:0"></div></div>
      <div class="kv"><div><b>${N(st.goal)}</b><span>daily goal</span></div><div><b>${N(st.avg30)}</b><span>30-day average</span></div><div><b>${N(st.yesterday)}</b><span>${fd(H.at(-2).date)}</span></div><div><b>${N(st.today)}</b><span>${fd(DD)}, so far</span></div></div>`, SRC.g, '', chip('90 days', 'm:steps'));
@@ -641,27 +665,32 @@ function healthScreen() {
   const vo2Card = card('VO2 max', `<div class="row"><span class="big">${N(vl.v, 1)}</span><span class="mut t15">${fd(vl.date)} · high ${fmt(vb.v, 1)} on ${fd(vb.date)}</span></div>
      ${chart(170, (w, h, svg) => lineChart(w, h, svg, {dates: V.map(x => x.date), series: [{v: V.map(x => x.v), name: 'VO2 max', f: v => fmt(v, 1), end: true}]}))}`, SRC.g, '', `<span class="chip">12 months</span>`);
   const gap = avg7 < need - .5;
-  return `<header class="top"><p class="eyebrow">Health · last 30 days</p><h1>${gap ? 'Sleep is the gap.' : 'Your body is adapting.'} <span>${hm(avg7)} a night against ${hm(need)} needed.</span></h1>
-     <p class="sub">VO2 max ${fmt(vl.v, 1)} <i>/</i> HRV ${hl.hrv >= hl.lo ? 'balanced' : 'low'} <i>/</i> resting HR ${hl.rhr > hl.rhr_base + hl.rhr_sd ? 'above' : 'near'} baseline</p></header>
+  return `<header class="top"><p class="eyebrow">Health</p><h1>${gap ? 'Sleep is the gap.' : 'Your body is adapting.'} <span>${gap ? 'Short nights are holding readiness back.' : 'Sleep is keeping up with training.'}</span></h1></header>
      <div class="grid">${sleepCard}${hrvCard}${rhrCard}${bbCard}${stressCard}${vo2Card}${stepsCard}</div>`;
 }
 
 /* ---------- WORKOUTS ---------- */
 function workoutsScreen() {
+  const lr = DATA.last_run, ll = DATA.last_lift, lri = U.findIndex(x => x.d === lr.date && x.s === 'run' && Math.abs(x.mi - lr.mi) < .05);
+  const zl = ['Z1', 'Z2', 'Z3', 'Z4', 'Z5'], zs = lr.zones_min.reduce((a, b) => a + b, 0) || 1, zop = [.2, .4, .6, .8, 1];
+  const lastCard = card('Latest run', `<div class="mut t15">${fdw(lr.date)} · ${esc(lr.time)} · ${esc(lr.name)}</div>
+     <div data-open="last" style="cursor:pointer;margin-top:10px">${chart(190, routeSvg)}</div>
+     <div class="kv"><div><b>${N(lr.mi, 2)}</b><span>miles</span></div><div><b>${esc(lr.pace)}</b><span>pace, /mi</span></div><div><b>${N(lr.hr)}</b><span>avg HR</span></div><div><b>${N(lr.gain_ft)}</b><span>climb, ft</span></div></div>
+     <div class="sb" style="margin-top:14px">${lr.zones_min.map((m, i) => `<i data-tip="${zl[i]}|${Math.round(m)} min" style="width:${m / zs * 100}%;opacity:${zop[i]}"></i>`).join('')}</div>
+     <div class="lg">${lr.zones_min.map((m, i) => m >= .5 ? `<span><i style="opacity:${zop[i]}"></i>${zl[i]} ${Math.round(m)} min</span>` : '').join('')}</div>`, SRC.g, '', chip('Route', 'last'));
+  const li = ll ? U.findIndex(x => x.s === 'lift' && x.d === ll.date) : -1;
+  const liftCard = !ll ? '' : card('Latest lift', `<div class="mut t15">${fdw(ll.date)} · ${esc(ll.name)}</div><div class="row" style="margin-top:8px"><span class="big">${N(ll.volume_lb)}<small>lb</small></span></div>
+     <div class="kv"><div><b>${ll.sets}</b><span>working sets</span></div><div><b>${ll.reps}</b><span>reps</span></div></div>
+     <div style="margin-top:12px">${ll.exercises.map(e => `<div class="lr" style="grid-template-columns:minmax(0,1fr) auto"><span>${esc(e.name)}</span><span class="m r">${e.sets.map(s => `${s[0]}×${s[1]}`).join('  ')}</span></div>`).join('')}</div>`, SRC.po, '', li >= 0 ? chip('Details', 'ses:' + li) : '');
   const from14 = iso(new Date(pd(DD) - 13 * 864e5)), from28 = iso(new Date(pd(DD) - 27 * 864e5));
-  const U2 = U.map((x, i) => [x, i]).filter(([x]) => x.d >= from14).reverse(), runMi = U2.reduce((a, [x]) => a + (x.s === 'run' ? x.mi : 0), 0), nLift = U2.filter(([x]) => x.s === 'lift').length;
-  const sessCard = card('Recent', U2.map(([x, i]) => sesRow(x, i, true)).join(''), SRC.mix, 's2', `<span class="chip">14 days</span>`);
+  const U2 = U.map((x, i) => [x, i]).filter(([x]) => x.d >= from14).reverse(), U3 = U2.filter(([, i]) => i !== lri && i !== li), runMi = U2.reduce((a, [x]) => a + (x.s === 'run' ? x.mi : 0), 0), nLift = U2.filter(([x]) => x.s === 'lift').length;
+  const sessCard = card('Earlier', U3.map(([x, i]) => sesRow(x, i, true)).join(''), SRC.mix, 's2', `<span class="chip">14 days</span>`);
   const cnt = {}; U.filter(x => x.d >= from28).forEach(x => cnt[x.s] = (cnt[x.s] || 0) + 1);
   const sp = Object.entries(cnt).sort((a, b) => b[1] - a[1]), tot = sp.reduce((a, x) => a + x[1], 0), op = [1, .6, .35, .2], C = 2 * Math.PI * 70; let off = 0;
   const splitCard = card('Mix, 28 days', `<div style="display:flex;gap:18px;align-items:center;flex-wrap:wrap"><div class="ring" style="max-width:150px;margin:0"><svg viewBox="0 0 200 200"><circle cx="100" cy="100" r="70" fill="none" stroke="var(--soft)" stroke-width="22"/>
        ${sp.map(([k, n], i) => { const len = n / tot * C, s = `<circle class="seg" data-tip="${SPORT[k]}|${n} sessions · ${Math.round(n / tot * 100)}%" style="animation-delay:${i * .1}s" cx="100" cy="100" r="70" fill="none" stroke="var(${i ? '--mark' : '--acc'})" stroke-opacity="${i ? op[i] : 1}" stroke-width="22" stroke-dasharray="${Math.max(0, len - 3)} ${C}" stroke-dashoffset="${-off}" transform="rotate(-90 100 100)"/>`; off += len; return s; }).join('')}</svg>
        <div class="cc"><b style="font-size:32px">${tot}</b><span>sessions</span></div></div>
        <div style="flex:1;min-width:130px">${sp.map(([k, n], i) => `<div class="hb" style="grid-template-columns:minmax(0,1fr) 2.5em 3em"><span><i style="display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:8px;background:var(${i ? '--mark' : '--acc'});opacity:${i ? op[i] : 1}"></i>${SPORT[k]}</span><b>${n}</b><span class="mut t13" style="text-align:right">${Math.round(n / tot * 100)}%</span></div>`).join('')}</div></div>`, SRC.mix);
-  const Ld = DATA.load, ll = Ld.at(-1);
-  const loadCard = card('Training load', `<div class="row"><span class="big">${N(ll.acute)}<small>last 7 days</small></span></div>
-     <div class="mut t15" style="margin-top:6px">4-week weekly average ${fmt(ll.chronic)} · ratio ${fmt(ll.acute / ll.chronic, 2)}</div>
-     ${chart(180, (w, h, svg) => lineChart(w, h, svg, {dates: Ld.map(x => x.date), series: [{v: Ld.map(x => x.chronic), cls: 'lm', name: '4-week average', f: fmt}, {v: Ld.map(x => x.acute), name: '7-day load', f: fmt, end: true}]}))}
-     <div class="lg"><span><i></i>7-day load</span><span><i style="background:var(--mut)"></i>4-week weekly average</span></div>`, SRC.gd, '', chip(ll.acute / ll.chronic > 1.3 ? 'Load flag: high' : 'Load flag: low', 'm:load'));
   const LG = DATA.lift_groups || [], lgmax = Math.max(...LG.map(x => x[1]));
   const groupsCard = !LG.length ? '' : card('Sets by muscle group, 4 weeks', LG.map(([g, n]) => `<div class="hb"><span>${esc(g)}</span><div class="track"><div class="fill" style="width:${n / lgmax * 100}%"></div></div><b>${n}</b></div>`).join(''), SRC.po);
   const LV = DATA.lift_volume || [];
@@ -682,8 +711,8 @@ function workoutsScreen() {
      <div class="hm"><div class="dl">${['S', 'M', 'T', 'W', 'T', 'F', 'S'].map((x, i) => `<span>${i % 2 ? x : ''}</span>`).join('')}</div><div class="cells">${cells.join('')}</div><div class="ml">${months.map(m => `<span>${m}</span>`).join('')}</div></div>
      <div class="lg" style="margin-top:12px"><span><i style="opacity:.35"></i>Short run</span><span><i></i>Long run</span><span><i style="background:var(--acc);border-radius:50%"></i>Lift</span></div>`, SRC.mix, '', `<span class="chip">Tap a day</span>`);
   return `<header class="top"><p class="eyebrow">Workouts · ${fd(from14)} to ${fd(DD)}</p><h1>${U2.length} sessions. <span>${fmt(runMi, 1)} run miles and ${nLift} lifts.</span></h1>
-     <p class="sub">Run, lift, ride, swim <i>/</i> Garmin${LL ? ' + ' + esc(LL.name) : ''} <i>/</i> 7-day load ${fmt(ll.acute)}</p></header>
-     <div class="grid">${sessCard}${splitCard}${heatCard}${loadCard}${volCard}${groupsCard}${liftsCard}</div>`;
+     <p class="sub">Last 14 days <i>/</i> Garmin${LL ? ' + ' + esc(LL.name) : ''}</p></header>
+     <div class="grid">${lastCard}${liftCard}${splitCard}${sessCard}${heatCard}${volCard}${groupsCard}${liftsCard}</div>`;
 }
 
 /* ---------- RACE PLAN ---------- */
@@ -692,51 +721,60 @@ function raceScreen() {
   const curIdx = P.findIndex(p => TODAY >= p.week_start && TODAY <= p.week_end), wtip = p => `${p.phase} · ${fd(p.week_start)}–${fd(p.week_end)}|${p.target} · long run ${p.long_target}`;
   const months = []; for (let d = pd(start); d <= pd(end); d.setDate(d.getDate() + 1)) if (d.getDate() === 1) months.push(iso(d));
   const tl = `<div class="tl">${P.map((p, i) => `<button class="seg2 ${i < curIdx ? 'past' : i === curIdx ? 'now' : ''}" data-open="wk:${i}" data-tip="${esc(wtip(p))}" aria-label="${esc(p.phase)} week ${i + 1}" style="animation-delay:${i * 60}ms;left:calc(${pos(p.week_start)}% + 1px);width:calc(${(daysBetween(p.week_start, p.week_end) + 1) / span * 100}% - 2px)"></button>`).join('')}
-     <div class="mk start" style="left:0"><span>${PREV ? `${esc(PREV.name)}, ${fd(PREV.date)}${PREV.result ? ' · ' + esc(PREV.result) : ''}` : 'Block starts ' + fd(start)}</span></div>${TODAY > start && TODAY < end ? `<div class="mk now" style="left:${pos(TODAY)}%;background:var(--acc)"><span>Today</span></div>` : ''}
+     <div class="mk start" style="left:0"><span>${PREV ? `${esc(PREV.name)}, ${fd(PREV.date)}` : 'Block starts ' + fd(start)}</span></div>${TODAY > start && TODAY < end ? `<div class="mk now" style="left:${pos(TODAY)}%;background:var(--acc)"><span>Today</span></div>` : ''}
      <div class="mk end" style="left:calc(100% - 2px)"><span>${RSHORT}, ${fd(end)}</span></div>${months.map(m => `<div class="mo" style="left:${pos(m)}%">${MON[pd(m).getMonth()]}</div>`).join('')}</div>`;
-  const tbl = `<div style="margin-top:8px"><div class="lr pl h"><span>Week</span><span>Phase</span><span class="r">Target</span><span>Long run</span><span class="r">Done</span></div>
-     ${P.map((p, i) => `<button class="lr pl ${i === curIdx ? 'now' : ''}" data-open="wk:${i}"><span>${fd(p.week_start)}–${fd(p.week_end)}</span><span>${esc(p.phase)}</span><span class="r">${esc(p.target)}</span><span>${esc(p.long_target)}</span><span class="r">${p.actual_mi != null ? fmt(p.actual_mi, 1) + ' mi' : i === curIdx ? fmt(DATA.week.mi, 1) + ' mi' : ''}</span></button>`).join('')}</div>`;
-  const tlCard = card('The block', tl + tbl, `<p class="src">Plan ${SETON}. Miles done: derived in part from Garmin device data · ${DEV}</p>`, 's3', `<span class="chip">${P.length} weeks</span>`);
   const top = Math.max(...P.map(p => Math.max(p.target_hi, p.actual_mi || 0)), DATA.week.mi) * 1.08;
-  const mileCard = card('Weekly miles: plan vs done', `<div class="mc">${P.map((p, i) => { const act = p.actual_mi != null ? p.actual_mi : i === curIdx ? DATA.week.mi : null;
+  const tlCard = card('The block', tl + `<div class="mc" style="margin-top:10px">${P.map((p, i) => { const act = p.actual_mi != null ? p.actual_mi : i === curIdx ? DATA.week.mi : null;
       return `<button class="w ${i === curIdx ? 'now' : ''}" data-open="wk:${i}" data-tip="${esc(wtip(p))}${act != null ? '|Done ' + fmt(act, 1) + ' mi' : ''}"><div class="rgb" style="height:${p.target_hi / top * 100}%"></div><div class="bnd" style="bottom:${p.target_lo / top * 100}%;height:${(p.target_hi - p.target_lo) / top * 100}%"></div>
       <div class="lrn" style="bottom:calc(${Math.max(p.target_hi, act || 0) / top * 100}% + 4px)">${p.long_hi ? (p.phase === 'Race week' ? fmt(GL.distance_mi, 0) : fmt(p.long_hi, 0)) : ''}</div>${act != null ? `<div class="act" style="height:${act / top * 100}%;animation-delay:${i * 50}ms"></div>` : ''}<span class="lab">${fd(p.week_end).split(' ')[1]}</span></button>`; }).join('')}</div>
      <div class="lg" style="margin-top:34px"><span><i style="background:color-mix(in srgb,var(--ink) 30%,transparent)"></i>Target range</span><span><i style="background:var(--acc)"></i>Miles done</span><span>Number on top: long run, mi</span></div>
-     <div class="mut t13" style="margin-top:6px">One column per week, labeled by the Saturday it ends on. Race week includes the race itself.</div>`, `<p class="src">Targets: your plan, ${SETON}. Miles done: derived in part from Garmin device data · ${DEV}</p>`, 's2');
-  const W = DATA.week_days;
-  const weekCard = card(`This week · ${fd(W[0].date)}–${fd(W.at(-1).date)}`, `<div class="days">${W.map(d => { const past = d.date < DD || (d.date === DD && d.done);
-      return `<button class="day ${d.date === TODAY ? 'today' : ''}" data-open="day:${d.date}"><b>${DOW[pd(d.date).getDay()]} ${pd(d.date).getDate()}</b>${d.run_mi ? `<span class="m">${fmt(d.run_mi, 1)}</span><span class="mut">mi run</span>` : d.planned_mi && !past ? `<span class="m">${fmt(d.planned_mi, 0)}</span><span class="mut">mi planned</span>` : ''}<span class="${past ? '' : 'mut'}">${d.done ? esc(d.done) : d.planned ? esc(d.planned) : 'Rest'}</span></button>`; }).join('')}</div>`,
-     `<p class="src">Done: ${DEV}${LL ? ' and ' + LLN : ''}. Planned: your plan, adjusted by readiness.</p>`, 's2');
+     <div class="mut t13" style="margin-top:6px">One column per week, labeled by the Saturday it ends on. Race week includes the race itself.</div>`, `<p class="src">Plan ${SETON}. Miles done: derived in part from Garmin device data · ${DEV}</p>`, 's3');
   const Z = DATA.zones, f = Z.floors, edges = [...f, Z.max + 1], zmin = f[0], zmax = Z.max;
   const zoneCard = card('Zones', `${f.map((lo, i) => `<div class="zr"><b style="font-weight:600">Z${i + 1}</b><div class="track"><div class="fill" style="left:${(lo - zmin) / (zmax - zmin) * 100}%;width:${(edges[i + 1] - lo) / (zmax - zmin) * 100}%;opacity:${.25 + i * .19}"></div></div><span class="t15">${lo}–${edges[i + 1] - 1} bpm</span></div>`).join('')}
-     <div class="kv"><div><b>${Z.easy_ceiling}</b><span>easy-run ceiling</span></div><div><b>${Z.lthr}</b><span>lactate threshold</span></div><div><b>${Z.max}</b><span>max HR</span></div></div>
-     <div class="mut t13" style="margin-top:10px">Easy ceiling is 85% of lactate threshold, the rule this plan uses for easy days.</div>`, `<p class="src">Zones, threshold and max HR: Garmin Connect settings · ${DEV}</p>`);
-  const raceCard = card(esc(RACE.title || RACE.name), `<div class="row"><span class="big">${N(GL.distance_mi, GL.distance_mi % 1 ? 1 : 0)}<small>miles</small></span></div>
+     <div class="mut t15" style="margin-top:12px">Easy days stay at or under ${Z.easy_ceiling} bpm, 85% of your ${Z.lthr} bpm lactate threshold.</div>`, `<p class="src">Zones, threshold and max HR: Garmin Connect settings · ${DEV}</p>`);
+  const blockPct = Math.min(100, Math.max(2, (1 - Math.max(0, daysBetween(TODAY, end)) / daysBetween(P[0].week_start, end)) * 100));
+  const raceCard = card(esc(RACE.title || RACE.name), `<div class="mut t15">${esc(RACE.long || RACE.name)}</div><div class="tminus" data-tminus aria-label="Countdown to race start"></div>
+     <div class="t15" style="margin-top:12px;font-weight:600">${fdw(end)}, ${YR(end)}</div><div class="sbar"><i style="width:${blockPct}%"></i></div>
      <div class="kv">${(RACE.facts || []).map(f => `<div><b>${esc(f[0])}</b><span>${esc(f[1])}</span></div>`).join('')}</div>
-     <div class="t15" style="margin-top:14px">${esc(P.at(-1).focus)}</div>`, `<p class="src">${esc(RACE.facts_source || 'Race details: race website. Race-day pacing: your plan.')}</p>`, '', `<span class="chip">${fd(end)}</span>`);
+     <div class="t15" style="margin-top:14px">${esc(P.at(-1).focus)}</div>`, `<p class="src">${esc(RACE.facts_source || 'Race details: race website. Race-day pacing: your plan.')}</p>`, 's2');
   const E = DATA.estimates, PR = DATA.prs;
   const estCard = E ? card('Race estimates', `${E.rows.map(r => `<div class="lr" style="grid-template-columns:minmax(0,1fr) auto"><span>${esc(r[0])}</span><span class="mid r">${esc(r[1])}</span></div>`).join('')}
-     <div class="mut t13" style="margin-top:10px">Projected from your ${esc(E.base)} (${fd(E.base_date)}) with the Riegel formula. These are estimates, not Garmin's own race predictor.</div>`, SRC.gd, '', `<span class="chip">Estimate</span>`) : '';
+     <div class="mut t13" style="margin-top:10px">Projected from your ${esc(E.base.replace(/\s+[\d:]+$/, ''))} (${fd(E.base_date)}, see Records) with the Riegel formula. These are estimates, not Garmin's own race predictor.</div>`, SRC.gd, '', `<span class="chip">Estimate</span>`) : '';
   const prCard = card('Records', PR.map(p => { const i = U.findIndex(x => x.d === p.date && x.s === 'run'); return `<button class="lr" style="grid-template-columns:minmax(0,1fr) auto" ${i >= 0 ? `data-open="ses:${i}"` : ''}><span>${esc(p.event)}<span class="m" style="display:block">${fd(p.date)}</span></span><span class="mid r">${esc(p.time)}</span></button>`; }).join(''), SRC.gd, '', `<span class="chip">12 months</span>`);
-  return `<header class="top"><p class="eyebrow">Race plan · ${P.length} weeks</p><h1>${daysBetween(TODAY, end)} days to ${RSHORT}. <span>${curIdx >= 0 ? esc(P[curIdx].phase) + ' week, ' + esc(P[curIdx].target) + '.' : ''}</span></h1>
-     <p class="sub">${curIdx >= 0 ? esc(P[curIdx].focus) : ''}</p></header>
-     <div class="grid">${tlCard}${mileCard}${raceCard}${weekCard}${zoneCard}${estCard}${prCard}</div>`;
+  return `<header class="top"><p class="eyebrow">Race plan · week ${curIdx + 1} of ${P.length}</p><h1>${curIdx >= 0 ? esc(P[curIdx].phase) + ' week.' : esc(RSHORT) + '.'} <span>${curIdx >= 0 ? esc(P[curIdx].focus) : ''}</span></h1></header>
+     <div class="grid">${raceCard}${zoneCard}${tlCard}${estCard}${prCard}</div>`;
 }
 
 /* ---------- GALAXY ---------- */
 const GX = {filter: 'all', hover: -1, sel: -1, rot: 0, nodes: [], raf: 0, cv: null};
-function galaxyScreen() {
+function meScreen() {
   const cnt = {}; U.forEach(u => cnt[u.s] = (cnt[u.s] || 0) + 1);
-  const g = DATA.goal, Z = DATA.zones, PR = DATA.prs, S = DATA.sources;
-  const facts = [['Goal', `${esc(RACE.long)}. ${daysBetween(TODAY, g.date)} days out.`], ['Rule', `Easy days stay under ${Z.easy_ceiling} bpm. Legs at least 48 h before a long run.`],
-    ['This week', esc(g.week_focus)], ['Records', PR.slice(0, 4).map(p => `${esc(p.event)} ${esc(p.time)}`).join(' · ')], ['Sources', `Garmin (${S.garmin.acts} activities)${S.po ? ` · ${esc(LL.name)} (${S.po.workouts} workouts)` : ''}`]];
-  const fl = [['all', 'All', U.length], ['run', 'Runs', cnt.run], ['lift', 'Lifts', cnt.lift], ['ride', 'Rides', cnt.ride], ['swim', 'Swims', cnt.swim], ['pr', 'PRs', U.filter(u => u.pr || u.race).length]].filter(f => f[2]);
-  return `<header class="top"><p class="eyebrow">Galaxy · every session since ${fd(U[0].d)}, ${pd(U[0].d).getFullYear()}</p><h1>${fmt(U.length)} sessions. <span>One athlete.</span></h1>
-     <p class="sub">Each star is one workout <i>/</i> rings are sports <i>/</i> one full turn is 12 months <i>/</i> brighter stars are PRs and races</p></header>
-   <div class="gx"><div class="card gxc"><div class="ch"><h3>Training universe</h3><span class="chip" id="gxcount">${fmt(U.length)} stars</span></div><canvas id="gxcv" aria-label="Map of every workout as stars on rings"></canvas>
-     <div class="gxf" role="group" aria-label="Filter">${fl.map(f => `<button class="chip" data-gxf="${f[0]}" aria-pressed="${f[0] === 'all'}">${f[1]} ${f[2]}</button>`).join('')}</div></div>
-     <div class="side"><div class="card" id="gxsel"></div><div class="card"><div class="ch"><h3>What this map knows</h3></div>${facts.map(f => `<div class="fact"><small>${f[0]}</small>${f[1]}</div>`).join('')}</div></div></div>
-   <p class="src" style="margin-left:4px">Runs, rides and swims: ${DEV}.${LL ? ` Lifts: ${LLN}.` : ''}</p>`;
+  const stats = [[U.length, 'workouts'], ...['run', 'lift', 'ride', 'swim'].filter(k => cnt[k]).map(k => [cnt[k], SPORT[k].toLowerCase() + 's']), [U.filter(u => u.pr || u.race).length, 'PR & race days']];
+  const hl = [[gLogo(''), 'Garmin Connect'], ...(LL ? [[lLogo(''), LL.name]] : [])];
+  const prof = `<div class="card"><div class="pf"><div class="pav"><span>${esc(ME[0])}</span></div><div class="pinfo"><h2>${esc(ME)}</h2>
+     <div class="pst">${stats.map(x => `<div><b>${fmt(x[0])}</b><span>${x[1]}</span></div>`).join('')}</div>
+     <div class="mut t15">Every session since ${MON[pd(U[0].d).getMonth()]} ${YR(U[0].d)}.</div>
+     <div class="pbtns"><button class="pbtn main custbtn">Customize</button><button class="pbtn palbtn">Search</button></div></div></div>
+     <div class="hls">${hl.map(h => `<div class="hlc"><i>${h[0]}</i>${esc(h[1])}</div>`).join('')}</div></div>`;
+  const fl = [['all', 'All'], ['run', 'Runs'], ['lift', 'Lifts'], ['ride', 'Rides'], ['swim', 'Swims'], ['pr', 'PRs']].filter(f => f[0] === 'all' || (f[0] === 'pr' ? U.some(u => u.pr || u.race) : cnt[f[0]]));
+  const gx = `<div class="gx mesec"><div class="card gxc"><div class="ch"><h3>Training universe</h3></div><canvas id="gxcv" aria-label="Map of every workout as stars on rings"></canvas>
+     <div class="gxf" role="group" aria-label="Filter">${fl.map(f => `<button class="chip" data-gxf="${f[0]}" aria-pressed="${f[0] === 'all'}">${f[1]}</button>`).join('')}</div></div>
+     <div class="side"><div class="card" id="gxsel"></div></div></div>
+   <p class="src" style="margin-left:4px">Each star is one workout, rings are sports, one turn is 12 months. Runs, rides and swims: ${DEV}.${LL ? ` Lifts: ${LLN}.` : ''}</p>`;
+  const S = DATA.sources, G = S.garmin, P = S.po, n = S.days;
+  const cv = (l, v) => `<div class="cv" data-tip="${l}|${v} of ${n} days"><span>${l}</span><div class="track"><div class="fill" style="width:${v / n * 100}%"></div></div><span>${v}d</span></div>`;
+  const head = (lg, name, sub) => `<div style="display:flex;gap:12px;align-items:center;margin-bottom:12px"><div class="logo">${lg}</div><div><div style="font-weight:600">${name}</div><div class="mut t13">${sub}</div></div></div>`;
+  const gCard = card('Garmin Connect', `${head(gLogo(''), DEV, `Last activity synced ${esc(G.last)}`)}
+     <p class="t15" style="margin:0 0 12px"><b style="font-weight:600">Leads:</b> sleep, HRV, resting HR, stress, Body Battery, steps, VO2 max, training load, and every run, ride and swim.</p>
+     ${cv('HRV', G.hrv)}${cv('Sleep', G.sleep)}${cv('Resting HR', G.rhr)}${cv('Steps', G.steps)}${cv('Stress', G.stress)}${cv('Workouts', G.workouts)}`, `<p class="src">Garmin Connect · days with data in the last ${n}</p>`, '', `<span class="chip good"><span class="dot"></span>Connected</span>`);
+  const pCard = !P ? '' : card(esc(LL.name), `${head(lLogo(''), esc(LL.name), `Last workout ${fd(P.last)} · logging since ${fd(P.first)}`)}
+     <p class="t15" style="margin:0 0 12px"><b style="font-weight:600">Leads:</b> every lift, set, rep and weight.</p>${cv('Lift days', P.lift_days)}
+     <div class="kv"><div><b>${P.exercises}</b><span>exercises logged</span></div></div>`, `<p class="src">${LLN}${LL && LL.about ? ', ' + esc(LL.about) : ''}</p>`, '', `<span class="chip good"><span class="dot"></span>Connected</span>`);
+  const flow = card('How it stays fresh', `<div class="fact"><small>${CFG.demo ? 'Every morning' : 'Every morning, ' + esc(CFG.refresh_time || '')}</small>Claude pulls ${LL ? 'both sources' : 'your Garmin data'}, recalculates readiness and the plan, and republishes this page.</div>
+     <div class="fact"><small>Last refresh</small>${esc(DATA.pulled.at)}</div><div class="fact"><small>Privacy</small>${CFG.demo ? 'This copy shows made-up sample data. Your own copy holds only your numbers.' : CFG.locked ? 'Your numbers are encrypted in the page and only unlock with your passcode.' : 'This page is private to your Claude account unless you share it.'} The route map drops 500 m at each end.</div>`);
+  const gaps = (CFG.gaps || []).concat([['Garmin race predictor', `Not available through the Garmin personal API. Race estimates are calculated from your ${DATA.estimates ? esc(DATA.estimates.base.replace(/\s+[\d:]+$/, '')) : '10K PR'} instead.`]]);
+  const none = card('Not connected', gaps.map(g => `<div class="fact"><small>${esc(g[0])}</small>${esc(g[1])}</div>`).join(''));
+  return `<header class="top"><p class="eyebrow">Profile</p></header>${prof}${gx}<div class="srcs mesec">${gCard}${pCard}${flow}${none}</div>`;
 }
 function gxSel(i) {
   const el = $('#gxsel'); if (!el) return;
@@ -760,7 +798,7 @@ function initGalaxy() {
   let TILT = .52, ks = 1; const match = n => GX.filter === 'all' || (GX.filter === 'pr' ? (n.u.pr || n.u.race) : n.u.s === GX.filter);
   function frame(now) {
     GX.raf = requestAnimationFrame(frame);
-    if ($('#s-galaxy').hidden || !W) { last = now; return; }
+    if ($('#s-me').hidden || !W) { last = now; return; }
     const dt = Math.min(50, now - last); last = now;
     if (motion && GX.hover < 0) GX.rot += dt / 1000 * (Math.PI * 2 / 300);
     TILT = W < 520 ? .84 : .52; const cx = W / 2, cy = Hh / 2 + (W < 520 ? -10 : 4), RX = Math.min(W * .46, (Hh - 120) / 2 / TILT), RY = RX * TILT; ks = Math.max(.5, Math.min(1, RX / 330));
@@ -799,27 +837,7 @@ function initGalaxy() {
     if (b >= 0) { const u = U[b]; gxSel(b); showTip(`<b>${esc(u.t)}</b>${fdw(u.d)}\n${sesMain(u)} · ${sesSub(u)}`, e.clientX, e.clientY); } else hideTip(); });
   cv.addEventListener('pointerleave', () => { GX.hover = -1; hideTip(); });
   cv.addEventListener('click', e => { const b = pick(e); if (b < 0) return; if (e.pointerType === 'touch' && GX.sel !== b) { GX.sel = b; gxSel(b); return; } GX.sel = b; openSheet('ses:' + b, e); });
-  $('.gxf').addEventListener('click', e => { const b = e.target.closest('[data-gxf]'); if (!b) return; GX.filter = b.dataset.gxf; $$('[data-gxf]').forEach(x => x.setAttribute('aria-pressed', x === b));
-    $('#gxcount').textContent = fmt(GX.nodes.filter(match).length) + ' stars'; });
-}
-
-/* ---------- SOURCES ---------- */
-function sourcesScreen() {
-  const S = DATA.sources, G = S.garmin, P = S.po, n = S.days;
-  const cv = (l, v) => `<div class="cv" data-tip="${l}|${v} of ${n} days"><span>${l}</span><div class="track"><div class="fill" style="width:${v / n * 100}%"></div></div><span>${v}d</span></div>`;
-  const head = (svg, name, sub) => `<div style="display:flex;gap:12px;align-items:center;margin-bottom:12px"><div class="logo">${svg}</div><div><div style="font-weight:600">${name}</div><div class="mut t13">${sub}</div></div></div>`;
-  const gCard = card('Wearable', `${head('<svg class="ic" viewBox="0 0 24 24"><rect x="6.5" y="6.5" width="11" height="11" rx="3"/><path d="M9 6.5V3h6v3.5M9 17.5V21h6v-3.5M12 10v2.5l1.5 1"/></svg>', DEV, `Last activity synced ${esc(G.last)}`)}
-     <p class="t15" style="margin:0 0 12px"><b style="font-weight:600">Leads:</b> sleep, HRV, resting HR, stress, Body Battery, steps, VO2 max, training load, and every run, ride and swim.</p>
-     ${cv('HRV', G.hrv)}${cv('Sleep', G.sleep)}${cv('Resting HR', G.rhr)}${cv('Steps', G.steps)}${cv('Stress', G.stress)}${cv('Workouts', G.workouts)}`, `<p class="src">Garmin Connect · days with data in the last ${n}</p>`, '', `<span class="chip good"><span class="dot"></span>Active</span>`);
-  const pCard = !P ? '' : card('Lifting log', `${head('<svg class="ic" viewBox="0 0 24 24">' + ICO.lift + '</svg>', esc(LL.name), `Last workout ${fd(P.last)} · logging since ${fd(P.first)}`)}
-     <p class="t15" style="margin:0 0 12px"><b style="font-weight:600">Leads:</b> every lift, set, rep and weight.</p>${cv('Lift days', P.lift_days)}
-     <div class="kv"><div><b>${P.workouts}</b><span>workouts</span></div><div><b>${P.exercises}</b><span>exercises</span></div></div>`, `<p class="src">${LLN}${LL && LL.about ? ', ' + esc(LL.about) : ''}</p>`, '', `<span class="chip good"><span class="dot"></span>Active</span>`);
-  const flow = card('How it stays fresh', `<div class="fact"><small>${CFG.demo ? 'Every morning' : 'Every morning, ' + esc(CFG.refresh_time || '')}</small>Claude pulls ${LL ? 'both sources' : 'your Garmin data'}, recalculates readiness and the plan, and republishes this page.</div>
-     <div class="fact"><small>Last refresh</small>${esc(DATA.pulled.at)}</div><div class="fact"><small>Privacy</small>${CFG.demo ? 'This copy shows made-up sample data. Your own copy holds only your numbers.' : CFG.locked ? 'Your numbers are encrypted in the page and only unlock with your passcode.' : 'This page is private to your Claude account unless you share it.'} The route map drops 500 m at each end.</div>`, '', '', `<span class="chip">Daily</span>`);
-  const gaps = (CFG.gaps || []).concat([['Garmin race predictor', `Not available through the Garmin personal API. Race estimates are calculated from your ${DATA.estimates ? esc(DATA.estimates.base) : '10K PR'} instead.`]]);
-  const none = card('Not connected', gaps.map(g => `<div class="fact"><small>${esc(g[0])}</small>${esc(g[1])}</div>`).join(''), '', '', `<span class="chip">${gaps.length} gap${gaps.length > 1 ? 's' : ''}</span>`);
-  return `<header class="top"><p class="eyebrow">Sources · as of ${fd(DD)}</p><h1>${P ? 2 : 1} source${P ? 's' : ''}. <span>One view.</span></h1><p class="sub">All active <i>/</i> merged daily <i>/</i> days with data, last ${n}</p></header>
-     <div class="srcs">${gCard}${pCard}${flow}${none}</div>`;
+  $('.gxf').addEventListener('click', e => { const b = e.target.closest('[data-gxf]'); if (!b) return; GX.filter = b.dataset.gxf; $$('[data-gxf]').forEach(x => x.setAttribute('aria-pressed', x === b)); });
 }
 
 /* ---------- customize ---------- */
@@ -845,7 +863,7 @@ function openCustom(ev) {
       const b = $('#bgcustom'); b.hidden = false; b.style.backgroundImage = `url('${url}')`; setBg('custom'); $('#bgmsg').textContent = 'Background set to your photo.';
     } catch (x) { $('#bgmsg').textContent = 'Could not read that image. Try a JPG or PNG.'; } });
 }
-document.addEventListener('click', e => { const s = e.target.closest('[data-style-pick]'); if (s) return setStyle(s.dataset.stylePick); const b = e.target.closest('button[data-bg]'); if (b) return setBg(b.dataset.bg); if (e.target.closest('#custbtn')) openCustom(e); });
+document.addEventListener('click', e => { const s = e.target.closest('[data-style-pick]'); if (s) return setStyle(s.dataset.stylePick); const b = e.target.closest('button[data-bg]'); if (b) return setBg(b.dataset.bg); if (e.target.closest('#custbtn,.custbtn')) openCustom(e); });
 /* animated night sky background */
 let skyRaf = 0;
 function sky() {
@@ -872,43 +890,41 @@ function openOwn(ev) {
 }
 document.addEventListener('click', e => { if (e.target.closest('#ownbtn')) openOwn(e); });
 /* ---------- boot ---------- */
-const SCREENS = {today: todayScreen, health: healthScreen, workouts: workoutsScreen, race: raceScreen, galaxy: galaxyScreen, sources: sourcesScreen};
+const SCREENS = {today: todayScreen, health: healthScreen, workouts: workoutsScreen, race: raceScreen, me: meScreen};
 for (const [k, fn] of Object.entries(SCREENS)) $('#s-' + k).innerHTML = fn();
 mount();
-$('#navdate').textContent = `Data through ${fdw(DD)}`;
-$('#navsrc').textContent = `${CFG.demo ? 'Sample data · ' : ''}${DATA.pulled.device}${LL ? ' · ' + LL.name : ''}`;
-$('#styles').innerHTML = stylePills();
-{ const g = DATA.goal, left = Math.max(0, daysBetween(TODAY, g.date)), tot = daysBetween(DATA.plan[0].week_start, g.date);
-  $('#navrace').innerHTML = `<span class="l">${esc(g.race)} · ${fd(g.date)}</span><b>${left}</b><span class="l">days to go</span><div class="sbar"><i style="width:${Math.min(100, Math.max(2, (1 - left / tot) * 100))}%"></i></div>`; }
+$('#navav').textContent = ME[0];
 function countUp(root) {
   if (!motion) return;
   for (const el of $$('.n', root)) { const to = +el.dataset.n, dec = +el.dataset.d, t0 = performance.now();
     const step = t => { const k = Math.min(1, (t - t0) / 900), e = 1 - (1 - k) ** 3; el.textContent = fmt(to * e, dec); if (k < 1) requestAnimationFrame(step); }; requestAnimationFrame(step); }
 }
 function show() {
-  const id = SCREENS[location.hash.slice(1)] ? location.hash.slice(1) : 'today';
+  const h = location.hash.slice(1); if (h === 'galaxy' || h === 'sources') return void (location.hash = 'me');
+  const id = SCREENS[h] ? h : 'today';
   for (const s of Object.keys(SCREENS)) $('#s-' + s).hidden = s !== id;
   $$('nav a').forEach(a => a.dataset.s === id ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
-  countUp($('#s-' + id)); if (id === 'galaxy') initGalaxy(); hideTip(); window.scrollTo(0, 0);
+  countUp($('#s-' + id)); if (id === 'me') initGalaxy(); hideTip(); window.scrollTo(0, 0);
 }
-addEventListener('hashchange', show); show(); sky(); demoSrc(document);
+addEventListener('hashchange', show); show(); sky(); demoSrc(document); srcLogos(document);
 if (CFG.demo) { const b = document.createElement('button'); b.className = 'pbtn main'; b.id = 'ownbtn'; b.textContent = 'Get your own'; $('.bar').prepend(b);
   for (const s of Object.keys(SCREENS)) { const e = $('#s-' + s + ' .eyebrow'); if (e) e.insertAdjacentHTML('afterbegin', '<span class="chip" style="height:24px;margin-right:8px">Sample data</span>'); } }
 /* ---------- HUD: clock, countdown, glare, scan, palette, boot ---------- */
 const RACE_AT = (() => { const d = pd(DATA.goal.date), m = /(\d{1,2}):(\d{2})\s*(AM|PM)?/i.exec(RACE.start || ''); if (m) { let h = +m[1] % 12; if ((m[3] || '').toUpperCase() === 'PM') h += 12; if (!m[3] && +m[1] >= 12) h = +m[1]; d.setHours(h, +m[2]); } return d; })();
 const p2 = n => String(n).padStart(2, '0');
+$('#hud').innerHTML = `<span class="live" aria-hidden="true"></span><span class="clk"></span><span class="sep">/</span><span class="sls">${gLogo()}${lLogo()}</span><span class="syn">Synced ${fd(DD)}</span>`;
 function tick() {
   const now = new Date(), ms = Math.max(0, RACE_AT - now), D = Math.floor(ms / 864e5), H = Math.floor(ms / 36e5) % 24, M = Math.floor(ms / 6e4) % 60, S = Math.floor(ms / 1e3) % 60;
-  const hud = $('#hud'); if (hud) hud.innerHTML = `<span class="live" aria-hidden="true"></span><span class="clk">${p2(now.getHours())}:${p2(now.getMinutes())}:${p2(now.getSeconds())}</span><span class="sep">/</span><span class="tm">T–${D}d ${p2(H)}:${p2(M)}:${p2(S)}</span>`;
+  $('#hud .clk').textContent = `${p2(now.getHours())}:${p2(now.getMinutes())}:${p2(now.getSeconds())}`;
   for (const el of $$('[data-tminus]')) el.innerHTML = [[D, 'days'], [p2(H), 'hrs'], [p2(M), 'min'], [p2(S), 'sec']].map(([v, l]) => `<span>${v}<small>${l}</small></span>`).join('');
 }
 tick(); setInterval(tick, 1000);
-$('#hud').title = `Local time, and time left to the ${DATA.goal.race} start${RACE.start ? ' (' + RACE.start + ')' : ''}`;
+$('#hud').title = `Local time · data synced from ${DATA.pulled.device}${LL ? ' and ' + LL.name : ''}`;
 document.addEventListener('pointermove', e => { const c = e.target.closest && e.target.closest('.card'); if (!c) return; const r = c.getBoundingClientRect(); c.style.setProperty('--mx', (e.clientX - r.left) + 'px'); c.style.setProperty('--my', (e.clientY - r.top) + 'px'); }, {passive: true});
 addEventListener('hashchange', () => { if (!motion || document.documentElement.dataset.style !== 'glass') return; const s = $('#scan'); s.classList.remove('go'); void s.offsetWidth; s.classList.add('go'); });
 /* command palette */
 function palItems() {
-  const it = Object.entries({today: 'Today', health: 'Health', workouts: 'Train', race: 'Race', galaxy: 'Galaxy', sources: 'Sources'}).map(([k, v], i) => ({t: v, h: 'Screen · ' + (i + 1), go: k}));
+  const it = Object.entries({today: 'Today', health: 'Health', workouts: 'Train', race: 'Race', me: 'Me: profile, galaxy, sources'}).map(([k, v], i) => ({t: v, h: 'Screen · ' + (i + 1), go: k}));
   const met = {hrv: 'HRV trend', rhr: 'Resting heart rate trend', sleep: 'Sleep trend', load: 'Training load trend', easy: 'Easy-run pace trend'};
   for (const [k, v] of Object.entries(met)) if (k === 'easy' ? DATA.easy && DATA.easy.length : typeof METRIC !== 'undefined' && METRIC[k]) it.push({t: v, h: 'Detail', open: 'm:' + k});
   it.push({t: 'This week', h: 'Detail', open: 'wkdays'}, {t: 'Latest run', h: fd(DATA.last_run.date), open: 'last'}, {t: 'Last night’s sleep', h: fd(DATA.sleep.at(-1).date), open: 'night:' + (DATA.sleep.length - 1)});
@@ -934,11 +950,11 @@ function openPal() {
     if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); palSel = (palSel + (e.key === 'ArrowDown' ? 1 : -1) + n) % (n || 1); palRender(q.value); }
     else if (e.key === 'Enter') { e.preventDefault(); const b = $('#palul [aria-selected=true]'); if (b) palRun(PAL[+b.dataset.pi]); } });
 }
-document.addEventListener('click', e => { if (e.target.closest('#palbtn')) return openPal(); const b = e.target.closest('[data-pi]'); if (b) palRun(PAL[+b.dataset.pi], e); });
+document.addEventListener('click', e => { if (e.target.closest('#palbtn,.palbtn')) return openPal(); const b = e.target.closest('[data-pi]'); if (b) palRun(PAL[+b.dataset.pi], e); });
 document.addEventListener('keydown', e => {
   const typing = /INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName || '');
   if ((e.key === 'k' && (e.metaKey || e.ctrlKey)) || (e.key === '/' && !typing)) { e.preventDefault(); return openPal(); }
-  if (!typing && !$('#ov') && !e.metaKey && !e.ctrlKey && !e.altKey && /^[1-6]$/.test(e.key)) location.hash = Object.keys(SCREENS)[+e.key - 1];
+  if (!typing && !$('#ov') && !e.metaKey && !e.ctrlKey && !e.altKey && /^[1-5]$/.test(e.key)) location.hash = Object.keys(SCREENS)[+e.key - 1];
 });
 /* boot sequence: once per browser session */
 (() => {
