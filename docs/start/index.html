@@ -4,150 +4,192 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Setup guide</title>
-<meta name="description" content="Step-by-step: get your own Garmin training dashboard and iPhone widgets with Claude in about 15 minutes.">
+<meta name="description" content="Beginner's guide: get your own Garmin training dashboard with Claude. No coding and no AI experience needed.">
 <meta property="og:title" content="Build your own training dashboard">
-<meta property="og:description" content="Step-by-step guide. About 15 minutes, no coding.">
+<meta property="og:description" content="Step-by-step beginner's guide. About 30 minutes, no coding.">
 <meta property="og:image" content="../img/today.jpg">
-<meta name="theme-color" content="#0B1120">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<meta name="theme-color" content="#0B0E13">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@300;400;500;600;700&family=Barlow+Condensed:wght@500;600&display=swap" rel="stylesheet">
 <style>
-:root{--ink:#fff;--soft:rgba(255,255,255,.72);--mute:rgba(255,255,255,.5);--glass:rgba(16,20,34,.42);--line:rgba(255,255,255,.14);--good:#62D28D;--warn:#F3BB52;--blue:#6B93FF}
+:root{--ink:#161616;--mut:#5f6168;--line:#e3e5ea;--soft:#f3f4f7;--acc:#2E6BFF;--dark:#0b0e13;--warn:#fff6dc;--warnb:#d99a00;--ok:#e9f7ee;--okb:#22893A}
 *{box-sizing:border-box}
-html{scroll-behavior:smooth}
-body{margin:0;background:#0B1120;color:var(--ink);font:400 16px/1.55 Inter,system-ui,-apple-system,sans-serif;-webkit-font-smoothing:antialiased}
-body::before{content:"";position:fixed;inset:0;z-index:-2;background:url(../demo/bg/east-river.jpg) center/cover no-repeat}
-body::after{content:"";position:fixed;inset:0;z-index:-1;background:linear-gradient(180deg,rgba(11,17,32,.55),rgba(11,17,32,.82) 60%,rgba(11,17,32,.94))}
-a{color:inherit}
-.wrap{max-width:1080px;margin:0 auto;padding:0 16px}
-.glass{background:var(--glass);border:1px solid var(--line);border-radius:24px;backdrop-filter:blur(12px) saturate(1.4);-webkit-backdrop-filter:blur(12px) saturate(1.4)}
-nav{display:flex;align-items:center;justify-content:space-between;padding:18px 0}
-.wm{font:italic 600 22px/1 Georgia,serif;letter-spacing:-.01em}
-.pill{display:inline-flex;align-items:center;gap:8px;padding:12px 20px;border-radius:999px;font-weight:600;text-decoration:none;border:1px solid var(--line);background:rgba(255,255,255,.08);white-space:nowrap}
-.pill.solid{background:#fff;color:#0B1120;border-color:#fff}
-.pill:hover{transform:translateY(-1px)}
-header.hero{padding:40px 0 24px;text-align:center}
-.eyebrow{display:inline-block;font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--soft);border:1px solid var(--line);border-radius:999px;padding:6px 12px}
-h1{font-weight:300;font-size:clamp(38px,8vw,72px);line-height:1.02;letter-spacing:-.035em;margin:18px auto 14px;max-width:14ch}
-h1 b{font-weight:600}
-.lede{color:var(--soft);font-size:clamp(17px,2.4vw,20px);max-width:36ch;margin:0 auto 26px}
-.ctas{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
-.shots{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;padding:28px 16px 8px;margin:0 -16px;scrollbar-width:none}
-.shots::-webkit-scrollbar{display:none}
-.shot{flex:0 0 auto;width:min(68vw,250px);scroll-snap-align:center;text-align:center}
-.shot img{width:100%;aspect-ratio:400/860;object-fit:cover;object-position:top;border-radius:28px;border:1px solid var(--line);box-shadow:0 20px 50px rgba(0,0,0,.45);display:block}
-.shot span{display:block;margin-top:10px;color:var(--soft);font-size:14px}
-section{padding:48px 0}
-h2{font-weight:400;font-size:clamp(28px,5vw,42px);letter-spacing:-.025em;line-height:1.1;margin:0 0 10px}
-.sub{color:var(--soft);margin:0 0 26px;max-width:52ch}
-.grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr))}
-.card{padding:22px}
-.card h3{margin:10px 0 6px;font-size:18px;font-weight:600}
-.card p{margin:0;color:var(--soft);font-size:15px}
-.ic{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:rgba(255,255,255,.08)}
-.ic svg{width:22px;height:22px;stroke:#fff;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-.widgets{display:flex;gap:14px;flex-wrap:wrap;justify-content:center}
-.widgets img{height:162px;width:auto;border-radius:22px;box-shadow:0 14px 36px rgba(0,0,0,.45)}
-.widgets img.lg{height:358px}
-.note{color:var(--mute);font-size:13px;text-align:center;margin-top:14px}
-ol.steps{list-style:none;counter-reset:s;padding:0;margin:0;display:grid;gap:12px}
-ol.steps li{counter-increment:s;padding:20px 20px 20px 64px;position:relative}
-ol.steps li::before{content:counter(s);position:absolute;left:20px;top:20px;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-weight:600;font-size:14px;background:var(--good);color:#0B1120}
-ol.steps b{display:block;font-weight:600;margin-bottom:4px}
-ol.steps span{color:var(--soft);font-size:15px}
-.prompt{display:flex;gap:10px;align-items:center;margin-top:12px;padding:12px 12px 12px 16px;border-radius:16px;background:rgba(0,0,0,.35);border:1px solid var(--line)}
-.prompt code{flex:1;font:500 15px/1.4 ui-monospace,SFMono-Regular,Menlo,monospace;color:#fff;word-break:break-word}
-.copy{border:0;border-radius:10px;padding:10px 14px;font:600 14px Inter,sans-serif;background:#fff;color:#0B1120;cursor:pointer;min-height:40px}
-details{padding:18px 20px}
-details+details{margin-top:10px}
-summary{cursor:pointer;font-weight:600;list-style:none;display:flex;justify-content:space-between;gap:12px}
-summary::after{content:"+";color:var(--soft);font-weight:400}
-details[open] summary::after{content:"–"}
-details p{color:var(--soft);margin:10px 0 0;font-size:15px}
-.need{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
-.need span{padding:8px 12px;border-radius:999px;border:1px solid var(--line);background:rgba(255,255,255,.06);font-size:14px}
-footer{padding:36px 0 60px;color:var(--mute);font-size:13px;text-align:center}
-@media (min-width:860px){.shots{justify-content:center;overflow:visible}.shot{width:200px}.shot:nth-child(2),.shot:nth-child(4){transform:translateY(24px)}}
-@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.pill:hover{transform:none}}
-
-.hero2{padding:28px 0 8px}
-.hero2 h1{text-align:left;margin:14px 0 12px;max-width:16ch;font-size:clamp(36px,8vw,60px)}
-.hero2 .lede{margin:0 0 20px;text-align:left;max-width:44ch}
-.time{display:inline-flex;gap:8px;align-items:center;color:var(--good);font-weight:600;font-size:14px}
-ol.steps li .go{margin-top:12px}
-ol.steps li ul{margin:10px 0 0;padding-left:18px;color:var(--soft);font-size:15px}
-ol.steps li ul li{padding:0;margin:4px 0}
-ol.steps li ul li::before{display:none}
-ol.steps li ul li{counter-increment:none}
-.tip{margin-top:12px;padding:12px 14px;border-radius:14px;background:rgba(98,210,141,.12);border:1px solid rgba(98,210,141,.35);font-size:14px;color:#fff}
-.warn{background:rgba(243,187,82,.12);border-color:rgba(243,187,82,.4)}
-.need{gap:10px}
-.need div{flex:1 1 220px;padding:16px 18px}
-.need div b{display:block;margin-bottom:2px}
-.need div span{border:0;background:none;padding:0;color:var(--soft);font-size:14px}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;font:400 17px/1.6 Barlow,system-ui,sans-serif;color:var(--ink);background:#fff}
+.hero{background:var(--dark);color:#fff;padding:44px 20px 36px}
+.wrap{max-width:760px;margin:0 auto;padding:0 20px}
+.hero .wrap{padding:0}
+.eyebrow{margin:0;color:#9aa3b2;font-size:13px;letter-spacing:.14em;text-transform:uppercase;font-weight:600}
+h1{font:300 clamp(34px,7vw,50px)/1.05 Barlow;letter-spacing:-.02em;margin:12px 0 12px}
+h1 b{font-weight:600;color:#6B93FF}
+.hero p.lead{color:#cfd5df;font-size:18px;margin:0 0 18px}
+.hero img{width:100%;border-radius:18px;display:block;margin-top:22px;border:1px solid rgba(255,255,255,.15)}
+.pills{display:flex;flex-wrap:wrap;gap:8px}.pills span{border:1px solid rgba(255,255,255,.25);border-radius:999px;padding:4px 12px;font-size:14px;color:#e6e9ef}
+main{padding:10px 0 60px}
+h2{font:600 28px/1.2 Barlow;letter-spacing:-.01em;margin:46px 0 10px}
+h3{font:600 20px/1.3 Barlow;margin:24px 0 6px}
+p{margin:8px 0}
+a{color:#1F4FB8;font-weight:500}
+.btn{display:inline-block;background:var(--acc);color:#fff;text-decoration:none;font-weight:600;border-radius:999px;padding:11px 20px;margin:8px 8px 0 0}
+.btn.ghost{background:#fff;color:var(--ink);border:1px solid var(--line)}
+.box{border:1px solid var(--line);border-radius:16px;padding:16px 18px;margin:14px 0}
+.gl dt{font-weight:600;margin-top:12px}.gl dd{margin:2px 0 0;color:var(--mut)}
+table{width:100%;border-collapse:collapse;font-size:16px}td{padding:10px 8px;border-top:1px solid var(--line);vertical-align:top}td:first-child{font-weight:600;width:38%}
+.step{border:1px solid var(--line);border-radius:18px;padding:18px 18px 10px;margin:18px 0;position:relative}
+.step .n{display:inline-grid;place-items:center;width:38px;height:38px;border-radius:50%;background:var(--dark);color:#fff;font:600 20px 'Barlow Condensed';margin-right:10px;vertical-align:middle}
+.step h3{display:inline;margin:0;vertical-align:middle}
+.step .t{float:right;color:var(--mut);font-size:14px;margin-top:8px}
+.step ol,.step ul{padding-left:22px;margin:12px 0}.step li{margin:6px 0}
+.see{background:var(--soft);border-radius:12px;padding:10px 14px;margin:10px 0;font-size:16px}
+.see b{font-weight:600}
+.warn{background:var(--warn);border-left:4px solid var(--warnb);border-radius:10px;padding:10px 14px;margin:10px 0;font-size:16px}
+.ok{background:var(--ok);border-left:4px solid var(--okb);border-radius:10px;padding:10px 14px;margin:10px 0 8px;font-size:16px}
+.code{display:flex;gap:10px;align-items:center;background:#0f131a;color:#e8ecf3;border-radius:12px;padding:12px 14px;margin:10px 0;font:500 15px/1.45 ui-monospace,Menlo,Consolas,monospace}
+.code span{flex:1;min-width:0;overflow-wrap:anywhere}
+.code button{flex:none;background:#fff;color:#111;border:0;border-radius:999px;padding:7px 14px;font:600 14px Barlow;cursor:pointer}
+kbd{background:var(--soft);border:1px solid var(--line);border-radius:6px;padding:1px 6px;font:500 14px Barlow}
+.faq details{border-top:1px solid var(--line);padding:12px 0}.faq summary{font-weight:600;cursor:pointer}
+.faq details p{color:#33353b}
+footer{color:#8a8a86;font-size:13px;border-top:1px solid var(--line);padding-top:14px;margin-top:40px}
+.toc{columns:2;column-gap:24px;padding-left:20px;margin:8px 0}@media(max-width:560px){.toc{columns:1}}
+@media print{body{font-size:12.5px}.hero{padding:26px 0 20px;-webkit-print-color-adjust:exact;print-color-adjust:exact}.hero img{max-height:220px;object-fit:cover;object-position:top}
+ .code button,.btn{display:none}.code,.step .n{-webkit-print-color-adjust:exact;print-color-adjust:exact}.step,.box{break-inside:avoid}h2{margin-top:22px}
+ .faq details{break-inside:avoid}.faq details:not([open]) > *:not(summary){display:block}a{text-decoration:none}}
 </style>
 </head>
 <body>
-<div class="wrap" style="max-width:760px">
-  <nav><a class="wm" href="../" style="text-decoration:none">Training</a><a class="pill" href="../demo/">See the demo</a></nav>
+<header class="hero"><div class="wrap">
+ <p class="eyebrow">Beginner's guide</p>
+ <h1>Build your own <b>training dashboard</b></h1>
+ <p class="lead">Your Garmin data on one private page: a readiness score, sleep, HRV, every run and lift, and your race plan. It updates itself every morning.</p>
+ <div class="pills"><span>About 30 minutes</span><span>No coding</span><span>No AI experience needed</span><span>Free template</span></div>
+ <a class="btn" href="../demo/">See the demo first</a>
+ <img src="../img/today.jpg" alt="The dashboard's Today screen with a readiness score">
+</div></header>
 
-  <header class="hero2">
-    <span class="time">&#9201; About 15 minutes &middot; no coding</span>
-    <h1>Build your own <b>training dashboard</b></h1>
-    <p class="lede">Follow these steps in order. You copy a template, paste one sentence into Claude, and answer a few questions. Claude builds the rest.</p>
-  </header>
+<main class="wrap">
 
-  <section style="padding-top:8px">
-    <h2>What you need</h2>
-    <div class="need">
-      <div class="glass"><b>A Garmin watch</b><span>Synced to the Garmin Connect app</span></div>
-      <div class="glass"><b>A Claude plan with Claude Code</b><span>Pro or Max, at claude.ai</span></div>
-      <div class="glass"><b>A free GitHub account</b><span>Make one at github.com/signup</span></div>
-      <div class="glass"><b>For widgets: an iPhone</b><span>iOS 26.4 or later, Claude app installed</span></div>
-    </div>
-    <p class="note" style="text-align:left">Use a computer for steps 1 to 4. It's easier than a phone.</p>
-  </section>
+<h2>How it works, in plain English</h2>
+<p>You won't write any code. You copy a ready-made template, then you <b>chat with Claude</b>, an AI assistant, in normal sentences. Claude reads the template's instructions, asks you a few questions about your training, pulls your data from Garmin, and builds the dashboard for you. Every morning it does it again on its own, so your page is always up to date.</p>
+<p>Think of it like hiring a helper: you give them a key to your Garmin data and tell them your goals. They do the rest.</p>
 
-  <section style="padding-top:0">
-    <h2>Steps</h2>
-    <ol class="steps" style="margin-top:18px">
-      <li class="glass"><b>Copy the template</b><span>Tap the button, sign in to GitHub, pick <em>Private</em>, then <em>Create repository</em>. Any name works.</span>
-        <div class="go"><a class="pill solid" href="https://github.com/new?template_name=athlete-dashboard&amp;template_owner=gavin78909-wq">Copy the template</a></div></li>
-      <li class="glass"><b>Open Claude Code</b><span>Go to <a href="https://claude.ai/code">claude.ai/code</a> and sign in.</span>
-        <ul><li>First time? It asks to connect GitHub. Allow it, and give it access to the repository you just made.</li>
-        <li>Pick your new repository at the top, then start a new session.</li></ul></li>
-      <li class="glass"><b>Paste this and send</b><span>Tap Copy, paste it into the message box, and send.</span>
-        <div class="prompt"><code id="p">Set up my training dashboard and iPhone widgets. Follow CLAUDE.md.</code><button class="copy" data-copy="p" type="button">Copy</button></div></li>
-      <li class="glass"><b>Answer Claude's questions</b><span>One at a time, about 6 in all: your time zone, your goal race and date, how much you run now, how many days you can train, and what time you want the daily update.</span>
-        <div class="tip">No race yet? Say "no race, just general fitness" or pick any date and Claude plans to it.</div></li>
-      <li class="glass"><b>Connect your Garmin</b><span>Claude shows you a card or a settings link to save your Garmin key, and tells you where to make it in Garmin Connect.</span>
-        <div class="tip warn">Only ever save the key in that card or settings box. Never paste it into the chat.</div></li>
-      <li class="glass"><b>Get your dashboard</b><span>Claude pulls a year of your data (a few minutes the first time), builds the dashboard and sends you the link. It's private to your Claude account and updates every morning on its own.</span></li>
-      <li class="glass"><b>Add the widgets to your iPhone</b>
-        <ul><li>Open the same chat in the Claude app on your iPhone and tap each widget card to add it. Tap <em>Allow</em> if a card asks (the Last run map needs it).</li>
-        <li>Or: touch and hold your Home Screen &rarr; <em>Edit</em> &rarr; <em>Add Widget</em> &rarr; <em>Claude</em>.</li>
-        <li>For see-through glass: hold the Home Screen &rarr; <em>Edit</em> &rarr; <em>Customize</em> &rarr; <em>Clear</em>.</li></ul></li>
-    </ol>
-  </section>
+<h2>Words you'll see</h2>
+<div class="box"><dl class="gl">
+ <dt>Claude</dt><dd>An AI assistant made by Anthropic. You type to it like a text message and it types back, and it can do tasks for you.</dd>
+ <dt>Claude Code</dt><dd>The part of Claude that can run tasks and build things. You use it in your web browser at claude.ai/code. Nothing to install.</dd>
+ <dt>GitHub</dt><dd>A free website that stores project files. Your copy of the template lives there, private to you.</dd>
+ <dt>Repository (or "repo")</dt><dd>A project folder on GitHub. Your copy of the template is your repository.</dd>
+ <dt>Template</dt><dd>The starting files for the dashboard. You make your own copy with one button.</dd>
+ <dt>Session</dt><dd>One conversation with Claude Code. Like a chat thread.</dd>
+ <dt>Garmin personal API key</dt><dd>A long password-like code from Garmin that lets your dashboard read your own Garmin data. Treat it like a password.</dd>
+ <dt>Prompt</dt><dd>The message you send to Claude. You'll mostly copy and paste the ones in this guide.</dd>
+</dl></div>
 
-  <section style="padding-top:0">
-    <h2>Stuck?</h2>
-    <p class="sub">Paste this into the same chat and Claude will pick up where it stopped:</p>
-    <div class="prompt glass" style="margin-bottom:22px"><code id="p2">Something went wrong in setup. Check what's done, tell me in one line what's missing, and finish the rest. Follow CLAUDE.md.</code><button class="copy" data-copy="p2" type="button">Copy</button></div>
-    <details class="glass"><summary>I don't see my repository in Claude Code</summary><p>Claude's GitHub app needs access to it. On GitHub go to Settings &rarr; Applications &rarr; Claude &rarr; Configure, add the repository, then reload claude.ai/code.</p></details>
-    <details class="glass"><summary>Claude says my Garmin key doesn't work</summary><p>Make a new key in Garmin Connect, save it again in the same settings box, then start a new session on the repository and send the "Stuck?" message above.</p></details>
-    <details class="glass"><summary>No widgets on my iPhone</summary><p>Update iOS to 26.4 or later and the Claude app to the newest version, then open the setup chat in the app.</p></details>
-    <details class="glass"><summary>Is my data private?</summary><p>Yes. Your dashboard and widgets live in your own Claude account, and your repository is private and never stores your health data.</p></details>
-    <details class="glass"><summary>What does it cost?</summary><p>The template is free. You need a Claude plan that includes Claude Code (Pro or Max).</p></details>
-  </section>
+<h2>What you need</h2>
+<table>
+ <tr><td>A Garmin watch</td><td>Synced to the Garmin Connect app on your phone. The more history, the better your charts.</td></tr>
+ <tr><td>A computer</td><td>Mac or Windows, any web browser. Do the setup on a computer, not your phone. It's much easier.</td></tr>
+ <tr><td>A paid Claude plan</td><td>Pro or Max, which include Claude Code. Sign up at <a href="https://claude.ai">claude.ai</a> and check current prices at <a href="https://claude.ai/upgrade">claude.ai/upgrade</a>.</td></tr>
+ <tr><td>A free GitHub account</td><td>Make one at <a href="https://github.com/signup">github.com/signup</a> (email, password, username). Free is enough.</td></tr>
+ <tr><td>Optional: iPhone</td><td>For home-screen widgets: iOS 26.4 or later and the Claude app from the App Store.</td></tr>
+</table>
 
-  <footer>Not affiliated with Garmin, Apple or Instagram. Data is derived in part from Garmin device data.</footer>
+<h2>The steps</h2>
+<ol class="toc"><li>Make a GitHub account</li><li>Get a Claude plan</li><li>Copy the template</li><li>Open Claude Code and connect GitHub</li><li>Start a session on your copy</li><li>Send the setup message</li><li>Answer Claude's questions</li><li>Add your Garmin key</li><li>Allow Garmin access</li><li>Get your dashboard</li><li>Optional: iPhone widgets</li></ol>
+
+<div class="step"><span class="n">1</span><h3>Make a GitHub account</h3><span class="t">3 min</span>
+<ol><li>Go to <a href="https://github.com/signup">github.com/signup</a>.</li><li>Enter your email, a password and a username. Any username works.</li><li>GitHub emails you a code. Type it in to confirm.</li><li>If it asks about plans or teams, pick <b>Free</b> and skip anything optional.</li></ol>
+<div class="ok">Done when you're signed in to github.com and see your profile picture or initial in the top-right corner.</div></div>
+
+<div class="step"><span class="n">2</span><h3>Get a Claude plan</h3><span class="t">3 min</span>
+<ol><li>Go to <a href="https://claude.ai">claude.ai</a> and sign up (Google sign-in or email both work).</li><li>Upgrade to <b>Pro</b> (or Max) at <a href="https://claude.ai/upgrade">claude.ai/upgrade</a>. The free plan doesn't include Claude Code.</li></ol>
+<div class="ok">Done when your plan shows Pro or Max in Claude's settings.</div></div>
+
+<div class="step"><span class="n">3</span><h3>Copy the template</h3><span class="t">1 min</span>
+<ol><li>Open the template: <a href="https://github.com/gavin78909-wq/athlete-dashboard">github.com/gavin78909-wq/athlete-dashboard</a></li>
+<li>Near the top right, click the green <b>Use this template</b> button, then <b>Create a new repository</b>.</li>
+<li><b>Repository name:</b> type anything, for example <kbd>my-dashboard</kbd>.</li>
+<li>Choose <b>Private</b>. This keeps your copy to yourself.</li>
+<li>Click <b>Create repository</b>.</li></ol>
+<a class="btn" href="https://github.com/gavin78909-wq/athlete-dashboard/generate">Copy the template</a>
+<div class="ok">Done when you're on a page called <b>your-username / my-dashboard</b> with a list of files. That's your own copy.</div></div>
+
+<div class="step"><span class="n">4</span><h3>Open Claude Code and connect GitHub</h3><span class="t">3 min</span>
+<ol><li>Go to <a href="https://claude.ai/code">claude.ai/code</a> and sign in with your Claude account.</li>
+<li>The first time, it asks to connect to GitHub. Click to connect, sign in to GitHub if asked, and click <b>Authorize</b>.</li>
+<li>GitHub then asks which repositories Claude can use. Pick <b>Only select repositories</b>, choose the copy you just made, and click <b>Install</b> (or <b>Save</b>).</li></ol>
+<div class="see"><b>What you'll see:</b> you're sent back to Claude Code, with a message box and a way to pick a repository at the top.</div></div>
+
+<div class="step"><span class="n">5</span><h3>Start a session on your copy</h3><span class="t">1 min</span>
+<ol><li>At the top of Claude Code, choose your repository (for example <kbd>my-dashboard</kbd>).</li><li>If it asks about an environment, keep the <b>Default</b> one.</li><li>Start a new session. You'll see an empty chat with a message box at the bottom.</li></ol></div>
+
+<div class="step"><span class="n">6</span><h3>Send the setup message</h3><span class="t">10 sec</span>
+<p>Copy this exactly, paste it into the message box, and press Enter (or the send arrow):</p>
+<div class="code"><span id="c1">Set up my training dashboard and iPhone widgets. Follow CLAUDE.md.</span><button data-c="c1">Copy</button></div>
+<p>No iPhone? Leave out "and iPhone widgets".</p>
+<div class="see"><b>What you'll see:</b> Claude starts working. It shows short updates as it reads the template, then asks you its first question. While it works, just wait. You don't need to understand the updates.</div></div>
+
+<div class="step"><span class="n">7</span><h3>Answer Claude's questions</h3><span class="t">5 min</span>
+<p>Claude asks one question at a time. Type your answer in plain words, like you'd text a friend. It asks about:</p>
+<ul><li><b>Your time zone</b>: e.g. "New York".</li>
+<li><b>Your goal race</b>: name, date, distance and place, e.g. "Brooklyn Half, May 16, 13.1 miles". No race yet? Say <i>"no race, just general fitness"</i>.</li>
+<li><b>Your last race</b>, if you've done one, and your finish time.</li>
+<li><b>How much you run now</b>: e.g. "about 20 miles a week".</li>
+<li><b>Days a week you can train</b>: e.g. "5".</li>
+<li><b>A lifting app</b>, if you log lifts in one. If not, say "no".</li>
+<li><b>What time the daily update runs</b>: e.g. "7 am", before you usually check it.</li></ul>
+<p>Not sure about something? Say so. Claude picks a sensible default and tells you what it chose. You can change anything later just by asking.</p></div>
+
+<div class="step"><span class="n">8</span><h3>Add your Garmin personal API key</h3><span class="t">5 min</span>
+<p>Claude now needs permission to read your Garmin data. It tells you where to create the key and gives you a <b>card or settings link</b> to save it in.</p>
+<ol><li>On your computer, open <a href="https://connect.garmin.com">connect.garmin.com</a> and sign in with the same Garmin account as your watch.</li>
+<li>Go to the <b>Personal API Key</b> page (Claude gives you the exact link) and create a key.</li>
+<li>Copy the key.</li>
+<li>Back in Claude, click the card or link it showed you, paste the key into the box there, and save.</li>
+<li>Tell Claude <i>"done"</i>.</li></ol>
+<div class="warn"><b>Never paste your key into the chat message box.</b> Only paste it into the card or settings box Claude points you to. If you pasted it into the chat by mistake, delete that key in Garmin Connect, create a new one, and save the new one in the right box.</div></div>
+
+<div class="step"><span class="n">9</span><h3>Allow Garmin access</h3><span class="t">10 sec</span>
+<p>Claude may show an approval prompt asking to let your session reach Garmin's website (<kbd>personal.connectapi.garmin.com</kbd>). Click <b>Allow</b> or <b>Approve</b>. This lets it download your data and nothing else.</p></div>
+
+<div class="step"><span class="n">10</span><h3>Get your dashboard</h3><span class="t">5–10 min</span>
+<p>Claude downloads about a year of your Garmin data. The first time takes a few minutes. Then it builds your page, checks it, and sends you a <b>link</b>.</p>
+<ol><li>Click the link to open your dashboard.</li><li>Look around: <b>Today</b>, <b>Health</b>, <b>Train</b>, <b>Race</b> and <b>Me</b> along the bottom (or the side, on a computer).</li><li>Tap cards and charts for details. Tap <b>Customize</b> to change the style or background photo.</li></ol>
+<div class="ok">Done. Claude also sets up a daily update at the time you picked, so the page refreshes every morning without you doing anything. Bookmark the link.</div>
+<p><b>On your phone:</b> open the link in Safari (sign in to Claude if asked), tap Share, then <b>Add to Home Screen</b>. It opens like an app.</p></div>
+
+<div class="step"><span class="n">11</span><h3>Optional: iPhone widgets</h3><span class="t">5 min</span>
+<ol><li>Install the <b>Claude</b> app from the App Store and sign in with the same account.</li><li>Open the same setup chat in the app (it's in your list of Claude Code sessions).</li><li>Tap each widget card Claude made and add it. Tap <b>Allow</b> if a card asks (the run map needs it).</li><li>Or: hold your Home Screen, tap <b>Edit</b>, then <b>Add Widget</b>, and find <b>Claude</b>.</li></ol>
+<p>For the see-through glass look: hold the Home Screen, tap <b>Edit</b>, then <b>Customize</b>, then <b>Clear</b>.</p></div>
+
+<h2>After setup: talk to it</h2>
+<p>Your dashboard is yours to change. Go back to the same session in Claude Code and ask in plain English. For example:</p>
+<div class="code"><span id="c2">Refresh my dashboard now.</span><button data-c="c2">Copy</button></div>
+<div class="code"><span id="c3">I signed up for a new race: the Philly Marathon on Nov 22. Update my plan.</span><button data-c="c3">Copy</button></div>
+<div class="code"><span id="c4">Make the background a beach photo and the accent color green.</span><button data-c="c4">Copy</button></div>
+
+<h2>Stuck?</h2>
+<p>Paste this into the same chat. Claude checks what's done and finishes the rest:</p>
+<div class="code"><span id="c5">Something went wrong in setup. Check what's done, tell me in one line what's missing, and finish the rest. Follow CLAUDE.md.</span><button data-c="c5">Copy</button></div>
+
+<div class="faq">
+<details open><summary>I closed the tab. Did I lose everything?</summary><p>No. Go to claude.ai/code. Your session is in the list on the left. Click it to carry on where you stopped.</p></details>
+<details open><summary>I don't see my repository in Claude Code</summary><p>Claude's GitHub app doesn't have access to it yet. On GitHub, click your picture (top right), then Settings, Applications, find Claude and click Configure. Add your repository, save, then reload claude.ai/code.</p></details>
+<details open><summary>Claude says my Garmin key doesn't work</summary><p>Create a new key in Garmin Connect, save it in the same settings box (replacing the old one), start a new session on your repository, and send the "Stuck?" message above.</p></details>
+<details open><summary>My dashboard has empty or missing cards</summary><p>Cards only appear when Garmin has data for them. Wear your watch to bed for sleep, HRV and resting heart rate, and sync the Garmin Connect app. They'll show up after the next daily update.</p></details>
+<details open><summary>Claude is asking me something I don't understand</summary><p>Reply "I'm not sure, what do you recommend?" It explains and picks a sensible option. You can't break anything by asking.</p></details>
+<details open><summary>No widgets on my iPhone</summary><p>Update iOS to 26.4 or later and the Claude app to the newest version, then open the setup chat in the app.</p></details>
+<details open><summary>Is my data private?</summary><p>Yes. Your repository is private, it never stores your health data, and the dashboard lives in your own Claude account. Nobody else can open it unless you share it.</p></details>
+<details open><summary>What does it cost?</summary><p>The template is free. You need a Claude plan that includes Claude Code (Pro or Max). GitHub is free.</p></details>
 </div>
+
+<footer>Not affiliated with Garmin, Apple or Anthropic. Dashboard data is derived in part from Garmin device data.</footer>
+</main>
 <script>
-document.querySelectorAll('[data-copy]').forEach(b => b.addEventListener('click', async () => {
-  const t = document.getElementById(b.dataset.copy).textContent;
-  try { await navigator.clipboard.writeText(t); b.textContent = 'Copied'; } catch (e) { b.textContent = 'Select it'; }
-  setTimeout(() => { b.textContent = 'Copy'; }, 1800);
+document.querySelectorAll('.code button').forEach(b => b.addEventListener('click', async () => {
+  const t = document.getElementById(b.dataset.c).textContent;
+  try { await navigator.clipboard.writeText(t); b.textContent = 'Copied'; } catch (e) { b.textContent = 'Select and copy'; }
+  setTimeout(() => b.textContent = 'Copy', 1800);
 }));
 </script>
 </body>
