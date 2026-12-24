@@ -1,0 +1,7 @@
+{
+  "name": "athlete-dashboard-web",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=20" },
+  "scripts": { "dev": "node dev.js", "test": "node --test test/*.test.js" }
+}

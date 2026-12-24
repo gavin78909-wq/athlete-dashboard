@@ -18,6 +18,7 @@ fresh every day. If they ask for the iPhone widgets too, do step 9.
 - `tools/widget_data.py`: turns `data.json` into the small data files of the 6 iPhone widgets.
 - `widgets/<name>/`: the 6 iPhone widgets (readiness, week, today, race, lifting, run): `widget.js`, `widget.json`,
   `look.json` and a sample `data.json`. Starting points for the iphone-widget-builder skill, not finished artifacts.
+- `web/`: the hosted website where anyone signs in with Intervals.icu (see `web/README.md`). Not part of a personal setup.
 - `docs/`: the public landing page and demo (GitHub Pages). Sample data only. Not part of a personal setup.
 
 ## Rules
