@@ -12,6 +12,7 @@ work/
 __pycache__/
 
 # Public site and widget samples (sample data only)
+!web/public/index.html
 !docs/index.html
 !docs/demo/index.html
 !docs/start/index.html
