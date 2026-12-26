@@ -11,10 +11,14 @@ export TRAINING_TZ="${TRAINING_TZ:-${TZC:-America/New_York}}"
 mkdir -p "$DASH_WORK"
 cp tools/config.json "$DASH_WORK/config.json"
 [ -f tools/overrides.json ] && cp tools/overrides.json "$DASH_WORK/overrides.json" || true
-python3 -c "import garmin_fit_sdk, numpy, pandas" 2>/dev/null || pip install -q garmin-fit-sdk numpy pandas
-python3 -I tools/garmin_refresh.py "$DASH_WORK" > "$DASH_WORK/refresh.log" 2>&1 || { tail -20 "$DASH_WORK/refresh.log"; exit 1; }
+# The scripts run with -I, so check for the packages the same way. If this computer won't take them, use a private Python in the work folder.
+NEED="import garmin_fit_sdk, numpy, pandas"; PY=python3
+[ -x "$DASH_WORK/venv/bin/python3" ] && PY="$DASH_WORK/venv/bin/python3"
+"$PY" -I -c "$NEED" 2>/dev/null || python3 -m pip install -q garmin-fit-sdk numpy pandas 2>/dev/null || true
+"$PY" -I -c "$NEED" 2>/dev/null || { python3 -m venv "$DASH_WORK/venv" && PY="$DASH_WORK/venv/bin/python3" && "$PY" -m pip install -q garmin-fit-sdk numpy pandas; }
+"$PY" -I tools/garmin_refresh.py "$DASH_WORK" > "$DASH_WORK/refresh.log" 2>&1 || { tail -20 "$DASH_WORK/refresh.log"; exit 1; }
 tail -c 400 "$DASH_WORK/refresh.log"; echo
-python3 -I tools/build_data.py
+"$PY" -I tools/build_data.py
 OUTPUT="${OUTPUT:-$([ -f tools/lock.json ] && echo locked || echo plain)}"
 if [ "$OUTPUT" = locked ]; then node tools/build_site.js tools/template.html "$DASH_WORK/data.json" index.html
 else node tools/build_plain.js tools/template.html "$DASH_WORK/data.json" dashboard.html; fi

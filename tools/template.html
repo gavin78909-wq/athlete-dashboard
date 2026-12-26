@@ -1,10 +1,10 @@
 <title>Training dashboard</title>
-<meta name="claude:search" content="A personal athlete dashboard with six screens: today's readiness, health trends (sleep, HRV, resting heart rate, Body Battery, stress), workouts and lifting, a race plan timeline, a rotating galaxy map of every workout, and data sources. Frosted glass cards over a city skyline photo, with switchable styles and backgrounds. Cards open into detail views and charts respond to hover. Similar to a fitness command center or athlete operating system.">
+<meta name="claude:search" content="A personal athlete dashboard with six screens: today's readiness, health trends (sleep, HRV, resting heart rate, Body Battery, stress), workouts and lifting, a race plan timeline, a rotating galaxy map of every workout, and data sources. Frosted glass cards over a mountain photo, with switchable styles and backgrounds. Cards open into detail views and charts respond to hover. Similar to a fitness command center or athlete operating system.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;500;600;700&family=Newsreader:opsz,wght@6..72,400;6..72,500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@300;400;500;600;700&family=Barlow+Condensed:wght@300;400;500;600&family=Newsreader:opsz,wght@6..72,400;6..72,500&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:dark;--f:Manrope,system-ui,sans-serif;--hf:var(--f);--hw:300;--bg:#0b0e13;--card:rgba(20,23,26,.2);--cb:rgba(255,255,255,.18);--line:rgba(255,255,255,.14);
+:root{color-scheme:dark;--f:Barlow,system-ui,sans-serif;--fc:'Barlow Condensed',Barlow,system-ui,sans-serif;--hf:var(--f);--hw:300;--bg:#0b0e13;--card:rgba(20,23,26,.2);--cb:rgba(255,255,255,.18);--line:rgba(255,255,255,.14);
 --ink:#fff;--mut:rgba(255,255,255,.7);--soft:rgba(255,255,255,.1);--mark:#fff;--acc:#6B93FF;--btn:#fff;--btnink:#161616;--rad:28px;--pad:18px;--blur:blur(9px) saturate(1.45);--sh:none;
 --lw:2;--br:6px;--gap:16px;--good:#62d28d;--warn:#f3bb52;--bad:#ff7d70;--pop:rgba(22,25,30,.82)}
 :root[data-style=calm]{color-scheme:light;--bg:#F5F3EF;--card:#fff;--cb:transparent;--line:#E2DFD8;--ink:#161616;--mut:#6B6A66;--soft:#EFEDE7;--mark:#161616;--acc:#2E6BFF;--btn:#161616;--btnink:#fff;--rad:20px;--pad:20px;--blur:none;
@@ -119,7 +119,7 @@ svg text{font:400 12px var(--f);fill:var(--mut)}
 g[data-open]{cursor:pointer}g[data-open]:hover .bar2{fill:var(--acc);opacity:1!important}
 .xh{pointer-events:none;opacity:0;transition:opacity .15s}.xh.on{opacity:1}
 @keyframes gx{from{transform:scaleX(0)}}@keyframes gy{from{transform:scaleY(0)}}
-.hero{display:grid;grid-template-columns:minmax(0,250px) minmax(0,1fr);gap:26px;align-items:center}
+.hero{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:26px;align-items:center}
 .ring{position:relative;width:100%;max-width:250px;aspect-ratio:1;margin:auto}
 .ring svg{width:100%;height:100%;display:block}.ring circle[data-open]{cursor:pointer;transition:stroke-width .2s}.ring circle[data-open]:hover{stroke-width:22}
 .ring .cc{position:absolute;inset:0;display:grid;place-content:center;text-align:center;pointer-events:none}
@@ -134,6 +134,9 @@ g[data-open]{cursor:pointer}g[data-open]:hover .bar2{fill:var(--acc);opacity:1!i
 .tile svg{width:100%;height:36px;display:block;margin-top:8px;overflow:visible}
 .sp{fill:none;stroke:var(--mark);stroke-width:2;stroke-linecap:round;stroke-linejoin:round;animation:fadein .9s .2s ease backwards}
 @container (max-width:700px){.hero{grid-template-columns:minmax(0,1fr)}.ring{max-width:210px}}
+.hyb{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:6px;height:130px;margin-top:16px;align-items:end}.hyb>div{display:flex;gap:2px;align-items:flex-end;height:100%;opacity:.55;cursor:default}.hyb>div.on{opacity:1}.hyb i{flex:1;border-radius:3px 3px 0 0;min-width:2px}.hyb i.r{background:var(--ink)}.hyb i.l{background:var(--acc)}.hybx{display:flex;justify-content:space-between;font-size:12px;color:var(--mut);margin-top:6px}
+.mbtn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:44px;margin-top:16px;border:1px solid var(--cb);border-radius:14px;background:var(--soft);color:var(--ink);font:500 15px var(--f);cursor:pointer}.mbtn .ic{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.6}.mbtn.on{background:var(--ink);color:var(--bg)}.mbtn:hover{filter:brightness(1.15)}.mrc{display:block;width:100%;max-width:320px;margin:0 auto;border-radius:18px;border:1px solid var(--cb)}.mrb{max-width:320px;margin:0 auto 8px}
+.msn{padding-bottom:8px}.msn .eyebrow{margin:0 0 4px}.msn>b{display:block;font-weight:400;font-size:30px;letter-spacing:-.02em;line-height:1.1}.msn>span{display:block;color:var(--mut);margin-top:6px}.msl{display:grid;grid-template-columns:4.5em minmax(0,1fr);gap:8px;margin-top:12px;padding-top:12px;border-top:1px solid var(--line);font-size:14px}.msl.warn span{color:var(--warn)}
 .chk{list-style:none;margin:0;padding:0}
 .chk li{border-top:1px solid var(--line)}.chk li:first-child{border-top:0}
 .chk label{display:flex;gap:14px;align-items:flex-start;padding:12px 0;cursor:pointer;min-height:44px}
@@ -189,6 +192,7 @@ g[data-open]{cursor:pointer}g[data-open]:hover .bar2{fill:var(--acc);opacity:1!i
 .mc .act{position:relative;width:56%;border-radius:4px 4px 0 0;background:var(--acc);transform-origin:bottom;animation:gy .8s cubic-bezier(.2,.7,.2,1) backwards}
 .mc .lab{position:absolute;bottom:-22px;font-size:13px;color:var(--mut)}
 .mc .lrn{position:absolute;left:0;right:0;text-align:center;font-size:13px;color:var(--mut)}
+.mc.many{gap:3px}.mc.many .lab,.mc.many .lrn{font-size:11px}
 .mc .w.now .rgb{box-shadow:inset 0 0 0 2px var(--acc)}
 /* galaxy */
 .gx{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,320px);gap:var(--gap)}
@@ -225,6 +229,16 @@ g[data-open]{cursor:pointer}g[data-open]:hover .bar2{fill:var(--acc);opacity:1!i
 
 .rip{position:fixed;z-index:40;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;border:1.5px solid var(--acc);pointer-events:none;animation:rip .55s ease-out forwards}
 @keyframes rip{to{transform:scale(7);opacity:0}}
+.orb{position:relative;width:100%;max-width:300px;margin:auto;text-align:center}.orb svg{width:100%;display:block;overflow:visible}
+.orb .oc{margin-top:4px}.orb .oc b{display:block;font-weight:400;font-size:clamp(24px,2.4vw,30px);letter-spacing:-.02em;line-height:1.1}.orb .oc span{font-size:13px;color:var(--mut)}
+.orb .pln{cursor:pointer}.orb .pln:hover .pc{r:9}.orb text,.traj text{fill:var(--ink);font:500 10px var(--f)}.orb text.v,.traj text.v{fill:var(--mut);font-size:9px}
+.orb .sun{animation:pulse 4s ease-in-out infinite}.orbl{fill:none;stroke:var(--ink);stroke-opacity:.16;stroke-width:1}
+.traj svg{width:100%;display:block}.traj .wp{cursor:pointer}.traj .ship{animation:pulse 2.4s ease-in-out infinite}
+.rr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;padding:11px 0;border-bottom:1px solid var(--line)}.rr:last-of-type{border-bottom:0}
+.rr .track{grid-column:1/-1;height:6px}.rr b{font-weight:500}.rr .m{grid-column:1/-1;font-size:13px;color:var(--mut)}
+.dotg,.dotw,.dotb{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:8px;vertical-align:1px}.dotg{background:var(--good)}.dotw{background:var(--warn)}.dotb{background:var(--bad)}
+.insight{font-size:16px;line-height:1.45;margin:12px 0 4px}
+.big,.mid,.kv b,.rd .v,.oc .rsc,.pst b,.lift .mid,.day .m{font-family:var(--fc);letter-spacing:-.01em}.big,.oc .rsc{font-weight:400}.kv b,.rd .v,.mid{font-weight:400}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 
 /* ---- HUD layer ---- */
@@ -285,7 +299,8 @@ nav.tabs a[aria-current=page]:has(.av)::after{display:none}
 .wm{margin-right:auto;font:italic 500 28px/1 Newsreader,Georgia,serif;letter-spacing:-.02em;padding-left:4px}
 .hud{margin-right:0}
 .hud .sl{width:18px;height:18px}
-@media(max-width:520px){.hud .syn,.kbtn .kl,#custbtn .kl{display:none}#custbtn,#palbtn{padding:0 12px}.wm{font-size:24px}}
+.hud.old .live{background:var(--warn);animation:none}.aged{margin:10px 0 0;max-width:46em;color:var(--warn);font-size:17px}
+@media(max-width:520px){.hud.old .sls,.hud:not(.old) .syn,.kbtn .kl,#custbtn .kl{display:none}#custbtn,#palbtn{padding:0 12px}.wm{font-size:24px}}
 .sls{display:inline-flex;gap:4px;flex:none;align-self:center}
 .sl{width:16px;height:16px;border-radius:4px;display:inline-grid;place-items:center;font:700 10px var(--f);flex:none}
 .src.hl::before{display:none}
@@ -294,15 +309,40 @@ nav.tabs a[aria-current=page]:has(.av)::after{display:none}
 .logo{background:none}
 .pf{display:flex;gap:28px;align-items:center;flex-wrap:wrap}
 .pav{width:118px;height:118px;border-radius:50%;padding:4px;background:conic-gradient(from 200deg,#6B93FF,#9b6bff,#ff7d70,#f3bb52,#6B93FF);flex:none}
-.pav span{display:grid;place-items:center;width:100%;height:100%;border-radius:50%;background:var(--pop);border:3px solid var(--pop);font:300 48px var(--f)}
+.pav img{display:block;width:100%;height:100%;border-radius:50%;object-fit:cover;border:3px solid var(--pop)}.pav span{display:grid;place-items:center;width:100%;height:100%;border-radius:50%;background:var(--pop);border:3px solid var(--pop);font:300 48px var(--f)}
 .pinfo{flex:1;min-width:min(100%,240px)}.pinfo h2{font:var(--hw) 32px/1.1 var(--hf);letter-spacing:-.03em;margin:0 0 12px}
 .pst{display:flex;gap:8px 24px;flex-wrap:wrap;margin-bottom:8px}.pst div{display:flex;flex-direction:column}.pst b{font-weight:600;font-size:20px;font-variant-numeric:tabular-nums}.pst span{font-size:13px;color:var(--mut)}
 .pbtns{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+/* profile photo across the top of the about-me card */
+.pcard{padding-top:0;overflow:hidden}
+.pcov{position:relative;margin:0 calc(-1 * var(--pad,22px)) 18px;aspect-ratio:16/10;max-height:360px;overflow:hidden}
+.pcov img{width:100%;height:100%;object-fit:cover;object-position:50% 30%;display:block}
+.pcov::after{content:'';position:absolute;inset:45% 0 0;background:linear-gradient(transparent,rgba(0,0,0,.6))}
+.pcov h2{position:absolute;left:var(--pad,22px);bottom:14px;margin:0;z-index:1;color:#fff;font:var(--hw) 34px/1.05 var(--hf);letter-spacing:-.03em}
+/* readiness score */
+.orb .oc b.rsc{font-size:clamp(64px,9vw,84px);font-weight:600;line-height:1;letter-spacing:-.04em;font-variant-numeric:tabular-nums}
+.orb .oc b.rsc .n{font-size:inherit;color:inherit}
+.orb .oc b.rsc small{font-size:16px;font-weight:500;color:var(--mut);letter-spacing:0;margin-left:2px}
+.orb .oc b.good{color:var(--good)}.orb .oc b.warn{color:var(--warn)}.orb .oc b.bad{color:var(--bad,#ff7d70)}
+.orb .oc span.rvd{display:block;margin-top:6px;font-size:17px;font-weight:600;color:var(--ink)}
+/* training plan tile: large */
+.plan .big{font-size:clamp(52px,8vw,72px)}
+.plan .days{gap:10px}
+.plan .day{min-height:132px;padding:14px 12px;font-size:15px}
+.plan .day b{font-size:14px;white-space:nowrap}.plan .day .m{font-size:30px}
 .hls{display:flex;gap:18px;margin-top:20px;flex-wrap:wrap}
 .hlc{display:flex;flex-direction:column;align-items:center;gap:6px;font-size:13px;color:var(--mut);width:84px;text-align:center}
 .hlc i{width:66px;height:66px;border-radius:50%;padding:3px;border:1.5px solid var(--cb);display:grid;place-items:center}
 .hlc img,.hlc .mono{width:100%;height:100%;border-radius:50%;display:grid;place-items:center;font:700 22px var(--f);font-style:normal}
+.pf{gap:32px;align-items:center}.pav{width:clamp(150px,18vw,210px);height:clamp(150px,18vw,210px);padding:5px}
+.pinfo h2{font-size:clamp(40px,5vw,56px);margin:0 0 16px}
+.pst{display:grid;grid-template-columns:repeat(auto-fit,minmax(84px,1fr));gap:14px 16px;margin-bottom:6px}.pst b{font-size:clamp(30px,3.4vw,42px);font-weight:500;line-height:1.05}.pst span{font-size:15px}
+.pbtns{margin-top:20px;gap:10px}.pbtns .pbtn{flex:1;height:52px;border-radius:26px;justify-content:center;font-size:17px}
+.hls{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-top:24px}
+.hlc{flex-direction:row;width:auto;gap:14px;font-size:17px;color:var(--ink);text-align:left;padding:12px 16px;border-radius:20px;background:var(--soft)}.hlc i{width:64px;height:64px;flex:none}
+@container (max-width:620px){.pf{flex-direction:column;align-items:stretch;gap:20px}.pav{width:min(64vw,240px);height:min(64vw,240px);margin:0 auto}.pinfo h2{text-align:center}.hlc{gap:10px;padding:10px 12px;font-size:15px}.hlc i{width:46px;height:46px}.pst{grid-template-columns:repeat(3,1fr)}}
 .mesec{margin-top:var(--gap)}
+.mapcredit{fill:#fff;fill-opacity:.75;font-size:11px}:root[data-style=editorial] .maptiles,:root[data-style=calm] .maptiles{filter:invert(1) hue-rotate(180deg) brightness(1.05)}
 </style>
 
 <div id="bg"><canvas id="sky"></canvas></div>
@@ -318,7 +358,8 @@ nav.tabs a[aria-current=page]:has(.av)::after{display:none}
     el.style.backgroundImage = id === 'sky' ? 'linear-gradient(180deg,#070b14,#172238)' : url ? 'url("' + url + '")' : '';
     r.dataset.bg = id;
   };
-  var bg = g('dash-bg'); if (!bg || (bg === 'nyc' && !g('dash-bg-v2'))) { bg = 'east-river'; try { localStorage.setItem('dash-bg-v2', '1'); } catch (e) {} }
+  var bg = g('dash-bg'); if (!bg || (/^(nyc|east-river)$/.test(bg) && !g('dash-bg-v3'))) { bg = 'alps'; try { localStorage.removeItem('dash-bg'); localStorage.setItem('dash-bg-v3', '1'); } catch (e) {} }
+  try { var qb = new URLSearchParams(location.search).get('bg'); if (qb && /^[a-z-]+$/.test(qb)) { bg = qb; localStorage.setItem('dash-bg', qb); } } catch (e) {}
   window.__setBg(bg);
 })();
 </script>
@@ -329,7 +370,7 @@ nav.tabs a[aria-current=page]:has(.av)::after{display:none}
  <a href="#health" data-s="health" aria-label="Health" title="Health"><svg viewBox="0 0 24 24"><path d="M12 20.5s-8-4.6-8-10.6A4.4 4.4 0 0 1 12 7.3a4.4 4.4 0 0 1 8 2.6c0 6-8 10.6-8 10.6z"/><path d="M6.5 12.5h3l1.5-2.5 2 4 1.5-1.5h3"/></svg></a>
  <a href="#workouts" data-s="workouts" aria-label="Train" title="Train"><svg viewBox="0 0 24 24"><path d="M6.5 7v10M17.5 7v10M3.5 9.5v5M20.5 9.5v5M6.5 12h11"/></svg></a>
  <a href="#race" data-s="race" aria-label="Race" title="Race"><svg viewBox="0 0 24 24"><path d="M5 21V4M5 4.5c4-2 7 2 14 0v9c-7 2-10-2-14 0"/></svg></a>
- <a href="#me" data-s="me" aria-label="Me" title="Me"><span class="av" id="navav"></span></a>
+ <a href="#me" data-s="me" aria-label="Me" title="Me"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="10" r="3.4"/><path d="M5.6 19.2c1.3-2.6 3.6-4 6.4-4s5.1 1.4 6.4 4"/></svg></a>
 </nav>
 <main>
  <div class="bar">
@@ -363,6 +404,7 @@ const fmt = (n, dec = 0) => Number(n).toLocaleString('en-US', {minimumFractionDi
 const N = (n, dec = 0) => n == null ? '–' : `<span class="n" data-n="${n}" data-d="${dec}">${fmt(n, dec)}</span>`;
 const hm = h => { const m = Math.round(h * 60); return `${Math.floor(m / 60)}h ${String(m % 60).padStart(2, '0')}m`; };
 const mmss = m => { const s = Math.round(m * 60); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
+const back = (s, n) => { const d = pd(s); d.setDate(d.getDate() - n); return iso(d); }; // n calendar days before s, safe across clock changes
 const daysBetween = (a, b) => Math.round((pd(b) - pd(a)) / 864e5);
 const motion = !matchMedia('(prefers-reduced-motion: reduce)').matches;
 const store = { get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }, set(k, v) { try { localStorage.setItem(k, v); return true; } catch (e) { return false; } } };
@@ -372,12 +414,17 @@ const DEV = esc(DATA.pulled.device);
 const CFG = DATA.cfg || {}, LL = CFG.lift_log, LLN = LL ? esc(LL.source_line || LL.name) : '', GL = DATA.goal, RACE = DATA.races.at(-1), PREV = DATA.races.length > 1 ? DATA.races[0] : null;
 const RSHORT = esc(GL.race), SETON = CFG.set_on ? `set ${fd(CFG.set_on)}` : 'set by you', YR = s => pd(s).getFullYear();
 const SRC = { g: `<p class="src">${DEV}</p>`, gd: `<p class="src">Derived in part from Garmin device data · ${DEV}</p>`, po: `<p class="src">${LLN}</p>`,
-  mix: `<p class="src">Runs, rides and swims: ${DEV}.${LL ? ` Lifts: ${LLN}.` : ''}</p>` };
+  mix: `<p class="src">Runs, rides${LL ? '' : ', lifts'} and swims: ${DEV}.${LL ? ` Lifts: ${LLN}.` : ''}</p>` };
 const card = (title, body, src = '', cls = '', chip = '') => `<div class="card ${cls}"><div class="ch"><h3>${title}</h3>${chip}</div>${body}${src}</div>`;
 const chip = (label, open) => `<button class="chip" data-open="${open}">${esc(label)} <span aria-hidden="true">›</span></button>`;
 const ARROW = '<span class="go" aria-hidden="true">›</span>';
 const VST = {Push: 'good', Maintain: 'good', 'Train easy': 'warn', Rest: 'bad'}, RST = {good: 'good', caution: 'warn', bad: 'bad'};
 const TODAY = iso(new Date()), DD = DATA.pulled.date, U = DATA.universe;
+// How many days old the numbers are. The morning refresh can fail quietly, so the page has to say so itself.
+const OLD = CFG.demo ? 0 : Math.max(0, daysBetween(DD, TODAY));
+// Which detail a readiness signal opens. Matched by name, because a signal without data is left out.
+const SIG = [['HRV', 'hrv', 'HRV', 3, 205], ['Resting HR', 'rhr', 'Resting HR', 2, 330], ['Sleep', 'sleep', 'Sleep', 2, 95], ['Load', 'load', 'Load', 1.5, 25], ['Easy', 'easy', 'Easy pace', 1, 150]];
+const sig = r => SIG.find(x => r.item.startsWith(x[0])) || [r.item, '', r.item, 1, 60];
 const SPORT = {run: 'Run', lift: 'Lift', ride: 'Ride', swim: 'Swim'};
 const ICO = { run: '<path d="M13.5 5.5a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3zM7 21l3-6 2.5 2V21M10 15l1-5-3 1.5V14M11 10l3 1 2 3h3"/>', lift: '<path d="M6.5 7v10M17.5 7v10M3.5 9.5v5M20.5 9.5v5M6.5 12h11"/>',
   ride: '<circle cx="6" cy="16" r="3.5"/><circle cx="18" cy="16" r="3.5"/><path d="M6 16l4-8h5l3 8M10 8l4 8"/>', swim: '<path d="M3 17c2 0 2-1.5 4.5-1.5S10 17 12 17s2-1.5 4.5-1.5S19 17 21 17M3 21c2 0 2-1.5 4.5-1.5S10 21 12 21s2-1.5 4.5-1.5S19 21 21 21M8 13l4-4 4 3M17 7a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3z"/>' };
@@ -474,27 +521,28 @@ const avg = a => { const v = a.filter(x => x != null); return v.reduce((s, x) =>
 const METRIC = {
   hrv: {t: 'Heart rate variability', k: 'hrv', unit: 'ms', f: v => fmt(v) + ' ms', src: SRC.g, note: 'Higher than your baseline usually means you are recovered. One low night matters less than three in a row.'},
   rhr: {t: 'Resting heart rate', k: 'rhr', unit: 'bpm', f: v => fmt(v) + ' bpm', src: SRC.g, note: 'Lower is fresher. A rise of 3+ bpm over baseline for several days points to fatigue, poor sleep or illness.'},
-  sleep: {t: 'Sleep', k: 'sleep', unit: 'h', f: v => hm(v), src: SRC.g, ref: {v: DATA.sleep_need_h, label: 'need ' + hm(DATA.sleep_need_h)}, note: 'Hours asleep each night. The dashed line is the sleep need Garmin estimates for you.'},
+  sleep: {t: 'Sleep', k: 'sleep', unit: 'h', f: v => hm(v), src: SRC.g, ref: DATA.sleep_need_h ? {v: DATA.sleep_need_h, label: 'need ' + hm(DATA.sleep_need_h)} : null, note: 'Hours asleep each night.' + (DATA.sleep_need_h ? ' The dashed line is the sleep need Garmin estimates for you.' : '')},
   load: {t: 'Training load, 7 days', k: 'load', unit: '', f: v => fmt(v), src: SRC.gd, note: 'Sum of Garmin training load over the last 7 days. Readiness compares it with your 4-week weekly average.'},
-  steps: {t: 'Steps', k: 'steps', unit: '', f: v => fmt(v), src: SRC.g, ref: {v: DATA.steps.goal, label: 'goal ' + fmt(DATA.steps.goal)}, note: 'Daily steps against your Garmin step goal.'},
+  steps: {t: 'Steps', k: 'steps', unit: '', f: v => fmt(v), src: SRC.g, ref: DATA.steps.goal ? {v: DATA.steps.goal, label: 'goal ' + fmt(DATA.steps.goal)} : null, note: 'Daily steps against your Garmin step goal.'},
   stress: {t: 'Stress', k: 'stress', unit: '', f: v => fmt(v), src: SRC.g, note: 'Garmin average stress for the day, 0–100. Under 26 is rest.'},
 };
 function metricDetail(key) {
   if (key === 'easy') {
-    const E = DATA.easy;
+    const E = DATA.easy; if (!E.length) return null;
     return {t: 'Easy-run pace at 140 bpm', sub: `${E.length} runs in the last 120 days`, body: `<div class="row"><span class="big">${mmss(E.at(-1).p)}<small>/mi, ${fd(E.at(-1).date)}</small></span></div>
       <div class="kv"><div><b>${mmss(Math.min(...E.map(x => x.p)))}</b><span>fastest</span></div><div><b>${mmss(avg(E.map(x => x.p)))}</b><span>average</span></div></div>
       ${chart(240, (w, h, svg) => lineChart(w, h, svg, {dates: E.map(x => x.date), series: [{v: E.map(x => x.p), name: 'Pace at 140 bpm', f: v => mmss(v) + '/mi', end: true}], yfmt: mmss}))}
       <p class="mut t15">The pace you would hold at 140 bpm, fitted from each outdoor run. Slower than usual at the same heart rate is an early sign of fatigue. Each point is one run, so the dates are not evenly spaced.</p>`, src: SRC.gd};
   }
-  const M = METRIC[key], v = T90.map(x => x[M.k]), last = v.filter(x => x != null).at(-1), a30 = avg(v.slice(-30)), a90 = avg(v);
+  const M = METRIC[key], v = M ? T90.map(x => x[M.k]) : []; if (!v.some(x => x != null)) return null;
+  const last = v.filter(x => x != null).at(-1), a30 = avg(v.slice(-30)), a90 = avg(v);
   return {t: M.t, sub: `Last ${T90.length} days`, body: `<div class="row"><span class="big">${M.f(last).replace(/ (ms|bpm)$/, '<small>$1</small>')}</span><span class="mut t15">latest</span></div>
     <div class="kv"><div><b>${M.f(a30)}</b><span>30-day average</span></div><div><b>${M.f(a90)}</b><span>90-day average</span></div><div><b>${M.f(Math.min(...v.filter(x => x != null)))}</b><span>lowest</span></div><div><b>${M.f(Math.max(...v.filter(x => x != null)))}</b><span>highest</span></div></div>
     ${chart(240, (w, h, svg) => lineChart(w, h, svg, {dates: tdates, series: [{v, name: M.t, f: M.f, end: true}], ref: M.ref, yfmt: key === 'sleep' ? x => fmt(x, 1) + 'h' : x => fmt(x)}))}
     <p class="mut t15">${M.note} Move over the chart to read any day.</p>`, src: M.src};
 }
 function sessionBody(u) {
-  const big = u.s === 'lift' ? `${fmt(u.vol)}<small>lb volume</small>` : u.s === 'swim' ? `${fmt(u.yd)}<small>yd</small>` : `${fmt(u.mi, 2)}<small>mi</small>`;
+  const big = u.s === 'lift' ? (u.vol != null ? `${fmt(u.vol)}<small>lb volume</small>` : `${u.min ?? '–'}<small>min</small>`) : u.s === 'swim' ? `${u.yd ? fmt(u.yd) : '–'}<small>yd</small>` : `${u.mi ? fmt(u.mi, 2) : '–'}<small>mi</small>`;
   const kv = [];
   if (u.min) kv.push([u.min + ' min', 'moving time']);
   if (u.pace) kv.push([u.pace, u.s === 'swim' ? 'per 100 yd' : 'pace, /mi']);
@@ -513,24 +561,26 @@ function sessionBody(u) {
   if (same.length) extra += `<p class="mut t13" style="margin:16px 0 4px">Same day</p>${same.map(([x, i]) => sesRow(x, i)).join('')}`;
   return `<div class="row"><span class="big">${big}</span></div><div class="kv">${kv.map(k => `<div><b>${k[0]}</b><span>${k[1]}</span></div>`).join('')}</div>${extra}`;
 }
-const sesMain = u => u.s === 'lift' ? `${u.sets} sets` : u.s === 'swim' ? `${fmt(u.yd)} yd` : `${fmt(u.mi, 1)} mi`;
-const sesSub = u => u.s === 'lift' ? `${fmt(u.vol)} lb` : `${u.min} min${u.hr ? ' · ' + fmt(u.hr) + ' bpm' : ''}`;
-const sesRow = (u, i, withDate) => `<button class="lr ses" data-open="ses:${i}"><span class="ico">${ico(u.s)}</span><span><span style="display:block;font-weight:500">${esc(u.t)}${u.race ? ' · race' : ''}</span><span class="m">${withDate ? fdw(u.d) + ' · ' : ''}${u.s === 'lift' ? LLN : 'Garmin'}</span></span><span class="r">${sesMain(u)}<span class="m" style="display:block">${sesSub(u)}</span></span></button>`;
+const sesMain = u => u.s === 'lift' ? (u.sets ? `${u.sets} sets` : `${u.min ?? '–'} min`) : u.s === 'swim' ? (u.yd ? `${fmt(u.yd)} yd` : '–') : u.mi ? `${fmt(u.mi, 1)} mi` : '–';
+const sesSub = u => u.s === 'lift' ? (u.vol != null ? `${fmt(u.vol)} lb` : u.hr ? fmt(u.hr) + ' bpm' : '') : `${u.min ?? '–'} min${u.hr ? ' · ' + fmt(u.hr) + ' bpm' : ''}`;
+const sesRow = (u, i, withDate) => `<button class="lr ses" data-open="ses:${i}"><span class="ico">${ico(u.s)}</span><span><span style="display:block;font-weight:500">${esc(u.t)}${u.race ? ' · race' : ''}</span><span class="m">${withDate ? fdw(u.d) + ' · ' : ''}${u.s === 'lift' && LL ? LLN : 'Garmin'}</span></span><span class="r">${sesMain(u)}<span class="m" style="display:block">${sesSub(u)}</span></span></button>`;
 function weekBody(i) {
   const p = DATA.plan[i], cur = TODAY >= p.week_start && TODAY <= p.week_end, done = p.actual_mi != null ? p.actual_mi : cur ? DATA.week.mi : null;
-  return {t: `${p.phase} week`, sub: `${fd(p.week_start)} to ${fd(p.week_end)} · week ${i + 1} of ${DATA.plan.length}`, body: `<div class="row"><span class="big">${esc(p.target.replace(' mi', ''))}<small>mi target</small></span></div>
+  return {t: / week$/i.test(p.phase) ? p.phase : `${p.phase} week`, sub: `${fd(p.week_start)} to ${fd(p.week_end)} · week ${i + 1} of ${DATA.plan.length}`, body: `<div class="row"><span class="big">${esc(p.target.replace(' mi', ''))}<small>mi target</small></span></div>
     <div class="kv"><div><b>${esc(p.long_target)}</b><span>long run</span></div><div><b>${done != null ? fmt(done, 1) + ' mi' : '–'}</b><span>${cur ? 'done so far' : 'done'}</span></div><div><b>${esc(p.status || '')}</b><span>status</span></div></div>
     <div class="fact" style="margin-top:16px;border-top:1px solid var(--line);padding-top:14px"><small>Focus</small>${esc(p.focus)}</div><div class="fact"><small>Strength</small>${esc(p.strength)}</div>`, src: `<p class="src">Your plan, ${SETON}. Miles done: derived in part from Garmin device data · ${DEV}</p>`};
 }
 const OPEN = {
+  report: () => ({t: 'Mission report', sub: `Week of ${fd(reportWeek().wk.week_start)} to ${fd(reportWeek().wk.week_end)} · story size, ready to post`, body: `<canvas id="mrc" width="1080" height="1920" class="mrc" role="img" aria-label="Mission report image for this week"></canvas>
+    <div class="mrb"><button class="mbtn on" id="mrshare">Share or save image</button></div><p class="mut t13" style="text-align:center">Shows training only: miles, lifts, climb and your race countdown. No heart rate, sleep or location.</p>`}),
   m: k => metricDetail(k),
-  ses: i => { const u = U[i]; return {t: u.t, sub: `${fdw(u.d)}, ${pd(u.d).getFullYear()} · ${SPORT[u.s]}${u.loc ? ' · ' + u.loc : ''}`, body: sessionBody(u), src: u.s === 'lift' ? SRC.po : SRC.g}; },
+  ses: i => { const u = U[i]; return {t: u.t, sub: `${fdw(u.d)}, ${pd(u.d).getFullYear()} · ${SPORT[u.s]}${u.loc ? ' · ' + u.loc : ''}`, body: sessionBody(u), src: u.s === 'lift' && LL ? SRC.po : SRC.g}; },
   day: d => { const ss = U.map((x, i) => [x, i]).filter(([x]) => x.d === d), t = T90.find(x => x.date === d);
     return {t: fdw(d), sub: ss.length ? `${ss.length} session${ss.length > 1 ? 's' : ''}` : 'No sessions logged', body: `${ss.map(([x, i]) => sesRow(x, i)).join('') || '<p class="mut">Rest day.</p>'}
       ${t ? `<div class="kv" style="margin-top:18px">${t.sleep != null ? `<div><b>${hm(t.sleep)}</b><span>sleep</span></div>` : ''}${t.hrv != null ? `<div><b>${fmt(t.hrv)} ms</b><span>HRV</span></div>` : ''}${t.rhr != null ? `<div><b>${fmt(t.rhr)}</b><span>resting HR</span></div>` : ''}${t.steps != null ? `<div><b>${fmt(t.steps)}</b><span>steps</span></div>` : ''}</div>` : ''}`, src: SRC.mix}; },
   wk: i => weekBody(+i),
   night: i => { const n = DATA.sleep[i], st = [['Deep', n.deep], ['REM', n.rem], ['Light', n.light], ['Awake', n.awake]], tot = st.reduce((a, s) => a + s[1], 0) || 1;
-    return {t: `Night of ${fdw(n.date)}`, sub: `${n.bed} to ${n.wake}`, body: `<div class="row"><span class="big">${hm(n.total_h)}</span><span class="mut t15">asleep · need ${hm(n.need_h || DATA.sleep_need_h)}</span></div>
+    return {t: `Night of ${fdw(n.date)}`, sub: `${n.bed} to ${n.wake}`, body: `<div class="row"><span class="big">${hm(n.total_h)}</span><span class="mut t15">asleep${n.need_h || DATA.sleep_need_h ? ` · need ${hm(n.need_h || DATA.sleep_need_h)}` : ''}</span></div>
       <div class="kv"><div><b>${n.score ?? '–'}</b><span>sleep score</span></div>${st.map(s => `<div><b>${hm(s[1])}</b><span>${s[0].toLowerCase()}</span></div>`).join('')}</div>
       <div class="sb" style="height:14px;margin-top:18px">${st.map((s, k) => `<i style="width:${s[1] / tot * 100}%;opacity:${[1, .65, .35, .18][k]}"></i>`).join('')}</div>
       <div class="lg">${st.map((s, k) => `<span><i style="opacity:${[1, .65, .35, .18][k]}"></i>${s[0]} ${Math.round(s[1] / tot * 100)}%</span>`).join('')}</div>`, src: SRC.g}; },
@@ -541,8 +591,8 @@ const OPEN = {
       <p class="mut t15">Estimated 1-rep max from your top set each session (Epley formula, reps capped at 15). Each point is one session.</p>`, src: SRC.po}; },
   wkdays: () => ({t: 'This week', sub: `${fd(DATA.week.week_start)} to ${fd(DATA.week.week_end)}`, body: U.map((x, i) => [x, i]).filter(([x]) => x.d >= DATA.week.week_start && x.d <= DATA.week.week_end).reverse().map(([x, i]) => sesRow(x, i, true)).join('') +
       `<div class="fact" style="margin-top:14px;border-top:1px solid var(--line);padding-top:14px"><small>This week's focus</small>${esc(DATA.goal.week_focus)}</div>`, src: SRC.mix}),
-  last: () => { const lr = DATA.last_run, i = U.findIndex(x => x.d === lr.date && x.s === 'run' && Math.abs(x.mi - lr.mi) < .05);
-    return {t: 'Latest run', sub: `${fdw(lr.date)} · ${lr.time}`, body: `${chart(300, routeSvg)}<p class="mut t13">Route with about ${lr.trimmed_m} m cut from the start and finish.</p>${i >= 0 ? sessionBody(U[i]) : ''}`, src: SRC.g}; },
+  last: () => { const lr = DATA.last_run; if (!lr) return null; const i = U.findIndex(x => x.d === lr.date && x.s === 'run' && Math.abs(x.mi - lr.mi) < .05);
+    return {t: 'Latest run', sub: [fdw(lr.date), lr.time].filter(Boolean).join(' · '), body: `${hasRoute(lr) ? `${chart(Math.min(560, Math.round(innerHeight * .62)), routeSvg)}<p class="mut t13">Route with about ${lr.trimmed_m} m cut from the start and finish.</p>` : ''}${i >= 0 ? sessionBody(U[i]) : ''}`, src: SRC.g}; },
 };
 function openSheet(key, ev) {
   const [type, ...rest] = key.split(':'), d = OPEN[type] && OPEN[type](rest.join(':')); if (!d) return;
@@ -551,6 +601,7 @@ function openSheet(key, ev) {
     ${d.body}${d.src || ''}</div></div>`;
   if (ev && ev.clientX) { const sh = $('.sheet', root), r = sh.getBoundingClientRect(); sh.style.transformOrigin = `${ev.clientX - r.left}px ${ev.clientY - r.top}px`; }
   mount(); hideTip(); demoSrc(root); srcLogos(root); $('#ovx').focus();
+  if (type === 'report') { drawReport($('#mrc')); $('#mrshare').onclick = shareReport; }
 }
 function closeSheet() { $('#ovroot').innerHTML = ''; }
 
@@ -576,44 +627,192 @@ document.addEventListener('click', e => {
 });
 document.addEventListener('keydown', e => { if (e.key === 'Escape') closeSheet(); });
 
-/* ---------- TODAY ---------- */
-function ring(items) {
-  const n = items.length, gap = 2.2, len = 100 / n - gap, col = {good: 'var(--good)', caution: 'var(--warn)', bad: 'var(--bad)'}, keys = ['hrv', 'rhr', 'sleep', 'load', 'easy'];
-  const ticks = Array.from({length: 72}, (_, i) => { const a = i / 72 * 6.2832, r0 = i % 6 ? 96 : 93; return `<line x1="${(100 + r0 * Math.cos(a)).toFixed(1)}" y1="${(100 + r0 * Math.sin(a)).toFixed(1)}" x2="${(100 + 99 * Math.cos(a)).toFixed(1)}" y2="${(100 + 99 * Math.sin(a)).toFixed(1)}"/>`; }).join('');
-  return `<svg viewBox="0 0 200 200" role="img" aria-label="Readiness signals" style="overflow:visible"><defs><radialGradient id="rglow"><stop offset="0" stop-color="var(--acc)" stop-opacity=".38"/><stop offset="1" stop-color="var(--acc)" stop-opacity="0"/></radialGradient></defs>
-    <circle class="glow" cx="100" cy="100" r="74" fill="url(#rglow)"/>
-    <g class="spin" stroke="var(--mut)" stroke-width="1" opacity=".55">${ticks}</g>
-    <circle class="spin rev" cx="100" cy="100" r="68" fill="none" stroke="var(--acc)" stroke-opacity=".55" stroke-width="1.2" stroke-dasharray="1.5 5.5"/>
-    <circle class="spin" cx="100" cy="100" r="64" fill="none" stroke="var(--acc)" stroke-opacity=".3" stroke-width="1" stroke-dasharray="40 60 12 90"/>
-    <circle cx="100" cy="100" r="84" fill="none" stroke="var(--soft)" stroke-width="16"/>
-    ${items.map((it, i) => `<circle class="seg" data-open="m:${keys[i]}" data-tip="${esc(it.item)}|${esc(it.value)} · ${esc(it.status)}" style="animation-delay:${.1 + i * .09}s" cx="100" cy="100" r="84" fill="none" stroke="${col[it.status] || 'var(--mut)'}" stroke-width="16" pathLength="100" stroke-dasharray="${len} ${100 - len}" stroke-dashoffset="${-(i * 100 / n) - gap / 2}" transform="rotate(-90 100 100)"/>`).join('')}</svg>`;
+/* ---------- shared ---------- */
+const lastNN = (arr, k) => { for (let i = arr.length - 1; i >= 0; i--) if (arr[i] && arr[i][k] != null) return arr[i]; return null; };
+const hms = s => { const p = String(s || '').split(':').map(Number); return p.some(isNaN) ? null : p.length === 3 ? p[0] * 60 + p[1] + p[2] / 60 : p[0] + (p[1] || 0) / 60; }; // minutes
+const hmm = m => `${Math.floor(m / 60)}:${String(Math.round(m % 60)).padStart(2, '0')}`;
+// The verdict is the sun; each readiness signal is a planet on its own orbit. Colour = status. Tap a planet for its detail.
+function orbitSys(items, v) {
+  const cx = 150, cy = 108, tilt = -9, col = {good: 'var(--good)', caution: 'var(--warn)', bad: 'var(--bad)'};
+  const sunCol = col[(v.verdict || '').match(/easy|rest|back/i) ? 'caution' : 'good'];
+  const rad = d => d * Math.PI / 180, rot = (x, y) => { const t = rad(tilt), dx = x - cx, dy = y - cy; return [cx + dx * Math.cos(t) - dy * Math.sin(t), cy + dx * Math.sin(t) + dy * Math.cos(t)]; };
+  const stars = Array.from({length: 46}, (_, i) => { const a = Math.sin(i * 91.7) * 1e4 % 1, b = Math.sin(i * 47.3) * 1e4 % 1; return `<circle cx="${(Math.abs(a) * 300).toFixed(1)}" cy="${(Math.abs(b) * 216).toFixed(1)}" r="${(i % 5 ? .6 : 1.1)}" fill="var(--ink)" opacity="${(.15 + (i % 4) * .12).toFixed(2)}"/>`; }).join('');
+  let orbits = '', planets = '';
+  items.forEach((it, i) => {
+    const rx = 52 + i * 21, ry = rx * .4, a0 = rad(sig(it)[4]), a1 = a0 + Math.PI, P = a => rot(cx + rx * Math.cos(a), cy + ry * Math.sin(a));
+    const [sx, sy] = P(a0), [ox, oy] = P(a1), d = `M${sx.toFixed(1)} ${sy.toFixed(1)}A${rx} ${ry} ${tilt} 1 1 ${ox.toFixed(1)} ${oy.toFixed(1)}A${rx} ${ry} ${tilt} 1 1 ${sx.toFixed(1)} ${sy.toFixed(1)}`;
+    orbits += `<ellipse class="orbl" cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" transform="rotate(${tilt} ${cx} ${cy})"/>`;
+    const c = col[it.status] || 'var(--mut)';
+    planets += `<g class="pln" data-open="m:${sig(it)[1]}" data-tip="${esc(it.item)}|${esc(it.value)} · ${esc(it.status)}" ${motion ? '' : `transform="translate(${sx.toFixed(1)} ${sy.toFixed(1)})"`} role="button" aria-label="${esc(it.item)}: ${esc(it.value)}, ${esc(it.status)}">
+      ${motion ? `<animateMotion dur="${120 + i * 45}s" repeatCount="indefinite" path="${d}"/>` : ''}
+      <circle r="13" fill="${c}" opacity=".16"/><circle class="pc" r="6.5" fill="${c}"/><text y="-12" text-anchor="middle">${esc(sig(it)[2])}</text><text class="v" y="21" text-anchor="middle">${esc(it.value)}</text></g>`;
+  });
+  return `<svg viewBox="0 0 300 216" role="img" aria-label="Readiness: ${esc(v.verdict)}. ${items.map(it => `${it.item} ${it.value}, ${it.status}`).join('; ')}">
+    <defs><radialGradient id="sung"><stop offset="0" stop-color="#fff" stop-opacity=".95"/><stop offset=".25" stop-color="${sunCol}" stop-opacity=".9"/><stop offset="1" stop-color="${sunCol}" stop-opacity="0"/></radialGradient></defs>
+    ${stars}${orbits}<circle class="sun" cx="${cx}" cy="${cy}" r="34" fill="url(#sung)"/><circle cx="${cx}" cy="${cy}" r="9" fill="#fff" opacity=".9"/>${planets}</svg>`;
 }
+
+// The week the report covers: this week, or the week just finished while the new one is still empty (e.g. on Sunday).
+function reportWeek() {
+  const w = DATA.week;
+  if (w.runs || w.strength_n || !w.partial) return {wk: w, days: DATA.week_days};
+  const pr = DATA.plan.filter(p => p.week_end < w.week_start).at(-1); if (!pr) return {wk: w, days: DATA.week_days};
+  const days = DATA.days.filter(d => d.date >= pr.week_start && d.date <= pr.week_end).map(d => ({date: d.date, run_mi: d.mi, lift: d.lift}));
+  const runs = U.filter(u => u.s === 'run' && u.d >= pr.week_start && u.d <= pr.week_end);
+  const lifts = U.filter(u => u.s === 'lift' && u.d >= pr.week_start && u.d <= pr.week_end).length;
+  return {days, wk: {week_start: pr.week_start, week_end: pr.week_end, mi: pr.actual_mi ?? days.reduce((t, d) => t + (d.run_mi || 0), 0), runs: runs.length, long_mi: pr.actual_long ?? Math.max(0, ...days.map(d => d.run_mi || 0)),
+    gain_ft: runs.reduce((t, u) => t + (u.gain_ft || 0), 0) || null, strength_n: lifts, target_lo: pr.target_lo, target_hi: pr.target_hi}};
+}
+/* ---------- MISSION REPORT: a shareable story-size image of the week. Training numbers only: no HRV, sleep, route or place. ---------- */
+async function drawReport(cv) {
+  try { await Promise.all(['300 100px Barlow', '400 40px Barlow', '600 30px Barlow'].map(f => document.fonts.load(f))); } catch (e) {}
+  const RW = reportWeek(), x = cv.getContext('2d'), W = 1080, H = 1920, wk = RW.wk, Wd = RW.days, F = (w, s) => `${w} ${s}px Barlow, system-ui, sans-serif`;
+  const cs = getComputedStyle(document.documentElement), acc = cs.getPropertyValue('--acc').trim() || '#7c9cff', good = cs.getPropertyValue('--good').trim() || '#4ade80';
+  const sp = v => { if ('letterSpacing' in x) x.letterSpacing = v; };
+  const txt = (t, X, Y, font, col = '#fff', al = 'left', ls = '0px') => { x.font = font; x.fillStyle = col; x.textAlign = al; sp(ls); x.fillText(t, X, Y); sp('0px'); };
+  let g = x.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#04060c'); g.addColorStop(.5, '#0a0f1e'); g.addColorStop(1, '#120c1a'); x.fillStyle = g; x.fillRect(0, 0, W, H);
+  for (let i = 0; i < 220; i++) { const a = Math.abs(Math.sin(i * 91.7) * 1e4 % 1), b = Math.abs(Math.sin(i * 47.3) * 1e4 % 1); x.globalAlpha = .12 + (i % 5) * .1; x.fillStyle = '#fff'; x.beginPath(); x.arc(a * W, b * H, i % 7 ? 1.4 : 2.6, 0, 7); x.fill(); }
+  x.globalAlpha = 1;
+  // header
+  const phase = (DATA.plan.find(p => p.week_end === wk.week_end) || {}).phase;
+  txt('MISSION REPORT', 90, 150, F(600, 30), acc, 'left', '6px');
+  txt(`Week of ${fd(wk.week_start)}–${pd(wk.week_end).getDate()}`, 90, 235, F(300, 76));
+  txt(`${phase ? phase + ' week · ' : ''}target ${wk.target_lo}–${wk.target_hi} mi`, 90, 295, F(400, 34), 'rgba(255,255,255,.6)');
+  // the week as a solar system: miles are the sun, each day a planet
+  const cx = 540, cy = 690, rx = 410, ry = 165, t = -8 * Math.PI / 180, pt = a => { const px = rx * Math.cos(a), py = ry * Math.sin(a); return [cx + px * Math.cos(t) - py * Math.sin(t), cy + px * Math.sin(t) + py * Math.cos(t)]; };
+  x.save(); x.translate(cx, cy); x.rotate(t); x.strokeStyle = 'rgba(255,255,255,.18)'; x.lineWidth = 2; x.setLineDash([3, 10]);
+  [1, .72, 1.3].forEach(k => { x.beginPath(); x.ellipse(0, 0, rx * k, ry * k, 0, 0, 7); x.stroke(); }); x.restore(); x.setLineDash([]);
+  const P = Wd.map((d, i) => { const a = Math.PI * (.62 + i * 2 / 7); const [px, py] = pt(a); return {d, px, py, r: d.run_mi ? Math.min(46, 14 + d.run_mi * 2.6) : 9}; });
+  const lifts = new Set(U.filter(u => u.s === 'lift' && u.d >= wk.week_start && u.d <= wk.week_end).map(u => u.d));
+  const planet = p => { const col = p.d.run_mi ? '#fff' : 'rgba(255,255,255,.28)';
+    if (p.d.run_mi) { const gl = x.createRadialGradient(p.px, p.py, 0, p.px, p.py, p.r * 2.2); gl.addColorStop(0, 'rgba(255,255,255,.25)'); gl.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = gl; x.beginPath(); x.arc(p.px, p.py, p.r * 2.2, 0, 7); x.fill(); }
+    x.fillStyle = col; x.beginPath(); x.arc(p.px, p.py, p.r, 0, 7); x.fill();
+    if (lifts.has(p.d.date)) { x.strokeStyle = acc; x.lineWidth = 5; x.beginPath(); x.ellipse(p.px, p.py, p.r + 16, (p.r + 16) * .38, -.3, 0, 7); x.stroke(); }
+    const up = p.py < cy - 40, y1 = up ? p.py - p.r - (lifts.has(p.d.date) ? 30 : 22) - (p.d.run_mi ? 34 : 0) : p.py + p.r + 52;
+    txt(DOW[pd(p.d.date).getDay()].toUpperCase(), p.px, y1, F(600, 24), 'rgba(255,255,255,.55)', 'center', '3px');
+    if (p.d.run_mi) txt(`${fmt(p.d.run_mi, 1)}`, p.px, y1 + 34, F(400, 30), '#fff', 'center'); };
+  P.filter(p => p.py < cy).forEach(planet);
+  g = x.createRadialGradient(cx, cy, 0, cx, cy, 230); g.addColorStop(0, acc + 'cc'); g.addColorStop(.35, acc + '44'); g.addColorStop(1, acc + '00'); x.fillStyle = g; x.beginPath(); x.arc(cx, cy, 230, 0, 7); x.fill();
+  txt(fmt(wk.mi, 1), cx, cy + 40, F(300, 150), '#fff', 'center');
+  txt('MILES', cx, cy + 92, F(600, 26), 'rgba(255,255,255,.75)', 'center', '6px');
+  P.filter(p => p.py >= cy).forEach(planet);
+  // stats
+  const lv = (DATA.lift_volume || []).find(r => r.date === wk.week_end || r[0] === wk.week_end);
+  const st = [[wk.runs, 'runs'], [fmt(wk.long_mi, 1), 'longest run, mi']].concat(wk.gain_ft != null ? [[fmt(wk.gain_ft), 'climb, ft']] : [], [[wk.strength_n, 'lifts']]);
+  if (lv && lv[1]) st.push([fmt(lv[1]), 'lb lifted']);
+  st.push([DATA.verdict.verdict, 'readiness today']);
+  st.forEach((s, i) => { const X = 90 + (i % 3) * 310, Y = 1110 + Math.floor(i / 3) * 170; x.fillStyle = 'rgba(255,255,255,.14)'; x.fillRect(X, Y - 78, 260, 2);
+    txt(String(s[0]), X, Y, F(300, String(s[0]).length > 7 ? 46 : 64)); txt(s[1], X, Y + 46, F(400, 28), 'rgba(255,255,255,.55)'); });
+  // highlight
+  const pr = DATA.prs.find(r => r.date >= wk.week_start && r.date <= wk.week_end);
+  const hl = pr ? `New best: ${pr.event} ${pr.time}` : wk.mi > wk.target_hi ? `Above target by ${fmt(wk.mi - wk.target_hi, 1)} mi` : wk.mi >= wk.target_lo ? 'Right on target' : `${fmt(wk.target_lo - wk.mi, 1)} mi under target`;
+  x.fillStyle = good; x.beginPath(); x.arc(102, 1452, 10, 0, 7); x.fill(); txt(hl, 130, 1464, F(400, 38), '#fff');
+  // race orbit bar
+  const days = daysBetween(TODAY, RACE.date), s0 = PREV ? PREV.date : DATA.plan[0].week_start, frac = Math.max(0, Math.min(1, daysBetween(s0, TODAY) / (daysBetween(s0, RACE.date) || 1)));
+  if (days >= 0) {
+    txt(`${days} days to ${RACE.name}`, 90, 1580, F(400, 38));
+    x.strokeStyle = 'rgba(255,255,255,.2)'; x.lineWidth = 3; x.setLineDash([4, 10]); x.beginPath(); x.moveTo(90, 1630); x.lineTo(990, 1630); x.stroke(); x.setLineDash([]);
+    x.strokeStyle = acc; x.lineWidth = 5; x.beginPath(); x.moveTo(90, 1630); x.lineTo(90 + 900 * frac, 1630); x.stroke();
+    x.fillStyle = '#fff'; x.beginPath(); x.arc(90 + 900 * frac, 1630, 11, 0, 7); x.fill(); x.fillStyle = good; x.beginPath(); x.arc(990, 1630, 15, 0, 7); x.fill();
+  }
+  const nx = DATA.plan.find(p => p.week_start > wk.week_end);
+  if (nx) txt(`Next: ${nx.phase} week · ${nx.target}${nx.long_hi ? ` · long run ${nx.long_target}` : ''}`, 90, 1710, F(400, 32), 'rgba(255,255,255,.7)');
+  txt(`Derived in part from Garmin device data · ${DATA.pulled.device}${LL ? ' · Lifts: ' + (LL.source_line || LL.name) : ''}`, 90, 1830, F(400, 22), 'rgba(255,255,255,.4)');
+}
+async function reportBlob() { const cv = $('#mrc'); return new Promise(r => cv.toBlob(r, 'image/png')); }
+async function shareReport() { const b = await reportBlob(), f = new File([b], `mission-report-${DATA.week.week_end}.png`, {type: 'image/png'});
+  if (navigator.canShare && navigator.canShare({files: [f]})) { try { await navigator.share({files: [f], title: 'Mission report'}); return; } catch (e) { if (e.name === 'AbortError') return; } }
+  const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = f.name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); }
+
+/* ---------- TOUR: ?tour=<name> plays a scripted demo for screen recordings (no effect otherwise). Taps show a touch dot. ---------- */
+async function runTour(name) {
+  const w = ms => new Promise(r => setTimeout(r, ms));
+  const vis = sel => $$(sel).find(e => { const r = e.getBoundingClientRect(); return r.width && r.height && !e.closest('[hidden]'); });
+  const ease = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+  const scrollY = (to, ms = 1800) => new Promise(res => { const y0 = scrollY0(), y1 = Math.max(0, Math.min(to, document.documentElement.scrollHeight - innerHeight)), t0 = performance.now();
+    const f = now => { const k = Math.min(1, (now - t0) / ms); window.scrollTo(0, y0 + (y1 - y0) * ease(k)); k < 1 ? requestAnimationFrame(f) : res(); }; requestAnimationFrame(f); });
+  const scrollY0 = () => window.scrollY || document.documentElement.scrollTop;
+  const toEl = (sel, off = 90, ms) => { const e = vis(sel); return e ? scrollY(scrollY0() + e.getBoundingClientRect().top - off, ms) : w(10); };
+  const card = sel => { const e = vis(sel); return e && e.closest('.card'); };
+  const toCard = (sel, off = 70, ms) => { const c = card(sel); return c ? scrollY(scrollY0() + c.getBoundingClientRect().top - off, ms) : w(10); };
+  const dot = document.createElement('div'); dot.style.cssText = 'position:fixed;z-index:99;width:46px;height:46px;margin:-23px 0 0 -23px;border-radius:50%;background:rgba(255,255,255,.55);box-shadow:0 0 0 2px rgba(255,255,255,.8);pointer-events:none;opacity:0;transform:scale(.6);transition:opacity .18s,transform .18s'; document.body.appendChild(dot);
+  const tap = async sel => { const e = typeof sel === 'string' ? vis(sel) : sel; if (!e) return; const r = e.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2;
+    dot.style.left = x + 'px'; dot.style.top = y + 'px'; dot.style.opacity = 1; dot.style.transform = 'scale(1)'; await w(260);
+    e.dispatchEvent(new MouseEvent('click', {bubbles: true, cancelable: true, clientX: x, clientY: y, view: window})); dot.style.transform = 'scale(.7)'; await w(160); dot.style.opacity = 0; };
+  const close = () => tap('#ovx');
+  const T = {
+    today: async () => { await w(3000); await toCard('.msn', 70, 2400); await w(2600); await toCard('.days', 70, 2000); await w(2200); await scrollY(0, 2200); await w(1500); },
+    planets: async () => { await w(2000); await tap('.pln[data-open="m:hrv"]'); await w(3200); await close(); await w(900); await tap('.pln[data-open="m:sleep"]'); await w(3200); await close(); await w(1500); },
+    tabs: async () => { await w(1800); for (const s of ['health', 'workouts', 'race', 'me']) { await tap(`nav.tabs a[data-s="${s}"]`); await w(1600); await scrollY(650, 1800); await w(900); } await tap('nav.tabs a[data-s="today"]'); await w(1800); },
+    train: async () => { location.hash = 'workouts'; await w(2200); await toCard('.hyb', 70, 2200); await w(3500); await toCard('.lm', 70, 2000); await w(3500); },
+    race: async () => { location.hash = 'race'; await w(2500); await toCard('.traj', 70, 1800); await w(3200); await toCard('.rr', 70, 2000); await w(3800); },
+    report: async () => { await w(1200); await toEl('.mbtn[data-open="report"]', innerHeight * .55, 2200); await w(800); await tap('.mbtn[data-open="report"]'); await w(5500); },
+  };
+  T.all = async () => { for (const k of ['today', 'planets', 'tabs', 'train', 'race']) { location.hash = 'today'; await w(600); await T[k](); } location.hash = 'today'; await w(600); await T.report(); };
+  if (T[name]) await T[name]();
+  document.title = 'tour done';
+}
+
+/* ---------- TODAY ---------- */
+// The route belongs to the latest outdoor run. If the latest run was indoors, there is no map to show.
+const hasRoute = lr => lr.route.length > 1 && lr.same_activity !== false;
 function routeSvg(w, h) {
-  const r = DATA.last_run.route, xs = r.map(p => p[0]), ys = r.map(p => p[1]);
+  const r = DATA.last_run.route, xs = r.map(p => p[0]), ys = r.map(p => p[1]), an = DATA.last_run.anchor;
   const x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
-  const k = Math.min((w - 28) / (x1 - x0 || 1), (h - 28) / (y1 - y0 || 1)), ox = (w - (x1 - x0) * k) / 2, oy = (h - (y1 - y0) * k) / 2;
-  const P = p => [ox + (p[0] - x0) * k, h - (oy + (p[1] - y0) * k)], a = P(r[0]), b = P(r.at(-1)), bar = 500 * k;
-  return `<rect x="0" y="0" width="${w}" height="${h}" rx="14" fill="var(--soft)"/>
-    <path d="${r.map((p, i) => (i ? 'L' : 'M') + P(p).map(v => v.toFixed(1)).join(' ')).join('')}" fill="none" stroke="var(--mark)" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" class="draw"/>
+  const hasMap = an && isFinite(an.lat) && isFinite(an.lon), mpp16 = hasMap ? 40075016.686 * Math.cos(an.lat * Math.PI / 180) / (256 * 2 ** 16) : 0; // metres per px at zoom 16
+  // fit the route, but never zoom past the map's sharpest level (zoom 16): a short run then sits on crisp streets with context around it
+  const k = Math.min((w - 28) / (x1 - x0 || 1), (h - 28) / (y1 - y0 || 1), hasMap ? 1 / mpp16 : Infinity), ox = (w - (x1 - x0) * k) / 2, oy = (h - (y1 - y0) * k) / 2;
+  const barM = [50, 100, 200, 500, 1000, 2000, 5000].filter(m => m * k <= w * .3).at(-1) || 50, barL = barM >= 1000 ? barM / 1000 + ' km' : barM + ' m';
+  const P = p => [ox + (p[0] - x0) * k, h - (oy + (p[1] - y0) * k)], a = P(r[0]), b = P(r.at(-1)), bar = barM * k;
+  const line = r.map((p, i) => (i ? 'L' : 'M') + P(p).map(v => v.toFixed(1)).join(' ')).join('');
+  // The street map under the route: Esri dark gray tiles, placed so the route lies on its real streets. k is px per metre.
+  let map = '';
+  if (hasMap) {
+    const E = 40075016.686, upm = 1 / (E * Math.cos(an.lat * Math.PI / 180)), s = k / upm; // px per world unit
+    const cxw = (an.lon + 180) / 360, sl = Math.sin(an.lat * Math.PI / 180), cyw = .5 - Math.log((1 + sl) / (1 - sl)) / (4 * Math.PI);
+    // the world point that sits at pixel (0, 0): the route's own centre (0, 0 m) is at P([0, 0])
+    const c0 = P([0, 0]), left = cxw - c0[0] / s, top = cyw - c0[1] / s;
+    const z = Math.max(3, Math.min(16, Math.round(Math.log2(s / 256)) + 1)), n = 2 ** z, T = s / n; // Esri dark gray has imagery to zoom 16 only; past that tiles say "Map data not yet available", so scale z16 tiles up
+    const tiles = [];
+    for (let ty = Math.floor(top * n); ty <= Math.floor((top + h / s) * n); ty++) for (let tx = Math.floor(left * n); tx <= Math.floor((left + w / s) * n); tx++)
+      tiles.push(`<image href="https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/${z}/${ty}/${tx}" x="${((tx / n - left) * s).toFixed(1)}" y="${((ty / n - top) * s).toFixed(1)}" width="${(T + .5).toFixed(1)}" height="${(T + .5).toFixed(1)}" preserveAspectRatio="none"/>`);
+    const id = 'm' + Math.random().toString(36).slice(2, 8);
+    map = `<defs><clipPath id="${id}"><rect width="${w}" height="${h}" rx="14"/></clipPath></defs><g clip-path="url(#${id})"><rect width="${w}" height="${h}" fill="#1C1F26"/><g class="maptiles">${tiles.join('')}</g><rect width="${w}" height="${h}" fill="#0b1120" opacity=".18"/></g>
+      <text x="14" y="${h - 14}" class="mapcredit">© Esri · OpenStreetMap</text>`;
+  }
+  return map ? `${map}
+    <path d="${line}" fill="none" stroke="var(--good)" stroke-opacity=".22" stroke-width="12" stroke-linejoin="round" stroke-linecap="round"/>
+    <path d="${line}" fill="none" stroke="#0b1120" stroke-opacity=".8" stroke-width="6.5" stroke-linejoin="round" stroke-linecap="round"/>
+    <path d="${line}" fill="none" stroke="var(--good)" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" class="draw"/>
+    <circle cx="${a[0]}" cy="${a[1]}" r="5" fill="#fff" stroke="#0b1120" stroke-width="2"/><circle cx="${b[0]}" cy="${b[1]}" r="5.5" fill="var(--good)" stroke="#0b1120" stroke-width="2"/>
+    <line x1="${w - 14 - bar}" x2="${w - 14}" y1="${h - 14}" y2="${h - 14}" stroke="#fff" stroke-opacity=".8" stroke-width="2"/><text x="${w - 14}" y="${h - 20}" text-anchor="end" fill="#fff" fill-opacity=".8">${barL}</text>`
+  : `<rect x="0" y="0" width="${w}" height="${h}" rx="14" fill="var(--soft)"/>
+    <path d="${line}" fill="none" stroke="var(--mark)" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" class="draw"/>
     <circle cx="${a[0]}" cy="${a[1]}" r="5" fill="var(--pop)" stroke="var(--mark)" stroke-width="2"/><circle cx="${b[0]}" cy="${b[1]}" r="5.5" fill="var(--acc)"/>
-    <line x1="${w - 14 - bar}" x2="${w - 14}" y1="${h - 14}" y2="${h - 14}" stroke="var(--mut)" stroke-width="2"/><text x="${w - 14}" y="${h - 20}" text-anchor="end">500 m</text>`;
+    <line x1="${w - 14 - bar}" x2="${w - 14}" y1="${h - 14}" y2="${h - 14}" stroke="var(--mut)" stroke-width="2"/><text x="${w - 14}" y="${h - 20}" text-anchor="end">${barL}</text>`;
 }
 function todayScreen() {
-  const v = DATA.verdict, R = DATA.readiness, wk = DATA.week, sl = DATA.sleep.at(-1), W = DATA.week_days;
+  const v = DATA.verdict, R = DATA.readiness;
   const plan = DATA.today_plan.find(p => p.date === TODAY) || DATA.today_plan.find(p => p.date === DD);
-  const good = R.filter(r => r.status === 'good').length, keys = ['hrv', 'rhr', 'sleep', 'load', 'easy'], own = {load: 1, easy: 1}, max = wk.target_hi * 1.15;
-  const rows = R.map((r, i) => `<button class="rd ${RST[r.status] || ''}" data-open="m:${keys[i]}"><span class="it"><span class="dot"></span>${esc(r.item)}</span><span class="v">${esc(r.value)}</span><span class="nt">${own[keys[i]] ? esc(r.baseline) + '. ' : ''}${esc(r.note)} <span class="tag">${esc(r.basis)}</span></span>${ARROW}</button>`).join('');
-  const hero = card('Readiness', `<div class="hero"><div class="ring">${ring(R)}<div class="cc"><b>${esc(v.verdict)}</b><span>${good} good · ${R.length - good} caution</span></div></div><div>${rows}</div></div>`,
-     `<p class="src">One ring segment per signal. Derived in part from Garmin device data · ${DEV}</p>`, 's3');
+  const rows = R.map(r => `<button class="rd ${RST[r.status] || ''}" data-open="m:${sig(r)[1]}"><span class="it"><span class="dot"></span>${esc(r.item.split(',')[0])}</span><span class="v">${esc(r.value)}</span>${ARROW}</button>`).join('');
+  const score = readyScore(R), sc = score == null ? '' : score >= 75 ? 'good' : score >= 50 ? 'warn' : 'bad';
+  const hero = card('Readiness', `<div class="hero"><div class="orb">${orbitSys(R, v)}<div class="oc"><b class="rsc ${sc}">${N(score)}${score == null ? '' : '<small>/100</small>'}</b><span class="rvd">${esc(v.verdict)}</span></div></div><div>${rows}</div></div>`,
+     SRC.gd, 's3');
+  return `<header class="top"><p class="eyebrow">${fdw(TODAY)}${OLD === 1 ? ' · numbers from yesterday' : ''}</p><h1>${esc(v.headline.split(/(?<=\.)\s|(?= or )/)[0])}</h1>${OLD > 1 ? `<p class="aged" role="status">This is from ${fdw(DD)}, ${OLD} days ago. The morning refresh hasn’t run since, so don’t train off it today.</p>` : ''}</header>
+   <div class="grid">${hero}${todayMission(v, plan)}</div>`;
+}
+
+function planCard() {
+  const wk = DATA.week, W = DATA.week_days, max = wk.target_hi * 1.15;
   const wkbar = `<div class="track" style="margin:14px 0 2px"><div class="rng" style="left:${wk.target_lo / Math.max(max, wk.mi) * 100}%;width:${(wk.target_hi - wk.target_lo) / Math.max(max, wk.mi) * 100}%"></div><div class="fill a" style="width:${Math.min(wk.mi / Math.max(max, wk.mi), 1) * 100}%"></div></div>`;
-  const zt = wk.easy_min + wk.mod_min + wk.hard_min || 1;
-  const weekCard = card(`This week · ${fd(W[0].date)}–${fd(W.at(-1).date)}`, `<div class="row"><span class="big">${N(wk.mi, 1)}<small>mi</small></span><span class="mut t15">target ${wk.target_lo}–${wk.target_hi} mi</span></div>${wkbar}
-     <div class="kv"><div><b>${N(wk.runs)}</b><span>runs</span></div><div><b>${N(wk.long_mi, 1)}</b><span>longest, mi</span></div><div><b>${N(wk.gain_ft)}</b><span>climb, ft</span></div><div><b>${wk.strength_n} of ${wk.lifts_target}</b><span>lifts</span></div></div>
-     <div class="sb" style="margin-top:18px"><i style="width:${wk.easy_min / zt * 100}%;opacity:.35"></i><i style="width:${wk.mod_min / zt * 100}%;opacity:.7"></i><i style="width:${wk.hard_min / zt * 100}%"></i></div>
-     <div class="lg"><span><i style="opacity:.35"></i>Easy ${Math.round(wk.easy_min)} min</span><span><i style="opacity:.7"></i>Moderate ${Math.round(wk.mod_min)} min</span><span><i></i>Hard ${Math.round(wk.hard_min)} min</span></div>
-     <div style="margin-top:18px"><div class="days">${W.map(d => { const past = d.date < DD || (d.date === DD && d.done);
-      return `<button class="day ${d.date === TODAY ? 'today' : ''}" data-open="day:${d.date}"><b>${DOW[pd(d.date).getDay()]} ${pd(d.date).getDate()}</b>${d.run_mi ? `<span class="m">${fmt(d.run_mi, 1)}</span><span class="mut">mi run</span>` : d.planned_mi && !past ? `<span class="m">${fmt(d.planned_mi, 0)}</span><span class="mut">mi planned</span>` : ''}<span class="${past ? '' : 'mut'}">${d.done ? esc(d.run_mi ? d.done.replace(/Run [\d.]+ mi,?\s*/, '') : d.done) : d.planned ? esc(d.planned) : 'Rest'}</span></button>`; }).join('')}</div></div>`,
-     `<p class="src">Done: ${DEV}${LL ? ' and ' + LLN : ''}. Planned: your plan, adjusted by readiness.</p>`, 's2', chip(wk.mi > wk.target_hi ? 'Over target' : wk.mi >= wk.target_lo ? 'On track' : 'Under target', 'wkdays'));
+  return card(`Training plan · ${fd(W[0].date)}–${fd(W.at(-1).date)}`, `<div class="row"><span class="big">${N(wk.mi, 1)}<small>mi</small></span><span class="mut t15">of ${wk.target_lo}–${wk.target_hi}</span></div>${wkbar}
+     <div class="kv"><div><b>${N(wk.runs)}</b><span>runs</span></div><div><b>${N(wk.long_mi, 1)}</b><span>longest, mi</span></div><div><b>${N(wk.gain_ft)}</b><span>climb, ft</span></div><div><b>${wk.strength_n}${wk.lifts_target ? ` of ${wk.lifts_target}` : ''}</b><span>lifts</span></div></div>
+     <div style="margin-top:20px"><div class="days">${W.map(d => { const past = d.date < DD || (d.date === DD && d.done);
+      return `<button class="day ${d.date === TODAY ? 'today' : ''}" data-open="day:${d.date}"><b>${DOW[pd(d.date).getDay()]} ${pd(d.date).getDate()}</b>${d.run_mi ? `<span class="m">${fmt(d.run_mi, 1)}</span><span class="mut">mi</span>` : d.planned_mi && !past ? `<span class="m">${fmt(d.planned_mi, 0)}</span><span class="mut">mi</span>` : ''}<span class="${past ? '' : 'mut'}">${d.done ? esc(d.run_mi ? d.done.replace(/Run [\d.]+ mi,?\s*/, '') : d.done) : d.planned ? esc(d.planned) : 'Rest'}</span></button>`; }).join('')}</div></div>`,
+     `<button class="mbtn" data-open="report"><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><ellipse cx="12" cy="12" rx="10" ry="4" transform="rotate(-20 12 12)"/></svg>Weekly report</button>`, 's3 plan', chip(wk.mi > wk.target_hi ? 'Over target' : wk.mi >= wk.target_lo ? 'On track' : 'Under target', 'wkdays'));
+}
+
+function todayMission(v, plan) {
   const items = [];
   if (plan) {
     if (plan.kind === 'rest') items.push(['Rest day', plan.date === DATA.workout.date ? DATA.workout.detail : 'Off. Walk, stretch, sleep.']);
@@ -621,101 +820,141 @@ function todayScreen() {
     if (plan.lift) items.push([`Lift: ${plan.lift}`, '']);
     if (plan.date === DATA.workout.date && DATA.workout.strength && plan.kind === 'rest') items.push(['Recovery work', DATA.workout.strength]);
   }
-  items.push(['Sleep 7 h or more', 'In bed early enough to get there.'], ['Hit your step goal', 'Garmin daily goal']);
+  items.push(['Sleep 7 h+', ''], ['Hit your step goal', '']);
   let saved = {}; try { saved = JSON.parse(store.get('chk:' + TODAY) || '{}'); } catch (e) {}
-  const chk = card(`Today's rhythm`, `<ul class="chk">${items.map((it, i) => `<li><label><input type="checkbox" id="chk${i}" data-i="${i}" ${saved[i] ? 'checked' : ''}><span class="b"></span><span class="tx">${esc(it[0])}${it[1] ? `<small>${esc(it[1])}</small>` : ''}</span></label></li>`).join('')}</ul>`,
-     `<p class="src">From your plan and readiness. Ticks save in this browser only.</p>`);
-  const [h1a, ...h1b] = v.headline.split(/(?<=\.)\s|(?= or )/);
-  return `<header class="top"><p class="eyebrow">${fdw(TODAY)}</p><h1>${esc(h1a)}${h1b.length ? ` <span>${esc(h1b.join(' '))}</span>` : ''}</h1></header>
-   <div class="grid">${hero}${weekCard}${chk}</div>`;
+  const wo = DATA.workout && DATA.workout.date === TODAY ? DATA.workout : null, ticks = items.slice(wo ? 1 : 0);
+  const guard = wo && wo.guard && !/^none/i.test(wo.guard) ? wo.guard : '';
+  const chk = card(`Today's mission`, `${wo ? `<div class="msn"><p class="eyebrow">${esc(plan && plan.phase ? / week$/i.test(plan.phase || '') ? plan.phase : plan.phase + ' week' : '')}</p><b>${esc(wo.title)}</b><span>${esc(wo.detail || '')}</span>
+       ${wo.strength ? `<div class="msl"><span class="mut">Lift</span>${esc(wo.strength)}</div>` : ''}
+       ${guard ? `<div class="msl warn"><span>Guard</span>${esc(guard)}</div>` : ''}
+</div>` : ''}
+     <ul class="chk">${ticks.map((it, j) => { const i = j + (wo ? 1 : 0); return `<li><label><input type="checkbox" id="chk${i}" data-i="${i}" ${saved[i] ? 'checked' : ''}><span class="b"></span><span class="tx">${esc(it[0])}${it[1] ? `<small>${esc(it[1])}</small>` : ''}</span></label></li>`; }).join('')}</ul>`,
+     '', 's3', `<span class="chip">${(DATA.week_days.find(d => d.date === TODAY) || {}).done ? 'Trained today' : wo ? 'Do this' : 'Today'}</span>`);
+  return chk;
+}
+
+// One clear 0-100 score from the readiness signals. Body signals (HRV, resting HR, sleep) weigh most.
+function readyScore(R) {
+  const pts = {good: 100, neutral: 62, caution: 25};
+  let s = 0, w = 0; R.forEach(r => { if (/no data/i.test(r.value)) return; const k = sig(r)[3]; s += k * (pts[r.status] ?? 62); w += k; });
+  return w ? Math.round(s / w) : null;
 }
 
 /* ---------- HEALTH ---------- */
 function healthScreen() {
-  const S = DATA.sleep, last = S.at(-1), need = DATA.sleep_need_h, avg7 = avg(S.map(n => n.total_h)), H = DATA.hr, dates = H.map(x => x.date), hl = H.at(-1), B = DATA.stress, bl = B.at(-1), st = DATA.steps;
-  const stg = [['Deep', 'deep', 1], ['REM', 'rem', .65], ['Light', 'light', .35], ['Awake', 'awake', .15]], stot = stg.reduce((a, s) => a + (last[s[1]] || 0), 0) || 1;
-  const sleepCard = card('Sleep', `<div class="row"><span class="big">${hm(last.total_h)}</span><span class="mut t15">${fdw(last.date)} · ${esc(last.bed)} to ${esc(last.wake)} · need ${hm(last.need_h || need)}</span></div>
-     <div class="kv"><div><b>${N(last.score)}</b><span>sleep score</span></div><div><b>${hm(avg7)}</b><span>7-night average</span></div><div><b>${hm(last.deep)}</b><span>deep</span></div><div><b>${hm(last.rem)}</b><span>REM</span></div><div><b>${hm(last.awake)}</b><span>awake</span></div></div>
+  const S = DATA.sleep, last = S.at(-1), need = (last && last.need_h) || DATA.sleep_need_h, avg7 = avg(S.map(n => n.total_h)), H = DATA.hr, dates = H.map(x => x.date), hv = lastNN(H, 'hrv'), hr0 = lastNN(H, 'rhr'), debt = need ? S.reduce((a, n) => a + Math.max(0, (n.need_h || need) - n.total_h), 0) : 0, avg3 = avg(S.slice(-3).map(n => n.total_h)), B = DATA.stress, BB = B.filter(x => x.bb_hi != null && x.bb_lo != null), SS = B.filter(x => x.stress != null), bl = BB.at(-1), sl = SS.at(-1), st = DATA.steps;
+  const stg = [['Deep', 'deep', 1], ['REM', 'rem', .65], ['Light', 'light', .35], ['Awake', 'awake', .15]], stot = stg.reduce((a, s) => a + (last ? last[s[1]] || 0 : 0), 0) || 1;
+  const sleepCard = !last ? '' : card('Sleep', `<div class="row"><span class="big">${hm(last.total_h)}</span><span class="mut t15">${fdw(last.date)} · ${esc(last.bed)} to ${esc(last.wake)}${need ? ` · need ${hm(need)}` : ''}</span></div>
+     <div class="kv"><div><b>${N(last.score)}</b><span>sleep score</span></div><div><b>${hm(avg7)}</b><span>7-night average</span></div>${need ? `<div><b>${hm(debt)}</b><span>sleep debt, 7 nights</span></div>` : ''}<div><b>${hm(last.deep)}</b><span>deep</span></div><div><b>${hm(last.rem)}</b><span>REM</span></div></div>
      <div class="sb" style="height:14px;margin-top:18px">${stg.map(s => `<i data-tip="${s[0]}|${hm(last[s[1]] || 0)}" style="width:${(last[s[1]] || 0) / stot * 100}%;opacity:${s[2]}"></i>`).join('')}</div>
      <div class="lg">${stg.map(s => `<span><i style="opacity:${s[2]}"></i>${s[0]}</span>`).join('')}</div>
-     <div style="margin-top:20px" class="t13 mut">Last 7 nights by stage. Dashed line: sleep need. Tap a night for its details.</div>
-     ${chart(190, (w, h) => { const L = 30, Bt = 24, T = 12, n = S.length, gap = Math.max(6, w * .03), bw = (w - L - gap * (n - 1)) / n, ymax = Math.max(need, ...S.map(x => x.total_h + x.awake)) * 1.08, Y = scale(0, ymax, h - Bt, T);
+     ${chart(190, (w, h) => { const L = 30, Bt = 24, T = 12, n = S.length, gap = Math.max(6, w * .03), bw = (w - L - gap * (n - 1)) / n, ymax = Math.max(need || 8, ...S.map(x => x.total_h + x.awake)) * 1.08, Y = scale(0, ymax, h - Bt, T);
        let s = [4, 8].map(t => `<line class="ax" x1="${L}" x2="${w}" y1="${Y(t)}" y2="${Y(t)}"/><text x="${L - 6}" y="${Y(t) + 4}" text-anchor="end">${t}h</text>`).join('');
        S.forEach((x, i) => { let y = h - Bt; const x0 = L + i * (bw + gap); s += `<g data-open="night:${i}" data-tip="${fdw(x.date)}|${hm(x.total_h)} asleep|Score ${x.score ?? '–'}"><rect x="${x0}" y="${T}" width="${bw}" height="${h - Bt - T}" fill="transparent"/>`;
          stg.forEach(sg => { const hh = Y(0) - Y(x[sg[1]] || 0); y -= hh; s += `<rect class="bar2" style="animation-delay:${i * 50}ms;opacity:${sg[2]}" x="${x0}" y="${y}" width="${bw}" height="${Math.max(0, hh - 1)}" rx="3"/>`; });
          s += `</g><text x="${x0 + bw / 2}" y="${h - 6}" text-anchor="middle">${DOW[pd(x.date).getDay()]}</text>`; });
-       return s + `<line x1="${L}" x2="${w}" y1="${Y(need)}" y2="${Y(need)}" stroke="var(--ink)" stroke-dasharray="4 4" opacity=".6"/>`; })}`, SRC.g, 's2', chip('90 days', 'm:sleep'));
-  const hrvCard = card('HRV', `<div class="row"><span class="big">${N(hl.hrv)}<small>ms last night</small></span></div>
-     <div class="mut t15" style="margin-top:6px">Baseline ${DATA.hrv_now.base} ms · balanced ${hl.lo}–${hl.hi} ms</div>
+       return !need ? s : s + `<line x1="${L}" x2="${w}" y1="${Y(need)}" y2="${Y(need)}" stroke="var(--ink)" stroke-dasharray="4 4" opacity=".6"/>`; })}`, SRC.g, 's2', chip('90 days', 'm:sleep'));
+  const hrvCard = !hv ? '' : card('HRV', `<div class="row"><span class="big">${N(hv.hrv)}<small>ms ${hv.date === TODAY ? 'last night' : fd(hv.date)}</small></span></div>
+     <div class="mut t15" style="margin-top:6px">${DATA.hrv_now.base != null ? `Baseline ${DATA.hrv_now.base} ms` : 'No baseline yet: it needs about 30 nights'}${hv.lo != null ? ` · your normal band ${hv.lo}–${hv.hi} ms` : ''}</div>
      ${chart(170, (w, h, svg) => lineChart(w, h, svg, {dates, series: [{v: H.map(x => x.hrv), name: 'HRV', f: v => fmt(v) + ' ms', end: true}], band: {lo: H.map(x => x.lo), hi: H.map(x => x.hi)}}))}
-     <div class="lg"><span><i></i>Nightly HRV</span><span><i style="opacity:.2"></i>Garmin balanced range</span></div>`, SRC.g, '', chip(hl.hrv >= hl.lo ? 'Balanced' : 'Low', 'm:hrv'));
-  const rhrCard = card('Resting HR', `<div class="row"><span class="big">${N(hl.rhr)}<small>bpm today</small></span></div>
-     <div class="mut t15" style="margin-top:6px">60-day baseline ${fmt(hl.rhr_base, 0)} bpm. Lower is fresher.</div>
+     <div class="lg"><span><i></i>Nightly HRV</span><span><i style="opacity:.2"></i>Garmin balanced range</span></div>`, SRC.g, '', chip(hv.lo == null ? 'Trend' : hv.hrv >= hv.lo ? 'In your band' : 'Below band', 'm:hrv'));
+  const rhrCard = !hr0 ? '' : card('Resting HR', `<div class="row"><span class="big">${N(hr0.rhr)}<small>bpm ${hr0.date === TODAY ? 'today' : fd(hr0.date)}</small></span></div>
+     <div class="mut t15" style="margin-top:6px">${hr0.rhr_base != null ? `Baseline ${fmt(hr0.rhr_base, 0)} bpm` : 'No baseline yet: it needs about 30 days'}</div>
      ${chart(170, (w, h, svg) => lineChart(w, h, svg, {dates, series: [{v: H.map(x => x.rhr), name: 'Resting HR', f: v => fmt(v) + ' bpm', end: true}, {v: H.map(x => x.rhr_base), cls: 'lm', name: 'Baseline', f: v => fmt(v, 1)}]}))}
      <div class="lg"><span><i></i>Resting HR</span><span><i style="background:var(--mut)"></i>60-day baseline</span></div>`, SRC.gd, '', chip('90 days', 'm:rhr'));
-  const bbCard = card('Body Battery', `<div class="row"><span class="big">${N(bl.bb_hi)}<small>high</small></span><span class="mid">${N(bl.bb_lo)}<small class="mut t15"> low</small></span></div>
-     <div class="mut t15" style="margin-top:6px">${fdw(bl.date)} · charged ${bl.charged}, drained ${bl.drained}</div>
-     ${chart(160, (w, h) => bars(w, h, B.map((x, i) => ({v: x.bb_hi, lo: x.bb_lo, hi: i === B.length - 1, label: i === 0 || i === B.length - 1 ? fd(x.date) : '', tip: `${fdw(x.date)}|High ${x.bb_hi}, low ${x.bb_lo}|Charged ${x.charged}, drained ${x.drained}`})), {ymax: 100, ticks: [25, 50, 75, 100], lo: true}))}
-     <div class="mut t13">Each bar runs from the day's low to its high.</div>`, SRC.g);
-  const sav = Math.round(avg(B.map(x => x.stress)));
-  const stressCard = card('Daily stress', `<div class="row"><span class="big">${N(bl.stress)}<small>average</small></span></div>
-     <div class="mut t15" style="margin-top:6px">${fdw(bl.date)} · 14-day average ${sav}. Under 26 is rest.</div>
-     ${chart(160, (w, h) => bars(w, h, B.map((x, i) => ({v: x.stress, hi: i === B.length - 1, label: i === 0 || i === B.length - 1 ? fd(x.date) : '', tip: `${fdw(x.date)}|Average stress ${x.stress}`})), {ymax: Math.max(50, ...B.map(x => x.stress || 0)) * 1.1, ticks: [25, 50]}))}`, SRC.g, '', chip(sav < 26 ? 'Rest' : sav < 51 ? 'Low' : 'Medium', 'm:stress'));
-  const stepsCard = card('Steps', `<div class="row"><span class="big">${N(st.avg7)}<small>7-day average</small></span></div>
-     <div class="track"><div class="fill a" style="width:${Math.min(st.avg7 / (st.goal * 1.3), 1) * 100}%"></div><div class="rng" style="left:${1 / 1.3 * 100}%;width:0"></div></div>
-     <div class="kv"><div><b>${N(st.goal)}</b><span>daily goal</span></div><div><b>${N(st.avg30)}</b><span>30-day average</span></div><div><b>${N(st.yesterday)}</b><span>${fd(H.at(-2).date)}</span></div><div><b>${N(st.today)}</b><span>${fd(DD)}, so far</span></div></div>`, SRC.g, '', chip('90 days', 'm:steps'));
+  const bbCard = !bl ? '' : card('Body Battery', `<div class="row"><span class="big">${N(bl.bb_hi)}<small>high</small></span><span class="mid">${N(bl.bb_lo)}<small class="mut t15"> low</small></span></div>
+     <div class="mut t15" style="margin-top:6px">${fdw(bl.date)}${bl.charged != null && bl.drained != null ? ` · charged ${bl.charged}, drained ${bl.drained}` : ''}</div>
+     ${chart(160, (w, h) => bars(w, h, BB.map((x, i) => ({v: x.bb_hi, lo: x.bb_lo, hi: i === BB.length - 1, label: i === 0 || i === BB.length - 1 ? fd(x.date) : '', tip: `${fdw(x.date)}|High ${x.bb_hi}, low ${x.bb_lo}|Charged ${x.charged ?? '–'}, drained ${x.drained ?? '–'}`})), {ymax: 100, ticks: [25, 50, 75, 100], lo: true}))}
+`, SRC.g);
+  const sav = Math.round(avg(SS.map(x => x.stress)));
+  const stressCard = !sl ? '' : card('Daily stress', `<div class="row"><span class="big">${N(sl.stress)}<small>average</small></span></div>
+     <div class="mut t15" style="margin-top:6px">14-day average ${sav}</div>
+     ${chart(160, (w, h) => bars(w, h, SS.map((x, i) => ({v: x.stress, hi: i === SS.length - 1, label: i === 0 || i === SS.length - 1 ? fd(x.date) : '', tip: `${fdw(x.date)}|Average stress ${x.stress}`})), {ymax: Math.max(50, ...SS.map(x => x.stress)) * 1.1, ticks: [25, 50]}))}`, SRC.g, '', chip(sav < 26 ? 'Rest' : sav < 51 ? 'Low' : 'Medium', 'm:stress'));
+  const stepsCard = st.avg7 == null ? '' : card('Steps', `<div class="row"><span class="big">${N(st.avg7)}<small>7-day average</small></span></div>
+     ${st.goal ? `<div class="track"><div class="fill a" style="width:${Math.min(st.avg7 / (st.goal * 1.3), 1) * 100}%"></div><div class="rng" style="left:${1 / 1.3 * 100}%;width:0"></div></div>` : ''}
+     <div class="kv">${st.goal ? `<div><b>${N(st.goal)}</b><span>daily goal</span></div>` : ''}<div><b>${N(st.avg30)}</b><span>30-day average</span></div><div><b>${N(st.yesterday)}</b><span>${OLD ? fd(back(DD, 1)) : 'yesterday'}</span></div>${st.today != null ? `<div><b>${N(st.today)}</b><span>${OLD ? fd(DD) + ', partial' : 'today, so far'}</span></div>` : ''}</div>`, SRC.g, '', chip('90 days', 'm:steps'));
   const V = DATA.vo2, vl = V.at(-1), vb = V.reduce((a, x) => x.v > a.v ? x : a, V[0]);
-  const vo2Card = card('VO2 max', `<div class="row"><span class="big">${N(vl.v, 1)}</span><span class="mut t15">${fd(vl.date)} · high ${fmt(vb.v, 1)} on ${fd(vb.date)}</span></div>
+  const vo2Card = !vl ? '' : card('VO2 max', `<div class="row"><span class="big">${N(vl.v, 1)}</span><span class="mut t15">${fd(vl.date)} · high ${fmt(vb.v, 1)} on ${fd(vb.date)}</span></div>
      ${chart(170, (w, h, svg) => lineChart(w, h, svg, {dates: V.map(x => x.date), series: [{v: V.map(x => x.v), name: 'VO2 max', f: v => fmt(v, 1), end: true}]}))}`, SRC.g, '', `<span class="chip">12 months</span>`);
-  const gap = avg7 < need - .5;
-  return `<header class="top"><p class="eyebrow">Health</p><h1>${gap ? 'Sleep is the gap.' : 'Your body is adapting.'} <span>${gap ? 'Short nights are holding readiness back.' : 'Sleep is keeping up with training.'}</span></h1></header>
+  const gap = last && need && (avg3 < need - 1 || debt > 7), hrvLow = hv && hv.lo != null && hv.hrv < hv.lo;
+  const h1 = gap ? ['Sleep is the gap.', `${hm(debt)} short of your need over 7 nights. That's what's holding readiness back.`]
+    : hrvLow ? ['Your body is under strain.', 'HRV is below your normal band. Keep today easy.']
+    : !last || !hv || hv.lo == null ? ['Still learning your normal.', 'Wear your watch to bed. Baselines need about 30 nights.']
+    : ['Your body is adapting.', 'HRV is in your normal band and sleep is keeping up.'];
+  return `<header class="top"><p class="eyebrow">Health</p><h1>${h1[0]}</h1>${h1[0].startsWith('Still') ? `<p class="mut">${h1[1]}</p>` : ''}</header>
      <div class="grid">${sleepCard}${hrvCard}${rhrCard}${bbCard}${stressCard}${vo2Card}${stepsCard}</div>`;
 }
 
 /* ---------- WORKOUTS ---------- */
 function workoutsScreen() {
-  const lr = DATA.last_run, ll = DATA.last_lift, lri = U.findIndex(x => x.d === lr.date && x.s === 'run' && Math.abs(x.mi - lr.mi) < .05);
-  const zl = ['Z1', 'Z2', 'Z3', 'Z4', 'Z5'], zs = lr.zones_min.reduce((a, b) => a + b, 0) || 1, zop = [.2, .4, .6, .8, 1];
-  const lastCard = card('Latest run', `<div class="mut t15">${fdw(lr.date)} · ${esc(lr.time)} · ${esc(lr.name)}</div>
-     <div data-open="last" style="cursor:pointer;margin-top:10px">${chart(190, routeSvg)}</div>
-     <div class="kv"><div><b>${N(lr.mi, 2)}</b><span>miles</span></div><div><b>${esc(lr.pace)}</b><span>pace, /mi</span></div><div><b>${N(lr.hr)}</b><span>avg HR</span></div><div><b>${N(lr.gain_ft)}</b><span>climb, ft</span></div></div>
+  const lr = DATA.last_run, ll = DATA.last_lift, lri = !lr ? -1 : U.findIndex(x => x.d === lr.date && x.s === 'run' && Math.abs(x.mi - lr.mi) < .05);
+  const zl = ['Z1', 'Z2', 'Z3', 'Z4', 'Z5'], zs = lr ? lr.zones_min.reduce((a, b) => a + b, 0) || 1 : 1, zop = [.2, .4, .6, .8, 1];
+  const lastCard = !lr ? '' : card('Latest run', `<div class="mut t15">${[fdw(lr.date), lr.time, lr.name].filter(Boolean).map(esc).join(' · ')}</div>
+     ${hasRoute(lr) ? `<div data-open="last" style="cursor:pointer;margin-top:10px">${chart(Math.min(460, Math.round(innerWidth * .9)), routeSvg)}</div>` : ''}
+     <div class="kv"><div><b>${N(lr.mi, 2)}</b><span>miles</span></div><div><b>${esc(lr.pace || '–')}</b><span>pace, /mi</span></div><div><b>${N(lr.hr)}</b><span>avg HR</span></div><div><b>${N(lr.gain_ft)}</b><span>climb, ft</span></div></div>
      <div class="sb" style="margin-top:14px">${lr.zones_min.map((m, i) => `<i data-tip="${zl[i]}|${Math.round(m)} min" style="width:${m / zs * 100}%;opacity:${zop[i]}"></i>`).join('')}</div>
-     <div class="lg">${lr.zones_min.map((m, i) => m >= .5 ? `<span><i style="opacity:${zop[i]}"></i>${zl[i]} ${Math.round(m)} min</span>` : '').join('')}</div>`, SRC.g, '', chip('Route', 'last'));
+     <div class="lg">${lr.zones_min.map((m, i) => m >= .5 ? `<span><i style="opacity:${zop[i]}"></i>${zl[i]} ${Math.round(m)} min</span>` : '').join('')}</div>`, SRC.g, 's2', hasRoute(lr) ? chip('Route', 'last') : '');
   const li = ll ? U.findIndex(x => x.s === 'lift' && x.d === ll.date) : -1;
   const liftCard = !ll ? '' : card('Latest lift', `<div class="mut t15">${fdw(ll.date)} · ${esc(ll.name)}</div><div class="row" style="margin-top:8px"><span class="big">${N(ll.volume_lb)}<small>lb</small></span></div>
      <div class="kv"><div><b>${ll.sets}</b><span>working sets</span></div><div><b>${ll.reps}</b><span>reps</span></div></div>
      <div style="margin-top:12px">${ll.exercises.map(e => `<div class="lr" style="grid-template-columns:minmax(0,1fr) auto"><span>${esc(e.name)}</span><span class="m r">${e.sets.map(s => `${s[0]}×${s[1]}`).join('  ')}</span></div>`).join('')}</div>`, SRC.po, '', li >= 0 ? chip('Details', 'ses:' + li) : '');
-  const from14 = iso(new Date(pd(DD) - 13 * 864e5)), from28 = iso(new Date(pd(DD) - 27 * 864e5));
-  const U2 = U.map((x, i) => [x, i]).filter(([x]) => x.d >= from14).reverse(), U3 = U2.filter(([, i]) => i !== lri && i !== li), runMi = U2.reduce((a, [x]) => a + (x.s === 'run' ? x.mi : 0), 0), nLift = U2.filter(([x]) => x.s === 'lift').length;
-  const sessCard = card('Earlier', U3.map(([x, i]) => sesRow(x, i, true)).join(''), SRC.mix, 's2', `<span class="chip">14 days</span>`);
+  const from14 = back(DD, 13), from28 = back(DD, 27);
+  const U2 = U.map((x, i) => [x, i]).filter(([x]) => x.d >= from14).reverse(), U3 = U2.filter(([, i]) => i !== lri && i !== li), runMi = U2.reduce((a, [x]) => a + (x.s === 'run' ? x.mi || 0 : 0), 0), nLift = U2.filter(([x]) => x.s === 'lift').length;
+  const sessCard = !U3.length ? '' : card('Earlier', U3.map(([x, i]) => sesRow(x, i, true)).join(''), SRC.mix, 's2', `<span class="chip">14 days</span>`);
   const cnt = {}; U.filter(x => x.d >= from28).forEach(x => cnt[x.s] = (cnt[x.s] || 0) + 1);
   const sp = Object.entries(cnt).sort((a, b) => b[1] - a[1]), tot = sp.reduce((a, x) => a + x[1], 0), op = [1, .6, .35, .2], C = 2 * Math.PI * 70; let off = 0;
-  const splitCard = card('Mix, 28 days', `<div style="display:flex;gap:18px;align-items:center;flex-wrap:wrap"><div class="ring" style="max-width:150px;margin:0"><svg viewBox="0 0 200 200"><circle cx="100" cy="100" r="70" fill="none" stroke="var(--soft)" stroke-width="22"/>
+  const splitCard = !tot ? '' : card('Mix, 28 days', `<div style="display:flex;gap:18px;align-items:center;flex-wrap:wrap"><div class="ring" style="max-width:150px;margin:0"><svg viewBox="0 0 200 200"><circle cx="100" cy="100" r="70" fill="none" stroke="var(--soft)" stroke-width="22"/>
        ${sp.map(([k, n], i) => { const len = n / tot * C, s = `<circle class="seg" data-tip="${SPORT[k]}|${n} sessions · ${Math.round(n / tot * 100)}%" style="animation-delay:${i * .1}s" cx="100" cy="100" r="70" fill="none" stroke="var(${i ? '--mark' : '--acc'})" stroke-opacity="${i ? op[i] : 1}" stroke-width="22" stroke-dasharray="${Math.max(0, len - 3)} ${C}" stroke-dashoffset="${-off}" transform="rotate(-90 100 100)"/>`; off += len; return s; }).join('')}</svg>
        <div class="cc"><b style="font-size:32px">${tot}</b><span>sessions</span></div></div>
        <div style="flex:1;min-width:130px">${sp.map(([k, n], i) => `<div class="hb" style="grid-template-columns:minmax(0,1fr) 2.5em 3em"><span><i style="display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:8px;background:var(${i ? '--mark' : '--acc'});opacity:${i ? op[i] : 1}"></i>${SPORT[k]}</span><b>${n}</b><span class="mut t13" style="text-align:right">${Math.round(n / tot * 100)}%</span></div>`).join('')}</div></div>`, SRC.mix);
   const LG = DATA.lift_groups || [], lgmax = Math.max(...LG.map(x => x[1]));
-  const groupsCard = !LG.length ? '' : card('Sets by muscle group, 4 weeks', LG.map(([g, n]) => `<div class="hb"><span>${esc(g)}</span><div class="track"><div class="fill" style="width:${n / lgmax * 100}%"></div></div><b>${n}</b></div>`).join(''), SRC.po);
+  const groupsCard = !LG.length ? '' : card('Sets by muscle, 4 weeks', LG.map(([g, n]) => `<div class="hb"><span>${esc(g)}</span><div class="track"><div class="fill" style="width:${n / lgmax * 100}%"></div></div><b>${n}</b></div>`).join(''), SRC.po);
   const LV = DATA.lift_volume || [];
-  const volCard = !LL || !LV.length ? '' : card('Lifting volume, 12 weeks', `<div class="row"><span class="big">${N(LV.at(-1)[1])}<small>lb this week</small></span></div>
-     ${chart(150, (w, h) => bars(w, h, LV.map((x, i) => ({v: x[1] || 0.001, hi: i === LV.length - 1, label: i === 0 || i === LV.length - 1 ? fd(x[0]) : '', tip: `Week ending ${fd(x[0])}|${fmt(x[1])} lb · ${x[2]} lifts`})), {L: 0}))}
-     <div class="mut t13">Weeks labeled by the Saturday they end on. This week is partial.</div>`, SRC.po);
+  let volCard = '';
+  if (LL && LV.length > 3) {
+    const runW = LV.map(([we]) => { const s0 = back(we, 6); return we === DATA.week.week_end ? DATA.week.mi : DATA.days.filter(d => d.date >= s0 && d.date <= we).reduce((t, d) => t + (d.mi || 0), 0); });
+    const covered = LV.map(([we]) => back(we, 6) >= DATA.days[0].date);
+    const idx = LV.map((_, i) => i).filter(i => covered[i]), cur = LV.length - 1, prev = idx.filter(i => i !== cur);
+    const avg = f => prev.reduce((t, i) => t + f(i), 0) / (prev.length || 1), rA = avg(i => runW[i]), lA = avg(i => LV[i][1]);
+    const rD = rA ? (runW[cur] / rA - 1) * 100 : 0, lD = lA ? (LV[cur][1] / lA - 1) * 100 : 0, pc = x => `${x >= 0 ? '+' : ''}${fmt(x, 0)}%`;
+    const msg = rD > 20 && lD > 20 ? ['Both up', 'Runs and lifts are both well above your usual week. That stacking is the classic hybrid overload: let one of them lead next week.']
+      : rD < -20 && lD > 20 ? ['Lift-led', 'Lifting is carrying this week while running is light. Good for a recovery block; keep leg days away from your long run.']
+      : lD < -20 && rD > 20 ? ['Run-led', 'Running is up and lifting is down. Fine in a build, but keep at least one leg session a week to protect strength.']
+      : ['Balanced', 'Runs and lifts sit near your usual mix. This view adds your lifts to your runs.'];
+    const rmax = Math.max(...idx.map(i => runW[i]), 1), lmax = Math.max(...LV.map(x => x[1]), 1);
+    volCard = card('Hybrid load, 12 weeks', `<div class="kv" style="margin-top:0"><div><b>${N(runW[cur], 1)}</b><span>run mi this week · ${pc(rD)}</span></div><div><b>${N(LV[cur][1])}</b><span>lb lifted · ${pc(lD)}</span></div><div><b>${LV[cur][2]}</b><span>lifts</span></div></div>
+      <div class="hyb">${LV.map(([we, vol, n], i) => `<div data-tip="Week ending ${fd(we)}|${covered[i] ? fmt(runW[i], 1) + ' mi run' : 'Runs not in range'}|${fmt(vol)} lb · ${n} lifts" class="${i === cur ? 'on' : ''}"><i class="r" style="height:${covered[i] ? Math.max(2, runW[i] / rmax * 100) : 0}%"></i><i class="l" style="height:${Math.max(vol ? 2 : 0, vol / lmax * 100)}%"></i></div>`).join('')}</div>
+      <div class="hybx"><span>${fd(LV[0][0])}</span><span>${fd(LV[cur][0])}</span></div>
+      <div class="lg"><span><i></i>Run miles</span><span><i style="background:var(--acc)"></i>Lift volume</span></div>`,
+      SRC.mix, 's2', `<span class="chip">${msg[0]}</span>`);
+  }
   const lifts = (DATA.lifts || []).map((p, k) => `<button class="lift" data-open="lift:${k}"><div class="nm">${esc(p.exercise)}</div>
-     <div class="row" style="margin-top:4px"><span class="mid">${N(p.last_e1rm, 0)}</span><span class="mut t13">lb est. 1RM, ${fd(p.last_date)}</span></div>
+     <div class="row" style="margin-top:4px"><span class="mid">${N(p.last_e1rm, 0)}</span><span class="mut t13">lb 1RM</span></div>
      ${chart(54, (w, h) => { const s = p.series, ys = s.map(x => x[1]), [y0, y1] = niceRange(ys, .15), X = scale(0, s.length - 1, 4, w - 4), Y = scale(y0, y1, h - 4, 4);
         return `<path class="ln draw" d="${path(s.map((_, i) => X(i)), ys.map(Y))}"/><circle cx="${X(s.length - 1)}" cy="${Y(ys.at(-1))}" r="3.5" fill="var(--acc)"/>`; })}
-     <div class="mut t13">Best ${esc(p.best_set)} (${fmt(p.best_e1rm, 0)}), ${fd(p.best_date)}</div></button>`).join('');
-  const liftsCard = !lifts ? '' : card('Lifting: estimated 1-rep max', `<div class="lifts">${lifts}</div>`, SRC.po, 's3', `<span class="chip">Most logged</span>`);
+</button>`).join('');
+  const liftsCard = !lifts ? '' : card('Estimated 1RM', `<div class="lifts">${lifts}</div>`, SRC.po, 's3', '');
   const days = DATA.days, first = pd(days[0].date), pad = first.getDay();
   const cells = Array(pad).fill('<i style="visibility:hidden"></i>').concat(days.map((d, i) => { const o = d.mi ? Math.min(1, .25 + d.mi / 12) : 0;
     return `<button class="${d.lift ? 'lift2' : ''}" data-open="day:${d.date}" aria-label="${fdw(d.date)}" data-tip="${fdw(d.date)}|${d.mi ? fmt(d.mi, 1) + ' mi run' : 'No run'}${d.lift ? '|Lift: ' + esc(d.lift) : ''}" style="animation-delay:${Math.floor((i + pad) / 7) * 25}ms;${o ? `background:color-mix(in srgb,var(--mark) ${Math.round(o * 100)}%,var(--soft))` : ''}"></button>`; }));
   const months = []; for (let k = 0; k < Math.ceil(cells.length / 7); k++) { const d = new Date(first); d.setDate(d.getDate() - pad + k * 7); const p = new Date(d); p.setDate(d.getDate() - 7); months.push(k === 0 || p.getMonth() !== d.getMonth() ? MON[d.getMonth()] : ''); }
   const heatCard = card('12 weeks, day by day', `<div class="kv" style="margin:0 0 16px"><div><b>${fmt(days.reduce((a, d) => a + (d.mi || 0), 0))}</b><span>run miles</span></div><div><b>${days.filter(d => d.mi).length}</b><span>run days</span></div><div><b>${days.filter(d => d.lift).length}</b><span>lift days</span></div></div>
      <div class="hm"><div class="dl">${['S', 'M', 'T', 'W', 'T', 'F', 'S'].map((x, i) => `<span>${i % 2 ? x : ''}</span>`).join('')}</div><div class="cells">${cells.join('')}</div><div class="ml">${months.map(m => `<span>${m}</span>`).join('')}</div></div>
-     <div class="lg" style="margin-top:12px"><span><i style="opacity:.35"></i>Short run</span><span><i></i>Long run</span><span><i style="background:var(--acc);border-radius:50%"></i>Lift</span></div>`, SRC.mix, '', `<span class="chip">Tap a day</span>`);
-  return `<header class="top"><p class="eyebrow">Workouts · ${fd(from14)} to ${fd(DD)}</p><h1>${U2.length} sessions. <span>${fmt(runMi, 1)} run miles and ${nLift} lifts.</span></h1>
-     <p class="sub">Last 14 days <i>/</i> Garmin${LL ? ' + ' + esc(LL.name) : ''}</p></header>
-     <div class="grid">${lastCard}${liftCard}${splitCard}${sessCard}${heatCard}${volCard}${groupsCard}${liftsCard}</div>`;
+     <div class="lg" style="margin-top:12px"><span><i style="opacity:.35"></i>Short run</span><span><i></i>Long run</span><span><i style="background:var(--acc);border-radius:50%"></i>Lift</span></div>`, SRC.mix, '', '');
+  const LD = (DATA.load || []).filter(x => x.chronic != null);
+  let fitCard = '';
+  if (LD.length > 28 && U.some(u => u.d <= back(DD, 42))) { // a new watch needs six weeks before fitness and fatigue mean anything
+    const lx = LD.at(-1), ratio = lx.acute / (lx.chronic || 1), w1 = LD[Math.max(0, LD.length - 8)], ramp = (lx.chronic - w1.chronic) / (w1.chronic || 1) * 100, pk = LD.reduce((a, x) => x.chronic > a.chronic ? x : a, LD[0]);
+    const st = ratio < .8 ? ['Freshening', 'Fatigue has dropped below the productive band, so you’re absorbing training and getting fresher. Fitness slowly fades at this load: fine for a recovery week, not for longer.']
+      : ratio <= 1.3 ? ['Building', 'Fatigue sits in the productive band: enough load to build fitness at a rate your body can absorb.']
+      : ['Overreaching', 'Fatigue is outpacing fitness. Load ratios above about 1.3 go with more injuries. Ease off for a few days.'];
+    fitCard = card('Fitness and fatigue, 120 days', `<div class="kv" style="margin-top:0"><div><b>${N(lx.chronic)}</b><span>fitness</span></div><div><b>${N(lx.acute)}</b><span>fatigue</span></div><div><b>${fmt(ratio, 2)}</b><span>ratio</span></div><div><b>${ramp >= 0 ? '+' : ''}${fmt(ramp, 0)}%</b><span>fitness, 7 days</span></div></div>
+      ${chart(190, (w, h, svg) => lineChart(w, h, svg, {dates: LD.map(x => x.date), series: [{v: LD.map(x => x.chronic), name: 'Fitness', f: v => fmt(v), end: true}, {v: LD.map(x => x.acute), cls: 'lm', name: 'Fatigue', f: v => fmt(v)}], band: {lo: LD.map(x => x.chronic * .8), hi: LD.map(x => x.chronic * 1.3)}}))}
+      <div class="lg"><span><i></i>Fitness</span><span><i style="background:var(--mut)"></i>Fatigue</span><span><i style="opacity:.2"></i>Productive band</span></div>`,
+      SRC.g, 's2', `<span class="chip">${st[0]}</span>`);
+  }
+  return `<header class="top"><p class="eyebrow">Train</p><h1>${U2.length} session${U2.length === 1 ? '' : 's'} <span>in 14 days</span></h1></header>
+     <div class="grid">${planCard()}${lastCard}${liftCard}${splitCard}${fitCard}${volCard}${heatCard}${sessCard}${groupsCard}${liftsCard}</div>`;
 }
 
 /* ---------- RACE PLAN ---------- */
@@ -727,25 +966,57 @@ function raceScreen() {
      <div class="mk start" style="left:0"><span>${PREV ? `${esc(PREV.name)}, ${fd(PREV.date)}` : 'Block starts ' + fd(start)}</span></div>${TODAY > start && TODAY < end ? `<div class="mk now" style="left:${pos(TODAY)}%;background:var(--acc)"><span>Today</span></div>` : ''}
      <div class="mk end" style="left:calc(100% - 2px)"><span>${RSHORT}, ${fd(end)}</span></div>${months.map(m => `<div class="mo" style="left:${pos(m)}%">${MON[pd(m).getMonth()]}</div>`).join('')}</div>`;
   const top = Math.max(...P.map(p => Math.max(p.target_hi, p.actual_mi || 0)), DATA.week.mi) * 1.08;
-  const tlCard = card('The block', tl + `<div class="mc" style="margin-top:10px">${P.map((p, i) => { const act = p.actual_mi != null ? p.actual_mi : i === curIdx ? DATA.week.mi : null;
+  const every = Math.ceil(P.length / 20), show = i => (P.length - 1 - i) % every === 0; // long plans: label every other week
+  const tlCard = card('The block', tl + `<div class="mc${P.length > 12 ? ' many' : ''}" style="margin-top:10px;grid-template-columns:repeat(${P.length},minmax(0,1fr))">${P.map((p, i) => { const act = p.actual_mi != null ? p.actual_mi : i === curIdx ? DATA.week.mi : null;
       return `<button class="w ${i === curIdx ? 'now' : ''}" data-open="wk:${i}" data-tip="${esc(wtip(p))}${act != null ? '|Done ' + fmt(act, 1) + ' mi' : ''}"><div class="rgb" style="height:${p.target_hi / top * 100}%"></div><div class="bnd" style="bottom:${p.target_lo / top * 100}%;height:${(p.target_hi - p.target_lo) / top * 100}%"></div>
-      <div class="lrn" style="bottom:calc(${Math.max(p.target_hi, act || 0) / top * 100}% + 4px)">${p.long_hi ? (p.phase === 'Race week' ? fmt(GL.distance_mi, 0) : fmt(p.long_hi, 0)) : ''}</div>${act != null ? `<div class="act" style="height:${act / top * 100}%;animation-delay:${i * 50}ms"></div>` : ''}<span class="lab">${fd(p.week_end).split(' ')[1]}</span></button>`; }).join('')}</div>
-     <div class="lg" style="margin-top:34px"><span><i style="background:color-mix(in srgb,var(--ink) 30%,transparent)"></i>Target range</span><span><i style="background:var(--acc)"></i>Miles done</span><span>Number on top: long run, mi</span></div>
-     <div class="mut t13" style="margin-top:6px">One column per week, labeled by the Saturday it ends on. Race week includes the race itself.</div>`, `<p class="src">Plan ${SETON}. Miles done: derived in part from Garmin device data · ${DEV}</p>`, 's3');
+      <div class="lrn" style="bottom:calc(${Math.max(p.target_hi, act || 0) / top * 100}% + 4px)">${p.long_hi && show(i) ? (p.phase === 'Race week' ? fmt(GL.distance_mi, 0) : fmt(p.long_hi, 0)) : ''}</div>${act != null ? `<div class="act" style="height:${act / top * 100}%;animation-delay:${i * 50}ms"></div>` : ''}<span class="lab">${show(i) ? fd(p.week_end).split(' ')[1] : ''}</span></button>`; }).join('')}</div>
+     <div class="lg" style="margin-top:34px"><span><i style="background:color-mix(in srgb,var(--ink) 30%,transparent)"></i>Target range</span><span><i style="background:var(--acc)"></i>Miles done</span><span>Top: long run, mi</span></div>`, `<p class="src">Plan ${SETON}. Miles done: derived in part from Garmin device data · ${DEV}</p>`, 's3');
   const Z = DATA.zones, f = Z.floors, edges = [...f, Z.max + 1], zmin = f[0], zmax = Z.max;
   const zoneCard = card('Zones', `${f.map((lo, i) => `<div class="zr"><b style="font-weight:600">Z${i + 1}</b><div class="track"><div class="fill" style="left:${(lo - zmin) / (zmax - zmin) * 100}%;width:${(edges[i + 1] - lo) / (zmax - zmin) * 100}%;opacity:${.25 + i * .19}"></div></div><span class="t15">${lo}–${edges[i + 1] - 1} bpm</span></div>`).join('')}
-     <div class="mut t15" style="margin-top:12px">Easy days stay at or under ${Z.easy_ceiling} bpm, 85% of your ${Z.lthr} bpm lactate threshold.</div>`, `<p class="src">Zones, threshold and max HR: Garmin Connect settings · ${DEV}</p>`);
+     <div class="mut t15" style="margin-top:12px">Easy: under ${Z.easy_ceiling} bpm</div>`, `<p class="src">Zones, threshold and max HR: Garmin Connect settings · ${DEV}</p>`);
   const blockPct = Math.min(100, Math.max(2, (1 - Math.max(0, daysBetween(TODAY, end)) / daysBetween(P[0].week_start, end)) * 100));
   const raceCard = card(esc(RACE.title || RACE.name), `<div class="mut t15">${esc(RACE.long || RACE.name)}</div><div class="tminus" data-tminus aria-label="Countdown to race start"></div>
      <div class="t15" style="margin-top:12px;font-weight:600">${fdw(end)}, ${YR(end)}</div><div class="sbar"><i style="width:${blockPct}%"></i></div>
      <div class="kv">${(RACE.facts || []).map(f => `<div><b>${esc(f[0])}</b><span>${esc(f[1])}</span></div>`).join('')}</div>
      <div class="t15" style="margin-top:14px">${esc(P.at(-1).focus)}</div>`, `<p class="src">${esc(RACE.facts_source || 'Race details: race website. Race-day pacing: your plan.')}</p>`, 's2');
+  // Trajectory: a transfer orbit from the last race (inner planet) to the goal race (outer planet); one waypoint per plan week.
+  const tPos = t => [180 - 96 * Math.cos(Math.PI * t), 150 - 81 * Math.sin(Math.PI * t)], tf = d => Math.max(0, Math.min(1, daysBetween(start, d) / (span - 1))), nowT = tf(TODAY), [shx, shy] = tPos(nowT);
+  const trajStars = Array.from({length: 40}, (_, i) => `<circle cx="${(Math.abs(Math.sin(i * 12.9) * 1e4 % 1) * 300).toFixed(1)}" cy="${(Math.abs(Math.sin(i * 78.2) * 1e4 % 1) * 180 + 20).toFixed(1)}" r="${i % 6 ? .6 : 1.1}" fill="var(--ink)" opacity="${(.15 + (i % 3) * .15).toFixed(2)}"/>`).join('');
+  const arc = Array.from({length: 61}, (_, i) => tPos(i / 60)), arcD = arc.map((p, i) => (i ? 'L' : 'M') + p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join(''), doneD = arc.filter((_, i) => i / 60 <= nowT).map((p, i) => (i ? 'L' : 'M') + p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join('');
+  const trajCard = card('Trajectory', `<div class="traj"><svg viewBox="0 20 300 175" role="img" aria-label="${esc(daysBetween(TODAY, end))} days from today to ${RSHORT}. Week ${curIdx + 1} of ${P.length}.">${trajStars}
+      <circle cx="128" cy="150" r="44" class="orbl" stroke-dasharray="2 5"/><circle cx="128" cy="150" r="148" class="orbl" stroke-dasharray="2 5"/>
+      <circle cx="128" cy="150" r="18" fill="url(#sung2)"/><defs><radialGradient id="sung2"><stop offset="0" stop-color="#fff" stop-opacity=".9"/><stop offset="1" stop-color="var(--warn)" stop-opacity="0"/></radialGradient></defs>
+      <path d="${arcD}" fill="none" stroke="var(--ink)" stroke-opacity=".25" stroke-width="1.5" stroke-dasharray="3 4"/><path d="${doneD}" fill="none" stroke="var(--acc)" stroke-width="2.5" stroke-linecap="round"/>
+      ${P.map((p, i) => { const [x, y] = tPos(tf(p.week_end)); return `<g class="wp" data-open="wk:${i}" data-tip="${esc(wtip(p))}"><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="9" fill="transparent"/><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${p.phase === 'Peak' ? 3.6 : 2.6}" fill="${i < curIdx ? 'var(--acc)' : i === curIdx ? '#fff' : 'var(--mut)'}"/></g>`; }).join('')}
+      <circle cx="84" cy="150" r="7" fill="var(--mut)"/><text x="84" y="171" text-anchor="middle">${PREV ? esc(PREV.name) : 'Start'}</text><text class="v" x="84" y="182" text-anchor="middle">${fd(start)}</text>
+      <circle cx="276" cy="150" r="11" fill="var(--good)" opacity=".25" class="ship"/><circle cx="276" cy="150" r="7" fill="var(--good)"/><text x="286" y="171" text-anchor="end">${RSHORT}</text><text class="v" x="286" y="182" text-anchor="end">${fd(end)}</text>
+      <circle class="ship" cx="${shx.toFixed(1)}" cy="${shy.toFixed(1)}" r="10" fill="var(--acc)" opacity=".3"/><circle cx="${shx.toFixed(1)}" cy="${shy.toFixed(1)}" r="5" fill="#fff"/><text x="${shx.toFixed(1)}" y="${(shy - 13).toFixed(1)}" text-anchor="middle">You, week ${curIdx + 1}</text></svg></div>`, '', '', `<span class="chip">${Math.max(0, daysBetween(TODAY, end))} days</span>`);
+  // Race readiness: what an ultra build needs, measured from your own runs.
+  const dd = DATA.days, from = n => back(DD, n), d8 = dd.filter(d => d.date >= from(55)), d4 = dd.filter(d => d.date >= from(27));
+  const longest = Math.max(0, ...d8.map(d => d.mi || 0)), planLong = Math.max(0, ...P.filter(p => p.phase !== 'Race week').map(p => p.long_hi || 0));
+  const wkSum = {}; d8.forEach(d => { const k = back(d.date, pd(d.date).getDay()); wkSum[k] = (wkSum[k] || 0) + (d.mi || 0); });
+  const peakWk = Math.max(0, ...Object.values(wkSum)), planPeak = Math.max(0, ...P.filter(p => p.phase !== 'Race week').map(p => p.target_hi || 0));
+  let b2b = 0; for (let i = 1; i < d8.length; i++) if ((d8[i].mi || 0) >= 8 && (d8[i - 1].mi || 0) >= 8 && daysBetween(d8[i - 1].date, d8[i].date) === 1) b2b++;
+  let clash = 0; d4.forEach((d, i) => { if ((d.mi || 0) >= 10) for (let k = 1; k <= 2; k++) { const p = d4[i - k]; if (p && /leg|lower|squat|deadlift/i.test(p.lift || p.done || '')) { clash++; break; } } });
+  const LR = (DATA.races || []).filter(r => r.done && r.result && r.dist_mi >= 13).at(-1), D = GL.distance_mi, tb = LR && hms(LR.result);
+  let ultra = null; if (tb && D > LR.dist_mi) { const lo = tb * (D / LR.dist_mi) ** 1.06, hi = tb * (D / LR.dist_mi) ** 1.15; ultra = {lo, hi};
+    const loops = (RACE.facts || []).map(f => /(\d+)\s*[×x]\s*[\d.]+/.exec(f[0])).find(Boolean), cut = (RACE.facts || []).find(f => /last loop/i.test(f[1])), cm = cut && hms(String(cut[0]).replace(/\s*(AM|PM)/i, '')), st0 = hms(String(RACE.start || '').replace(/\s*(AM|PM)/i, ''));
+    if (loops && cm != null && st0 != null) { const n = +loops[1], cutMin = (cm + (/PM/i.test(cut[0]) && cm < 720 ? 720 : 0)) - (st0 + (/PM/i.test(RACE.start) && st0 < 720 ? 720 : 0)); ultra.margin = cutMin - hi * (n - 1) / n; ultra.cutLabel = cut[0]; } }
+  const pct = (a, b) => b ? Math.min(100, a / b * 100) : 0, dotc = (ok, warn) => ok ? 'dotg' : warn ? 'dotw' : 'dotb';
+  const rrow = (label, val, frac, cls, note) => `<div class="rr"><span><i class="${cls}"></i>${label}</span><b>${val}</b>${frac != null ? `<div class="track"><div class="fill" style="width:${frac}%"></div></div>` : ''}${note ? `<span class="m">${note}</span>` : ''}</div>`;
+  const readyCard = card('Race readiness', [
+    rrow('Longest run, 8 weeks', `${fmt(longest, 1)} of ${fmt(planLong || D, 0)} mi`, pct(longest, planLong || D), dotc(longest >= (planLong || D) * .9, longest >= (planLong || D) * .6), `Your plan peaks at a ${fmt(planLong, 0)}-mile long run. Race is ${fmt(D, 0)} mi.`),
+    rrow('Biggest week, 8 weeks', `${fmt(peakWk, 1)} of ${fmt(planPeak, 0)} mi`, pct(peakWk, planPeak), dotc(peakWk >= planPeak * .9, peakWk >= planPeak * .6), 'Against the plan\'s peak week.'),
+    D > 26.3 ? rrow('Back-to-back long days', `${b2b}`, null, dotc(b2b >= 2, b2b >= 1), 'Two days in a row of 8 mi or more, last 8 weeks. Ultra plans use them to train running on tired legs.') : '',
+    LL ? rrow('Leg day before a long run', `${clash}`, null, dotc(clash === 0, clash === 1), 'Heavy leg sessions within 2 days before a run of 10 mi or more, last 4 weeks. Keep them apart.') : '',
+    ultra ? rrow(`Finish estimate, ${fmt(D, 0)} mi`, `${hmm(ultra.lo)}–${hmm(ultra.hi)}`, null, ultra.margin == null ? 'dotg' : dotc(ultra.margin > 60, ultra.margin > 0),
+      `From your ${esc(LR.name)} (${esc(LR.result)}). Flat-course projection; trail, cold and dark run slower.${ultra.margin != null ? ` At the slow end the last loop starts ${hmm(Math.abs(ultra.margin))} ${ultra.margin >= 0 ? 'before' : 'after'} the ${esc(ultra.cutLabel)} cutoff.` : ''}`) : ''
+  ].join(''), SRC.gd, '', `<span class="chip">Week ${curIdx + 1} of ${P.length}</span>`);
   const E = DATA.estimates, PR = DATA.prs;
-  const estCard = E ? card('Race estimates', `${E.rows.map(r => `<div class="lr" style="grid-template-columns:minmax(0,1fr) auto"><span>${esc(r[0])}</span><span class="mid r">${esc(r[1])}</span></div>`).join('')}
-     <div class="mut t13" style="margin-top:10px">Projected from your ${esc(E.base.replace(/\s+[\d:]+$/, ''))} (${fd(E.base_date)}, see Records) with the Riegel formula. These are estimates, not Garmin's own race predictor.</div>`, SRC.gd, '', `<span class="chip">Estimate</span>`) : '';
-  const prCard = card('Records', PR.map(p => { const i = U.findIndex(x => x.d === p.date && x.s === 'run'); return `<button class="lr" style="grid-template-columns:minmax(0,1fr) auto" ${i >= 0 ? `data-open="ses:${i}"` : ''}><span>${esc(p.event)}<span class="m" style="display:block">${fd(p.date)}</span></span><span class="mid r">${esc(p.time)}</span></button>`; }).join(''), SRC.gd, '', `<span class="chip">12 months</span>`);
+  const estCard = E ? card('Race estimates', `${E.rows.map(r => `<div class="lr" style="grid-template-columns:minmax(0,1fr) auto"><span>${esc(r[0])}</span><span class="mid r">${esc(r[1])}</span></div>`).join('')}`, SRC.gd, '', `<span class="chip">Estimate</span>`) : '';
+  const prCard = !PR.length ? '' : card('Records', PR.map(p => { const i = U.findIndex(x => x.d === p.date && x.s === 'run'); return `<button class="lr" style="grid-template-columns:minmax(0,1fr) auto" ${i >= 0 ? `data-open="ses:${i}"` : ''}><span>${esc(p.event)}<span class="m" style="display:block">${fd(p.date)}</span></span><span class="mid r">${esc(p.time)}</span></button>`; }).join(''), SRC.gd, '', `<span class="chip">12 months</span>`);
   return `<header class="top"><p class="eyebrow">Race plan · week ${curIdx + 1} of ${P.length}</p><h1>${curIdx >= 0 ? esc(P[curIdx].phase) + ' week.' : esc(RSHORT) + '.'} <span>${curIdx >= 0 ? esc(P[curIdx].focus) : ''}</span></h1></header>
-     <div class="grid">${raceCard}${zoneCard}${tlCard}${estCard}${prCard}</div>`;
+     <div class="grid">${raceCard}${trajCard}${tlCard}${readyCard}${estCard}${prCard}${zoneCard}</div>`;
 }
 
 /* ---------- GALAXY ---------- */
@@ -753,46 +1024,41 @@ const GX = {filter: 'all', hover: -1, sel: -1, rot: 0, nodes: [], raf: 0, cv: nu
 function meScreen() {
   const cnt = {}; U.forEach(u => cnt[u.s] = (cnt[u.s] || 0) + 1);
   const stats = [[U.length, 'workouts'], ...['run', 'lift', 'ride', 'swim'].filter(k => cnt[k]).map(k => [cnt[k], SPORT[k].toLowerCase() + 's']), [U.filter(u => u.pr || u.race).length, 'PR & race days']];
+  const photo = /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(CFG.photo || '') ? CFG.photo : '';
   const hl = [[gLogo(''), 'Garmin Connect'], ...(LL ? [[lLogo(''), LL.name]] : [])];
-  const prof = `<div class="card"><div class="pf"><div class="pav"><span>${esc(ME[0])}</span></div><div class="pinfo"><h2>${esc(ME)}</h2>
+  const prof = `<div class="card"><div class="pf"><div class="pav">${photo ? `<img src="${photo}" alt="${esc(ME)}">` : `<span>${esc(ME[0])}</span>`}</div><div class="pinfo"><h2>${esc(ME)}</h2>
      <div class="pst">${stats.map(x => `<div><b>${fmt(x[0])}</b><span>${x[1]}</span></div>`).join('')}</div>
-     <div class="mut t15">Every session since ${MON[pd(U[0].d).getMonth()]} ${YR(U[0].d)}.</div>
      <div class="pbtns"><button class="pbtn main custbtn">Customize</button><button class="pbtn palbtn">Search</button></div></div></div>
      <div class="hls">${hl.map(h => `<div class="hlc"><i>${h[0]}</i>${esc(h[1])}</div>`).join('')}</div></div>`;
   const fl = [['all', 'All'], ['run', 'Runs'], ['lift', 'Lifts'], ['ride', 'Rides'], ['swim', 'Swims'], ['pr', 'PRs']].filter(f => f[0] === 'all' || (f[0] === 'pr' ? U.some(u => u.pr || u.race) : cnt[f[0]]));
-  const gx = `<div class="gx mesec"><div class="card gxc"><div class="ch"><h3>Training universe</h3></div><canvas id="gxcv" aria-label="Map of every workout as stars on rings"></canvas>
+  const gx = !U.length ? '' : `<div class="gx mesec"><div class="card gxc"><div class="ch"><h3>Training universe</h3></div><canvas id="gxcv" aria-label="Map of every workout as stars on rings"></canvas>
      <div class="gxf" role="group" aria-label="Filter">${fl.map(f => `<button class="chip" data-gxf="${f[0]}" aria-pressed="${f[0] === 'all'}">${f[1]}</button>`).join('')}</div></div>
      <div class="side"><div class="card" id="gxsel"></div></div></div>
-   <p class="src" style="margin-left:4px">Each star is one workout, rings are sports, one turn is 12 months. Runs, rides and swims: ${DEV}.${LL ? ` Lifts: ${LLN}.` : ''}</p>`;
-  const S = DATA.sources, G = S.garmin, P = S.po, n = S.days;
+   <p class="src" style="margin-left:4px">${DEV}${LL ? ` · ${LLN}` : ''}</p>`;
+  const S = DATA.sources, G = S.garmin, P = LL && S.po, n = S.days;
   const cv = (l, v) => `<div class="cv" data-tip="${l}|${v} of ${n} days"><span>${l}</span><div class="track"><div class="fill" style="width:${v / n * 100}%"></div></div><span>${v}d</span></div>`;
   const head = (lg, name, sub) => `<div style="display:flex;gap:12px;align-items:center;margin-bottom:12px"><div class="logo">${lg}</div><div><div style="font-weight:600">${name}</div><div class="mut t13">${sub}</div></div></div>`;
-  const gCard = card('Garmin Connect', `${head(gLogo(''), DEV, `Last activity synced ${esc(G.last)}`)}
-     <p class="t15" style="margin:0 0 12px"><b style="font-weight:600">Leads:</b> sleep, HRV, resting HR, stress, Body Battery, steps, VO2 max, training load, and every run, ride and swim.</p>
-     ${cv('HRV', G.hrv)}${cv('Sleep', G.sleep)}${cv('Resting HR', G.rhr)}${cv('Steps', G.steps)}${cv('Stress', G.stress)}${cv('Workouts', G.workouts)}`, `<p class="src">Garmin Connect · days with data in the last ${n}</p>`, '', `<span class="chip good"><span class="dot"></span>Connected</span>`);
+  const gCard = card('Garmin Connect', `${head(gLogo(''), DEV, G.last ? `Last activity synced ${esc(G.last)}` : 'No activities yet')}
+     ${cv('HRV', G.hrv)}${cv('Sleep', G.sleep)}${cv('Resting HR', G.rhr)}${cv('Steps', G.steps)}${cv('Stress', G.stress)}${cv('Workouts', G.workouts)}`, `<p class="src">Days with data, last ${n}</p>`, '', `<span class="chip good"><span class="dot"></span>Connected</span>`);
   const pCard = !P ? '' : card(esc(LL.name), `${head(lLogo(''), esc(LL.name), `Last workout ${fd(P.last)} · logging since ${fd(P.first)}`)}
-     <p class="t15" style="margin:0 0 12px"><b style="font-weight:600">Leads:</b> every lift, set, rep and weight.</p>${cv('Lift days', P.lift_days)}
+${cv('Lift days', P.lift_days)}
      <div class="kv"><div><b>${P.exercises}</b><span>exercises logged</span></div></div>`, `<p class="src">${LLN}${LL && LL.about ? ', ' + esc(LL.about) : ''}</p>`, '', `<span class="chip good"><span class="dot"></span>Connected</span>`);
-  const flow = card('How it stays fresh', `<div class="fact"><small>${CFG.demo ? 'Every morning' : 'Every morning, ' + esc(CFG.refresh_time || '')}</small>Claude pulls ${LL ? 'both sources' : 'your Garmin data'}, recalculates readiness and the plan, and republishes this page.</div>
-     <div class="fact"><small>Last refresh</small>${esc(DATA.pulled.at)}</div><div class="fact"><small>Privacy</small>${CFG.demo ? 'This copy shows made-up sample data. Your own copy holds only your numbers.' : CFG.locked ? 'Your numbers are encrypted in the page and only unlock with your passcode.' : 'This page is private to your Claude account unless you share it.'} The route map drops 500 m at each end.</div>`);
-  const gaps = (CFG.gaps || []).concat([['Garmin race predictor', `Not available through the Garmin personal API. Race estimates are calculated from your ${DATA.estimates ? esc(DATA.estimates.base.replace(/\s+[\d:]+$/, '')) : '10K PR'} instead.`]]);
-  const none = card('Not connected', gaps.map(g => `<div class="fact"><small>${esc(g[0])}</small>${esc(g[1])}</div>`).join(''));
-  return `<header class="top"><p class="eyebrow">Profile</p></header>${prof}${gx}<div class="srcs mesec">${gCard}${pCard}${flow}${none}</div>`;
+  return `<header class="top"><p class="eyebrow">Profile</p></header>${prof}${gx}<div class="srcs mesec">${gCard}${pCard}</div>`;
 }
 function gxSel(i) {
   const el = $('#gxsel'); if (!el) return;
-  if (i < 0) { el.innerHTML = `<div class="ch"><h3>Selected session</h3></div><p class="mut t15" style="margin:0">Move over a star to read it. Click to open the full session. Stars close in time light up together.</p>`; return; }
+  if (i < 0) { el.innerHTML = `<div class="ch"><h3>Selected session</h3></div><p class="mut t15" style="margin:0">Tap a star.</p>`; return; }
   const u = U[i];
   el.innerHTML = `<div class="ch"><h3>${esc(u.t)}</h3><span class="chip">${SPORT[u.s]}</span></div><div class="mut t15">${fdw(u.d)}, ${pd(u.d).getFullYear()}</div>
     <div class="row" style="margin-top:8px"><span class="mid">${sesMain(u)}</span><span class="mut t15">${sesSub(u)}</span></div>${u.race ? `<p style="margin:10px 0 0"><span class="chip">Race · ${esc(u.race)}</span></p>` : u.pr ? `<p style="margin:10px 0 0"><span class="chip">PR day</span></p>` : ''}
     <button class="pbtn main" data-open="ses:${i}" style="margin-top:14px">Open session</button>`;
 }
 function initGalaxy() {
-  const cv = $('#gxcv'); if (!cv || GX.cv === cv) return; GX.cv = cv; gxSel(-1);
+  const cv = $('#gxcv'); if (!cv || GX.cv === cv || !U.length) return; GX.cv = cv; gxSel(-1);
   const ctx = cv.getContext('2d'), RING = {run: .9, lift: .66, ride: .45, swim: .27}, t0 = pd(U[0].d).getTime(), t1 = pd(DD).getTime() + 864e5;
   let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
-  const mx = {run: Math.max(...U.filter(u => u.s === 'run').map(u => u.mi)), lift: Math.max(...U.filter(u => u.s === 'lift').map(u => u.vol)), ride: Math.max(1, ...U.filter(u => u.s === 'ride').map(u => u.mi)), swim: Math.max(1, ...U.filter(u => u.s === 'swim').map(u => u.yd))};
-  GX.nodes = U.map((u, i) => { const mag = (u.s === 'lift' ? u.vol : u.s === 'swim' ? u.yd : u.mi) / mx[u.s];
+  const mx = {run: Math.max(1, ...U.filter(u => u.s === 'run').map(u => u.mi || 0)), lift: Math.max(1, ...U.filter(u => u.s === 'lift').map(u => u.vol || 0)), ride: Math.max(1, ...U.filter(u => u.s === 'ride').map(u => u.mi || 0)), swim: Math.max(1, ...U.filter(u => u.s === 'swim').map(u => u.yd || 0))};
+  GX.nodes = U.map((u, i) => { const mag = (u.s === 'lift' ? u.vol ?? mx.lift * .4 : u.s === 'swim' ? u.yd : u.mi) / mx[u.s] || 0;
     return {i, u, a: (pd(u.d).getTime() - t0) / (t1 - t0) * Math.PI * 2, r: RING[u.s] + (rnd() - .5) * .09, z: 1.8 + Math.sqrt(mag) * 4.2 + (u.pr || u.race ? 2.5 : 0), ph: rnd() * 6.28, t: pd(u.d).getTime(), x: 0, y: 0}; });
   const bgStars = Array.from({length: 90}, () => [rnd(), rnd(), rnd() * 1.1 + .3, rnd() * 6.28]);
   let W = 0, Hh = 0, dpr = 1, col = {}, last = performance.now();
@@ -810,7 +1076,7 @@ function initGalaxy() {
     ctx.lineWidth = 1; ctx.strokeStyle = col.ink;
     for (const [k, r] of Object.entries(RING)) { ctx.globalAlpha = GX.filter === k ? .45 : .13; ctx.beginPath(); ctx.ellipse(cx, cy, RX * r, RY * r, 0, 0, 6.28); ctx.stroke(); }
     // months around the rim and the "now" spoke
-    ctx.font = '500 12px Manrope, sans-serif'; ctx.textAlign = 'center'; ctx.fillStyle = col.mut; ctx.globalAlpha = .9;
+    ctx.font = '500 12px Barlow, sans-serif'; ctx.textAlign = 'center'; ctx.fillStyle = col.mut; ctx.globalAlpha = .9;
     for (let m = 0; m < 12; m++) { const d = new Date(pd(U[0].d)); d.setMonth(d.getMonth() + m + 1, 1); if (d.getTime() > t1) break; const a = (d.getTime() - t0) / (t1 - t0) * 6.283 + GX.rot - Math.PI / 2;
       ctx.fillText(MON[d.getMonth()], cx + Math.cos(a) * RX * 1.04, cy + Math.sin(a) * RY * 1.04 + 4); }
     const na = 6.283 + GX.rot - Math.PI / 2; ctx.globalAlpha = .5; ctx.strokeStyle = col.acc; ctx.setLineDash([4, 5]); ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx + Math.cos(na) * RX * .98, cy + Math.sin(na) * RY * .98); ctx.stroke(); ctx.setLineDash([]);
@@ -896,7 +1162,6 @@ document.addEventListener('click', e => { if (e.target.closest('#ownbtn')) openO
 const SCREENS = {today: todayScreen, health: healthScreen, workouts: workoutsScreen, race: raceScreen, me: meScreen};
 for (const [k, fn] of Object.entries(SCREENS)) $('#s-' + k).innerHTML = fn();
 mount();
-$('#navav').textContent = ME[0];
 function countUp(root) {
   if (!motion) return;
   for (const el of $$('.n', root)) { const to = +el.dataset.n, dec = +el.dataset.d, t0 = performance.now();
@@ -910,11 +1175,13 @@ function show() {
   countUp($('#s-' + id)); if (id === 'me') initGalaxy(); hideTip(); window.scrollTo(0, 0);
 }
 addEventListener('hashchange', show); show(); sky(); demoSrc(document); srcLogos(document);
+{ const tn = new URLSearchParams(location.search).get('tour'); if (tn) setTimeout(() => runTour(tn), 700); }
 if (CFG.demo) { const b = document.createElement('button'); b.className = 'pbtn main'; b.id = 'ownbtn'; b.textContent = 'Get your own'; $('.bar').prepend(b);
   for (const s of Object.keys(SCREENS)) { const e = $('#s-' + s + ' .eyebrow'); if (e) e.insertAdjacentHTML('afterbegin', '<span class="chip" style="height:24px;margin-right:8px">Sample data</span>'); } }
 /* ---------- HUD: clock, countdown, glare, scan, palette, boot ---------- */
 const RACE_AT = (() => { const d = pd(DATA.goal.date), m = /(\d{1,2}):(\d{2})\s*(AM|PM)?/i.exec(RACE.start || ''); if (m) { let h = +m[1] % 12; if ((m[3] || '').toUpperCase() === 'PM') h += 12; if (!m[3] && +m[1] >= 12) h = +m[1]; d.setHours(h, +m[2]); } return d; })();
 const p2 = n => String(n).padStart(2, '0');
+$('#hud').classList.toggle('old', OLD > 1);
 $('#hud').innerHTML = `<span class="live" aria-hidden="true"></span><span class="clk"></span><span class="sep">/</span><span class="sls">${gLogo()}${lLogo()}</span><span class="syn">Synced ${fd(DD)}</span>`;
 function tick() {
   const now = new Date(), ms = Math.max(0, RACE_AT - now), D = Math.floor(ms / 864e5), H = Math.floor(ms / 36e5) % 24, M = Math.floor(ms / 6e4) % 60, S = Math.floor(ms / 1e3) % 60;
@@ -929,8 +1196,8 @@ addEventListener('hashchange', () => { if (!motion || document.documentElement.d
 function palItems() {
   const it = Object.entries({today: 'Today', health: 'Health', workouts: 'Train', race: 'Race', me: 'Me: profile, galaxy, sources'}).map(([k, v], i) => ({t: v, h: 'Screen · ' + (i + 1), go: k}));
   const met = {hrv: 'HRV trend', rhr: 'Resting heart rate trend', sleep: 'Sleep trend', load: 'Training load trend', easy: 'Easy-run pace trend'};
-  for (const [k, v] of Object.entries(met)) if (k === 'easy' ? DATA.easy && DATA.easy.length : typeof METRIC !== 'undefined' && METRIC[k]) it.push({t: v, h: 'Detail', open: 'm:' + k});
-  it.push({t: 'This week', h: 'Detail', open: 'wkdays'}, {t: 'Latest run', h: fd(DATA.last_run.date), open: 'last'}, {t: 'Last night’s sleep', h: fd(DATA.sleep.at(-1).date), open: 'night:' + (DATA.sleep.length - 1)});
+  for (const [k, v] of Object.entries(met)) if (k === 'easy' ? DATA.easy && DATA.easy.length : METRIC[k] && T90.some(x => x[k] != null)) it.push({t: v, h: 'Detail', open: 'm:' + k});
+  it.push({t: 'This week', h: 'Detail', open: 'wkdays'}, {t: 'Mission report', h: 'Share image', open: 'report'}, ...(DATA.last_run ? [{t: 'Latest run', h: fd(DATA.last_run.date), open: 'last'}] : []), ...(DATA.sleep.length ? [{t: 'Last night’s sleep', h: fd(DATA.sleep.at(-1).date), open: 'night:' + (DATA.sleep.length - 1)}] : []));
   DATA.plan.forEach((p, i) => it.push({t: `Week ${i + 1}: ${p.phase}`, h: `${fd(p.week_start)}–${fd(p.week_end)}`, open: 'wk:' + i}));
   (DATA.lifts || []).forEach((p, k) => it.push({t: p.exercise, h: 'Lift progress', open: 'lift:' + k}));
   for (let i = U.length - 1; i >= 0; i--) it.push({t: U[i].t, h: `${fd(U[i].d)}, ${YR(U[i].d)} · ${SPORT[U[i].s] || ''}`, open: 'ses:' + i});
@@ -964,7 +1231,7 @@ document.addEventListener('keydown', e => {
   let seen = false; try { seen = sessionStorage.getItem('dash-boot') === '1'; sessionStorage.setItem('dash-boot', '1'); } catch (e) {}
   if (seen || !motion || navigator.webdriver) return;
   const R = DATA.readiness, sl = DATA.sleep.at(-1), left = Math.max(0, daysBetween(TODAY, DATA.goal.date));
-  const lines = [`Linking ${esc(DATA.pulled.device)}`, `Data through ${fdw(DD)}`, `${esc(R[0].item)} <b>${esc(R[0].value)}</b> · Sleep <b>${hm(sl.total_h)}</b>`, `${U.length} workouts mapped`, `Readiness: <b>${esc(DATA.verdict.verdict)}</b>`, `${left} days to ${esc(DATA.goal.race)}`];
+  const lines = [`Linking ${esc(DATA.pulled.device)}`, `Data through ${fdw(DD)}`, [R[0] && `${esc(R[0].item)} <b>${esc(R[0].value)}</b>`, sl && `Sleep <b>${hm(sl.total_h)}</b>`].filter(Boolean).join(' · '), `${U.length} workouts mapped`, `Readiness: <b>${esc(DATA.verdict.verdict)}</b>`, `${left} days to ${esc(DATA.goal.race)}`].filter(Boolean);
   const el = document.createElement('div'); el.id = 'boot'; el.setAttribute('aria-hidden', 'true');
   const tk = Array.from({length: 60}, (_, i) => { const a = i / 60 * 6.2832; return `<line x1="${100 + 88 * Math.cos(a)}" y1="${100 + 88 * Math.sin(a)}" x2="${100 + (i % 5 ? 93 : 97) * Math.cos(a)}" y2="${100 + (i % 5 ? 93 : 97) * Math.sin(a)}"/>`; }).join('');
   el.innerHTML = `<svg viewBox="0 0 200 200"><defs><radialGradient id="bglow"><stop offset="0" stop-color="#8fb0ff" stop-opacity=".9"/><stop offset=".35" stop-color="#6B93FF" stop-opacity=".35"/><stop offset="1" stop-color="#6B93FF" stop-opacity="0"/></radialGradient></defs>
