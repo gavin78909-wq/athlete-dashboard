@@ -1,154 +1,41 @@
 <!doctype html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Athlete dashboard</title>
-<meta name="description" content="Your Garmin data as a glass training dashboard and iPhone widgets. Claude sets it up in about 15 minutes.">
-<meta property="og:title" content="Athlete dashboard">
-<meta property="og:description" content="Your Garmin data as a glass training dashboard and iPhone widgets. Claude sets it up in about 15 minutes.">
-<meta property="og:image" content="img/today.jpg">
-<meta name="theme-color" content="#0B1120">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-<style>
-:root{--ink:#fff;--soft:rgba(255,255,255,.72);--mute:rgba(255,255,255,.5);--glass:rgba(16,20,34,.42);--line:rgba(255,255,255,.14);--good:#62D28D;--warn:#F3BB52;--blue:#6B93FF}
-*{box-sizing:border-box}
-html{scroll-behavior:smooth}
-body{margin:0;background:#0B1120;color:var(--ink);font:400 16px/1.55 Inter,system-ui,-apple-system,sans-serif;-webkit-font-smoothing:antialiased}
-body::before{content:"";position:fixed;inset:0;z-index:-2;background:url(demo/bg/east-river.jpg) center/cover no-repeat}
-body::after{content:"";position:fixed;inset:0;z-index:-1;background:linear-gradient(180deg,rgba(11,17,32,.55),rgba(11,17,32,.82) 60%,rgba(11,17,32,.94))}
-a{color:inherit}
-.wrap{max-width:1080px;margin:0 auto;padding:0 16px}
-.glass{background:var(--glass);border:1px solid var(--line);border-radius:24px;backdrop-filter:blur(12px) saturate(1.4);-webkit-backdrop-filter:blur(12px) saturate(1.4)}
-nav{display:flex;align-items:center;justify-content:space-between;padding:18px 0}
-.wm{font:italic 600 22px/1 Georgia,serif;letter-spacing:-.01em}
-.pill{display:inline-flex;align-items:center;gap:8px;padding:12px 20px;border-radius:999px;font-weight:600;text-decoration:none;border:1px solid var(--line);background:rgba(255,255,255,.08);white-space:nowrap}
-.pill.solid{background:#fff;color:#0B1120;border-color:#fff}
-.pill:hover{transform:translateY(-1px)}
-header.hero{padding:40px 0 24px;text-align:center}
-.eyebrow{display:inline-block;font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--soft);border:1px solid var(--line);border-radius:999px;padding:6px 12px}
-h1{font-weight:300;font-size:clamp(38px,8vw,72px);line-height:1.02;letter-spacing:-.035em;margin:18px auto 14px;max-width:14ch}
-h1 b{font-weight:600}
-.lede{color:var(--soft);font-size:clamp(17px,2.4vw,20px);max-width:36ch;margin:0 auto 26px}
-.ctas{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
-.shots{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;padding:28px 16px 8px;margin:0 -16px;scrollbar-width:none}
-.shots::-webkit-scrollbar{display:none}
-.shot{flex:0 0 auto;width:min(68vw,250px);scroll-snap-align:center;text-align:center}
-.shot img{width:100%;aspect-ratio:400/860;object-fit:cover;object-position:top;border-radius:28px;border:1px solid var(--line);box-shadow:0 20px 50px rgba(0,0,0,.45);display:block}
-.shot span{display:block;margin-top:10px;color:var(--soft);font-size:14px}
-section{padding:48px 0}
-h2{font-weight:400;font-size:clamp(28px,5vw,42px);letter-spacing:-.025em;line-height:1.1;margin:0 0 10px}
-.sub{color:var(--soft);margin:0 0 26px;max-width:52ch}
-.grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr))}
-.card{padding:22px}
-.card h3{margin:10px 0 6px;font-size:18px;font-weight:600}
-.card p{margin:0;color:var(--soft);font-size:15px}
-.ic{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:rgba(255,255,255,.08)}
-.ic svg{width:22px;height:22px;stroke:#fff;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-.widgets{display:flex;gap:14px;flex-wrap:wrap;justify-content:center}
-.widgets img{height:162px;width:auto;border-radius:22px;box-shadow:0 14px 36px rgba(0,0,0,.45)}
-.widgets img.lg{height:358px}
-.note{color:var(--mute);font-size:13px;text-align:center;margin-top:14px}
-ol.steps{list-style:none;counter-reset:s;padding:0;margin:0;display:grid;gap:12px}
-ol.steps li{counter-increment:s;padding:20px 20px 20px 64px;position:relative}
-ol.steps li::before{content:counter(s);position:absolute;left:20px;top:20px;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-weight:600;font-size:14px;background:var(--good);color:#0B1120}
-ol.steps b{display:block;font-weight:600;margin-bottom:4px}
-ol.steps span{color:var(--soft);font-size:15px}
-.prompt{display:flex;gap:10px;align-items:center;margin-top:12px;padding:12px 12px 12px 16px;border-radius:16px;background:rgba(0,0,0,.35);border:1px solid var(--line)}
-.prompt code{flex:1;font:500 15px/1.4 ui-monospace,SFMono-Regular,Menlo,monospace;color:#fff;word-break:break-word}
-.copy{border:0;border-radius:10px;padding:10px 14px;font:600 14px Inter,sans-serif;background:#fff;color:#0B1120;cursor:pointer;min-height:40px}
-details{padding:18px 20px}
-details+details{margin-top:10px}
-summary{cursor:pointer;font-weight:600;list-style:none;display:flex;justify-content:space-between;gap:12px}
-summary::after{content:"+";color:var(--soft);font-weight:400}
-details[open] summary::after{content:"–"}
-details p{color:var(--soft);margin:10px 0 0;font-size:15px}
-.need{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
-.need span{padding:8px 12px;border-radius:999px;border:1px solid var(--line);background:rgba(255,255,255,.06);font-size:14px}
-footer{padding:36px 0 60px;color:var(--mute);font-size:13px;text-align:center}
-@media (min-width:860px){.shots{justify-content:center;overflow:visible}.shot{width:200px}.shot:nth-child(2),.shot:nth-child(4){transform:translateY(24px)}}
-@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.pill:hover{transform:none}}
-</style>
-</head>
-<body>
-<div class="wrap">
-  <nav><span class="wm">Training</span><a class="pill" href="#setup">Get your own</a></nav>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Training dashboard | Gavin O'Brien</title>
+<meta name="description" content="A training dashboard and iPhone widgets built from your own Garmin data. Claude sets it up in about 30 minutes, with no coding.">
+<meta property="og:title" content="Build your own training dashboard"><meta property="og:description" content="A training dashboard and iPhone widgets built from your own Garmin data. Claude sets it up in about 30 minutes, with no coding.">
+<meta property="og:image" content="https://gavin78909-wq.github.io/athlete-dashboard/img/today.jpg"><meta property="og:url" content="https://gavin78909-wq.github.io/athlete-dashboard/">
+<meta name="theme-color" content="#f7f7f5"><link rel="icon" href="img/logo.svg">
+<link rel="preload" href="fonts/barlow-condensed-700.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="site.css"></head><body>
+<header><a class="logo" href="https://gavinpobrien.com/"><img src="https://gavinpobrien.com/img/photos/profile-lake.webp" alt="" width="52" height="52" onerror="this.remove()">Gavin O'Brien</a><a href="https://gavinpobrien.com/">All projects</a></header>
 
-  <header class="hero">
-    <span class="eyebrow">Garmin + Claude</span>
-    <h1>Your training, <b>like a heads-up display</b></h1>
-    <p class="lede">A glass dashboard and iPhone widgets built from your own Garmin data. Claude sets it all up in about 15 minutes, then refreshes it every morning.</p>
-    <div class="ctas">
-      <a class="pill solid" href="demo/">Try the live demo</a>
-      <a class="pill" href="start/">Set mine up</a>
-    </div>
-    <div class="shots" aria-label="Dashboard screens">
-      <a class="shot" href="demo/#today"><img src="img/today.jpg" alt="Today: readiness score, signals and verdict" loading="eager"><span>Today</span></a>
-      <a class="shot" href="demo/#health"><img src="img/health.jpg" alt="Health: HRV, resting heart rate, sleep" loading="lazy"><span>Health</span></a>
-      <a class="shot" href="demo/#workouts"><img src="img/workouts.jpg" alt="Train: latest run and lift" loading="lazy"><span>Train</span></a>
-      <a class="shot" href="demo/#race"><img src="img/race.jpg" alt="Race: countdown and plan" loading="lazy"><span>Race</span></a>
-      <a class="shot" href="demo/#me"><img src="img/me.jpg" alt="Me: profile and galaxy map of every session" loading="lazy"><span>Me</span></a>
-    </div>
-  </header>
-
-  <section>
-    <h2>What you get</h2>
-    <p class="sub">Everything is built from your watch's real data. If a number isn't there, the card isn't either.</p>
-    <div class="grid">
-      <div class="card glass"><div class="ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 8.5 6"/></svg></div><h3>Readiness every morning</h3><p>HRV, resting heart rate, sleep, load and easy pace combine into one verdict: go, train easy or rest.</p></div>
-      <div class="card glass"><div class="ic"><svg viewBox="0 0 24 24"><path d="M4 21V4"/><path d="M4 4h12l-2 4 2 4H4"/></svg></div><h3>A plan to your race</h3><p>Week-by-week mileage and long runs to your goal race, adjusted each day by how recovered you are.</p></div>
-      <div class="card glass"><div class="ic"><svg viewBox="0 0 24 24"><rect x="7" y="2" width="10" height="20" rx="3"/><path d="M11 18h2"/></svg></div><h3>iPhone widgets</h3><p>Readiness, this week's miles, today's plan, race countdown, lifting and your last run on a map. Stack them.</p></div>
-      <div class="card glass"><div class="ic"><svg viewBox="0 0 24 24"><path d="M6 9v6M18 9v6M3 11v2M21 11v2M6 12h12"/></svg></div><h3>Lifting too</h3><p>Log lifts in an app Claude can read, and your sessions and best lifts show up next to your runs.</p></div>
-    </div>
-  </section>
-
-  <section id="widgets">
-    <h2>Widgets for your Home Screen</h2>
-    <p class="sub">Six widgets in the same glass style. Put them in a Smart Stack and swipe between them.</p>
-    <div class="widgets" id="wgrid">
-      <img src="img/w-readiness-m.png" alt="Readiness widget, medium" loading="lazy">
-      <img src="img/w-week-m.png" alt="This week widget, medium" loading="lazy">
-      <img src="img/w-race-m.png" alt="Race countdown widget, medium" loading="lazy">
-      <img src="img/w-run-m.png" alt="Last run widget with the route on a street map, medium" loading="lazy">
-      <img src="img/w-today-s.png" alt="Today's plan widget, small" loading="lazy">
-      <img src="img/w-lifting-s.png" alt="Lifting widget, small" loading="lazy">
-    </div>
-    <p class="note">Sample data. Widgets need the Claude app on iOS 26.4 or later.</p>
-  </section>
-
-  <section id="setup">
-    <h2>Set yours up</h2>
-    <p class="sub">No coding. Claude asks a few questions and does the rest. <a href="start/">Full step-by-step guide &rarr;</a></p>
-    <div class="need"><span>A Garmin watch</span><span>A free GitHub account</span><span>A Claude plan with Claude Code</span><span>iPhone for widgets (optional)</span></div>
-    <ol class="steps" style="margin-top:22px">
-      <li class="glass"><b>Copy the template</b><span>Open the <a href="https://github.com/gavin78909-wq/athlete-dashboard">template on GitHub</a>, click <em>Use this template → Create a new repository</em>, and make it <em>Private</em>.</span></li>
-      <li class="glass"><b>Open it in Claude Code</b><span>Go to <a href="https://claude.ai/code">claude.ai/code</a> and start a session on your new repository.</span></li>
-      <li class="glass"><b>Paste this</b><span>Then answer Claude's questions about your race and training.</span>
-        <div class="prompt"><code id="p">Set up my training dashboard and iPhone widgets. Follow CLAUDE.md.</code><button class="copy" data-copy="p" type="button">Copy</button></div></li>
-      <li class="glass"><b>Add your Garmin key</b><span>Claude shows you where to paste it in your environment settings. Never in the chat.</span></li>
-      <li class="glass"><b>Add the widgets</b><span>Open that chat in the Claude app on your iPhone, then add Claude's widgets to your Home Screen.</span></li>
-    </ol>
-  </section>
-
-  <section>
-    <h2>Questions</h2>
-    <details class="glass"><summary>Where does my data go?</summary><p>Your dashboard and widgets live privately in your own Claude account. Your repository is private and never holds your health data, only your race and plan settings.</p></details>
-    <details class="glass"><summary>What does it cost?</summary><p>The template is free. You need a Claude plan that includes Claude Code. The daily refresh runs as a scheduled task on your plan.</p></details>
-    <details class="glass"><summary>Do I need to code?</summary><p>No. You copy a template, paste one sentence and answer questions. Claude builds, checks and publishes everything.</p></details>
-    <details class="glass"><summary>Which watches work?</summary><p>Any Garmin watch that syncs to Garmin Connect. HRV readiness needs a watch that measures HRV overnight.</p></details>
-    <details class="glass"><summary>Can I change the look?</summary><p>Yes. The Customize button switches styles and backgrounds, and you can upload your own photo. Ask Claude for anything else.</p></details>
-  </section>
-
-  <footer>Not affiliated with Garmin or Apple. Data is derived in part from Garmin device data. Photos from Unsplash.</footer>
-</div>
-<script>
-document.querySelectorAll('[data-copy]').forEach(b => b.addEventListener('click', async () => {
-  const t = document.getElementById(b.dataset.copy).textContent;
-  try { await navigator.clipboard.writeText(t); b.textContent = 'Copied'; } catch (e) { b.textContent = 'Select it'; }
-  setTimeout(() => { b.textContent = 'Copy'; }, 1800);
-}));
-document.querySelectorAll('#wgrid img').forEach(i => i.addEventListener('error', () => i.remove()));
-</script>
-</body>
-</html>
+<main>
+<section class="lead"><img src="img/logo.svg" alt="" width="256" height="256"><div class="name"><h1>Training dashboard</h1><p>Train hard or take it easy?</p></div>
+<div class="intro"><p>My running, sleep and race plan on one page, built from my Garmin watch. This is the template, so you can have your own. Claude sets it up in about 30 minutes and refreshes it every morning.</p>
+<div class="act"><a class="btn" href="start/">Set up your own</a><a href="demo/">Try it with sample data</a></div></div></section>
+<section class="screens" aria-label="Screens from the dashboard" tabindex="0">
+<a href="demo/#today"><img src="img/today.jpg" alt="Today: readiness score, signals and verdict" width="800" height="1720">Today</a>
+<a href="demo/#health"><img src="img/health.jpg" alt="Health: HRV, resting heart rate, sleep" width="800" height="1720">Health</a>
+<a href="demo/#workouts"><img src="img/workouts.jpg" alt="Train: latest run and lift" width="800" height="1720" loading="lazy">Train</a>
+<a href="demo/#race"><img src="img/race.jpg" alt="Race: countdown and plan" width="800" height="1720" loading="lazy">Race</a>
+<a href="demo/#me"><img src="img/me.jpg" alt="Me: profile and galaxy map of every session" width="800" height="1720" loading="lazy">Me</a>
+</section>
+<p class="hint">Sample data. Tap a screen to open it.</p>
+<div class="work">
+<section class="panel stick" id="setup"><h2>The short version</h2>
+<ol><li>Open <a href="https://github.com/gavin78909-wq/athlete-dashboard">my template on GitHub</a>. Choose <b>Use this template</b>, then <b>Create a new repository</b>, and make it <b>Private</b>.</li>
+<li>Go to <a href="https://claude.ai/code">claude.ai/code</a> and start a session on your copy.</li>
+<li>Paste this and answer Claude's questions.</li></ol>
+<div class="prompt"><span>Set up my training dashboard and iPhone widgets. Follow CLAUDE.md.</span><button type="button" class="btn line">Copy prompt</button></div>
+<p>Claude shows you where to save your Garmin key. Never paste it in the chat. First time using GitHub or Claude? <a href="start/">The full guide</a> goes one click at a time.</p></section>
+<section class="rows" aria-label="More about it">
+<details><summary><span>What it shows<small>Readiness, sleep, training, race and lifts</small></span></summary><div class="in"><ul><li><b>Readiness.</b> HRV, resting heart rate, sleep, load and easy pace become one answer each morning: go, train easy or rest.</li><li><b>Race plan.</b> Miles and long runs for each week up to your race, adjusted each day by how recovered you are.</li><li><b>Lifts.</b> Log them in an app Claude can read, and they show up next to your runs.</li></ul><p>If your watch doesn't track something, that part stays hidden. It never makes up a number.</p></div></details>
+<details><summary><span>iPhone widgets<small>Six for your Home Screen</small></span></summary><div class="in"><p>Readiness, this week's miles, today's plan, a race countdown, lifts and your last run on a map.</p><p>After setup, open that chat in the Claude app on your iPhone, then add Claude's widgets to your Home Screen.</p><div class="widgets"><img class="m" src="img/w-readiness-m.png" alt="Readiness widget" width="684" height="324" loading="lazy"><img class="m" src="img/w-week-m.png" alt="This week widget" width="684" height="324" loading="lazy"><img class="m" src="img/w-race-m.png" alt="Race countdown widget" width="684" height="324" loading="lazy"><img class="m" src="img/w-run-m.png" alt="Last run widget with the route on a street map" width="684" height="324" loading="lazy"><img class="s" src="img/w-today-s.png" alt="Today's plan widget" width="324" height="324" loading="lazy"><img class="s" src="img/w-lifting-s.png" alt="Lifting widget" width="324" height="324" loading="lazy"></div><p><small>Sample data. Widgets need the Claude app on iOS 26.4 or later.</small></p></div></details>
+<details><summary><span>What you need<small>A Garmin watch and a paid Claude plan</small></span></summary><div class="in"><ul><li>A Garmin watch that syncs to Garmin Connect. Readiness works best with one that measures HRV overnight.</li><li>A computer for the setup</li><li>A free GitHub account</li><li>A paid Claude plan that includes Claude Code. The template is free, and the morning refresh runs on your plan.</li><li>An iPhone, only for the widgets</li></ul><p>No coding.</p></div></details>
+<details><summary><span>Where your data goes<small>Your private Claude account</small></span></summary><div class="in"><p>Your dashboard and widgets live in your own Claude account, and only you can open them unless you share them. Your copy on GitHub is private and never holds your health data, only your race and plan.</p></div></details>
+<details><summary><span>Changing the look<small>Your own photo and colors</small></span></summary><div class="in"><p>The Customize button switches styles and backgrounds, and you can upload your own photo. Ask Claude for anything else.</p></div></details>
+</section></div>
+</main>
+<footer><p>Not affiliated with Garmin or Apple. Data is derived in part from Garmin device data. Background photos from Unsplash.</p><a href="https://gavinpobrien.com/">See what else I've built</a></footer>
+<script src="site.js"></script></body></html>
