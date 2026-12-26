@@ -827,7 +827,7 @@ function todayMission(v, plan) {
   let saved = {}; try { saved = JSON.parse(store.get('chk:' + TODAY) || '{}'); } catch (e) {}
   const wo = DATA.workout && DATA.workout.date === TODAY ? DATA.workout : null, ticks = items.slice(wo ? 1 : 0);
   const guard = wo && wo.guard && !/^none/i.test(wo.guard) ? wo.guard : '';
-  const chk = card(`Today's mission`, `${wo ? `<div class="msn"><p class="eyebrow">${esc(plan ? / week$/i.test(plan.phase || '') ? plan.phase : plan.phase + ' week' : '')}</p><b>${esc(wo.title)}</b><span>${esc(wo.detail || '')}</span>
+  const chk = card(`Today's mission`, `${wo ? `<div class="msn"><p class="eyebrow">${esc(plan && plan.phase ? / week$/i.test(plan.phase || '') ? plan.phase : plan.phase + ' week' : '')}</p><b>${esc(wo.title)}</b><span>${esc(wo.detail || '')}</span>
        ${wo.strength ? `<div class="msl"><span class="mut">Lift</span>${esc(wo.strength)}</div>` : ''}
        ${guard ? `<div class="msl warn"><span>Guard</span>${esc(guard)}</div>` : ''}
 </div>` : ''}
