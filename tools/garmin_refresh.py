@@ -667,12 +667,16 @@ def main():
     else: easy_band = "conversational pace"
     push = {"Push": "hi", "Maintain": "mid", "Train easy": "lo", "Rest": "lo"}[verdict]
     def tgt(lo, hi, level): return hi if level == "hi" else ((lo + hi) / 2 if level == "mid" else lo)
+    ULTRA = GOAL["distance_mi"] > 26.3   # trail ultra advice only for races past a marathon
     QUAL = {"Build": [f"Hills: 2 mi easy, 6×90 s uphill hard (≥{HARD} bpm), jog down, 2 mi easy", f"Tempo: 2 mi easy, 3×10 min at {HARD - 12}–{HARD - 3} bpm, 2 mi easy"],
-            "Peak": [f"Hills: 2 mi easy, 30 min of hill repeats at {EASY}–{EASY + 8} bpm (race effort; power-hike the steep parts), 2 mi easy"],
+            "Peak": [f"Hills: 2 mi easy, 30 min of hill repeats at {EASY}–{EASY + 8} bpm ({'race effort; power-hike the steep parts' if ULTRA else 'steady, controlled effort'}), 2 mi easy"],
             "Absorb": [f"Race effort: 2 mi easy, 2×2 mi at {EASY}–{EASY + 8} bpm, 1 mi easy"]}
     build_wk = [x["week_end"] for x in PLAN if x["phase"] == "Build"]
     TAPER_T = {6: "easy", 0: "rest", 1: "long", 2: "easy", 3: "easy", 4: "rest", 5: "shakeout"}   # taper week right before a Sunday race: last long run Tuesday, shakeout the day before
     RACE_WK_PRE = {6: ("easy", 6), 5: ("rest", 0), 4: ("easy", 5), 3: ("easy", 4), 2: ("rest", 0), 1: ("shakeout", 3)}   # days before a race late in its week
+    if not ULTRA:   # shorter race: scale the last runs to the miles the plan leaves around the race
+        _rw = next((x for x in PLAN if x["phase"] == "Race week"), None); _f = min(1, max(.4, ((_rw["hi"] if _rw else 0) - GOAL["distance_mi"]) / 18))
+        RACE_WK_PRE = {k: (t, max(2, round(m * _f)) if m else 0) for k, (t, m) in RACE_WK_PRE.items()}
     def week_of(d): return next((x for x in PLAN if pd.Timestamp(x["week_end"]) - pd.Timedelta(days=6) <= d <= pd.Timestamp(x["week_end"])), None)
     pw = week_of(T)
     # history state up to yesterday
@@ -813,7 +817,7 @@ def main():
     if s == "quality":
         bi = build_wk.index(pw["week_end"]) if pw["week_end"] in build_wk else 0
         q = QUAL[pw["phase"]][min(bi, len(QUAL[pw["phase"]]) - 1)]; run_t = f"Quality run, {mi:.0f} mi"; detail = q + "."
-    elif s == "long": run_t = f"Long run, {mi:.0f} mi"; detail = f"HR under {EASY + 5} bpm, walk the climbs, 60–90 g carbs/h. Practice your race fueling."
+    elif s == "long": run_t = f"Long run, {mi:.0f} mi"; detail = f"HR under {EASY + 5} bpm, {'walk the climbs, 60–90 g carbs/h. Practice your race fueling.' if ULTRA else 'easy enough to talk. Over 75 minutes, bring water and practice your race fueling.'}"
     elif s == "easy": run_t = f"Easy run, {mi:.0f} mi" if mi else "Easy run"; detail = f"HR under {EASY} bpm (≈{easy_band})." + (" Finish with 4×20 s relaxed strides." if verdict == "Push" else "")
     elif s == "shakeout": run_t = "Shakeout, 3 mi"; detail = f"Very easy, HR under {EASY - 10} bpm, 4×15 s strides. Lay out race kit and fuel."
     elif s == "race": run_t = f"Race day: {GOAL['race']}"; detail = "Start slower than feels right. Eat from the first hour. Walk the climbs."

@@ -129,7 +129,7 @@ for p in lift_prs:
 
 DATA = dict(
     pulled=dict(date=str(TODAY), at=settings["Refreshed at"], device=DEVICE),
-    verdict=O("verdict")[0], readiness=O("readiness"), today_plan=wp, workout=wo, goal=goal, week=dict(**wk, target_lo=CURW["target_lo"], target_hi=CURW["target_hi"], lifts_target=CURW.get("strength") and goal["strength_target"]),
+    verdict=O("verdict")[0], readiness=O("readiness"), today_plan=wp, workout=wo, goal=goal, week=dict(**wk, target_lo=CURW["target_lo"], target_hi=CURW["target_hi"], lifts_target=next((p.get("lifts") for p in CFG["plan"] if p["week_end"] == CURW["week_end"]), None)),
     week_days=week_days,
     last_run=lr and dict(date=lr["date"], time=(lra.get("startTimeLocal") or "")[11:16] or None, name=lra.get("activityName"), mi=lr["dist_mi"], min=lr["moving_min"], pace=lr["pace"], hr=lr["avg_hr"], load=lr["load"], gain_ft=None if lra.get("elevationGain") is None else round(lra["elevationGain"] * 3.281),
                   kind=lr["kind"], zones_min=z_s, te=r1(lra.get("aerobicTrainingEffect")), route=route, trimmed_m=500, same_activity=bool(gps) and str(gps["activityId"]) == lr["id"]),
@@ -150,6 +150,12 @@ for r in O("rides"): uni.append(dict(d=r["date"], s="ride", t=f'{r["type"]} ride
 for r in O("swims"): uni.append(dict(d=r["date"], s="swim", t=f'{r["type"]} swim', yd=r["dist_yd"], min=round(r["moving_min"]), pace=r["pace_100yd"], hr=r1(r["avg_hr"], 0), load=r1(r["load"], 0)))
 _poex = {w["date"]: [e["name"].replace("Pullodown", "Pulldown") for e in w["exercises"]] for w in po}
 for r in O("lift_sessions"): uni.append(dict(d=r["date"], s="lift", t=r["name"], sets=r["sets"], reps=r["reps"], vol=r["volume_lb"], ex=_poex.get(r["date"])))
+_glift = {}
+if not po:   # no lifting app: show the strength sessions the watch recorded, without weights
+    for a in acts:
+        if a["activityType"]["typeKey"] == "strength_training":
+            _day = a["startTimeLocal"][:10]; _glift[_day] = "Strength"
+            uni.append(dict(d=_day, s="lift", t="Strength", min=round((a.get("movingDuration") or a.get("duration") or 0) / 60), hr=r1(a.get("averageHR"), 0), load=r1(a.get("activityTrainingLoad"), 0)))
 uni.sort(key=lambda x: x["d"])
 for u in uni:
     if PREVR and u["d"] == PREVR.get("date") and u["s"] == "run": u["race"] = f'{PREVR["name"]} · {PREVR.get("result", "")}'.strip(" ·")
@@ -170,7 +176,7 @@ if _k:
     _s = sum(int(v) * 60 ** i for i, v in enumerate(reversed(_k["time"].split(":"))))
     def _f(sec): sec = round(sec); return f"{sec // 3600}:{sec % 3600 // 60:02d}:{sec % 60:02d}" if sec >= 3600 else f"{sec // 60}:{sec % 60:02d}"
     DATA["estimates"] = dict(base=f'10K PR {_k["time"]}', base_date=_k["date"], rows=[[n, _f(_s * (km / 10) ** 1.06)] for n, km in (("5K", 5), ("Half marathon", 21.0975), ("Marathon", 42.195))])
-_lift = {x["date"]: x["session"] for x in O("lift_sessions")}
+_lift = {**_glift, **{x["date"]: x["session"] for x in O("lift_sessions")}}
 DATA["days"] = [dict(date=c["date"], mi=c.get("run_mi"), done=c.get("done"), lift=_lift.get(c["date"])) for c in sorted((c for c in O("calendar") if c["date"] <= str(TODAY)), key=lambda c: c["date"])[-84:]]
 DATA["cfg"] = dict(title=CFG.get("title"), lift_log=CFG.get("lift_log") if po else None, set_on=GOALC.get("set_on"), refresh_time=CFG.get("refresh_time"), gaps=CFG.get("gaps") or [], locked=CFG.get("locked", False))
 # Optional profile photo (tools/me.jpg): it goes inside the page, never out as its own file.

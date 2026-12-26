@@ -6,11 +6,13 @@ fresh every day. If they ask for the iPhone widgets too, do step 9.
 
 ## What the page shows
 
-- **Today:** readiness score out of 100 with each signal orbiting it as a colored dot, today's mission, this week, sleep, latest run.
-- **Health:** sleep, HRV, resting heart rate, stress and Body Battery, steps, load.
-- **Train:** the week plan, the latest run with its route and heart rate zones, hybrid load (runs and lifts together),
-  fitness and fatigue, a weekly report picture to save, estimated race times, personal records, lifting.
-- **Race:** countdown, race trajectory, race readiness, the plan week by week, course facts, past races.
+- **Today:** readiness score out of 100, with each signal orbiting it as a colored dot, and today's mission.
+- **Health:** sleep, HRV, resting heart rate, stress and Body Battery, VO2 max, steps.
+- **Train:** this week's plan and miles with a weekly report picture to save, the latest run with its route and heart
+  rate zones, fitness and fatigue, the mix of sports, 12 weeks day by day, earlier sessions. With a lifting app
+  connected: the latest lift, hybrid load (runs and lifts together), sets by muscle and estimated one-rep maxes.
+- **Race:** countdown and course facts, trajectory, the plan week by week, race readiness, race estimates, personal
+  records, heart rate zones.
 - **Me:** profile, a galaxy map of every session, where the data comes from.
 
 A card only shows when its data exists. The page works with little data: a new watch, no races, no lifting, no
@@ -49,15 +51,16 @@ Ask one short question at a time, and skip anything they already told you.
 
 1. **Interview.** Get: their first name (for the page title); their time zone; the goal race (name, date, distance in miles, place, start time, and up to
    five short facts such as loops, aid stations or cutoffs); their most recent race, if any (name, date, result,
-   distance); how many days a week they can train and roughly how many miles a week they run now; whether they log
-   lifts in an app that Claude can read through a connector; and what time the daily refresh should run.
+   distance); how many days a week they can train and roughly how many miles a week they run now; how many days a
+   week they lift, if any, and whether they log lifts in an app that Claude can read through a connector; and what time the daily refresh should run.
    No goal race? Use a 12-week "Fitness block" ending on a Saturday 12 weeks out, with its distance set to their
    longest recent run, leave `facts` empty and set `previous_race` to `null`, and say so. If they mostly ride, swim or walk, tell them the
    plan counts running miles, and set `lo`, `hi`, `long_lo` and `long_hi` to 0 if they don't run at all.
 2. **Garmin access.** The refresh needs a Garmin Connect personal API key in the environment variable
    `GARMIN_API_KEY`, and network access to `personal.connectapi.garmin.com`.
-   - Call `read_documentation` with topic `environment.secrets` and help them add `GARMIN_API_KEY` in this
-     environment's settings themselves. They must never paste it in chat. They make the key on a computer: sign in at
+   - Call `read_documentation` with topic `environment.secrets` and help them add `GARMIN_API_KEY` as an
+     **environment variable** in this environment's settings themselves (not as a network secret: the script reads the
+     variable). They must never paste it in chat. They make the key on a computer: sign in at
      connect.garmin.com, open the Personal API Key page, create a key, and copy it right away, because Garmin
      shows it once. If Garmin asks how long the key should last, suggest one year. When it runs out the page stops
      updating, so tell them they will need to make a new one then. Garmin emails a reminder about a week before.
@@ -74,11 +77,15 @@ Ask one short question at a time, and skip anything they already told you.
      `long_lo`/`long_hi` set to the race distance. Phases the planner understands: `Recover`, `Base`, `Build`,
      `Absorb`, `Peak`, `Taper`, `Race week`. Build sensibly from their current mileage (about 10% a week at most,
      a cut-back week every third or fourth week, two to three weeks of taper). Say what you based it on.
-     If setup happens midweek, set the first week's miles to what they have already run this week plus what fits in the
-     days left. `strength` is a short text and `lifts` the number of lifting days (0 if they don't lift).
+     The planner picks the days itself, so choose miles that fit the number of days they gave you. If what they told you
+     and what the watch shows differ, trust the watch, and tell them. `strength_per_week` is their usual lifting days.
+     If setup happens midweek, build once, read this week's miles so far from the page, then set the first week to that
+     plus what fits in the days left and build again. `strength` is a short text and `lifts` the number of lifting days (0 if they don't lift).
    - `places`: optional latitude bands that name where runs happen, e.g. `[[40.4, 41.0, "NYC area"]]`.
    - `lift_log`: `null` unless they have a lifting app connector. If they do, set
      `{"name": "<app name>", "source_line": "<app name>", "about": "<one phrase>"}`.
+   - `goal.facts_source`: where the race facts came from, such as "Race details: from you." `goal.plan_note`: one phrase
+     about the plan. `gaps`: leave it empty.
    - `goal.set_on`: today's date. `locked`: `false`.
    - Profile photo (optional): if they give you one, save it as `tools/me.jpg`, square, about 400 px,
      and commit it only if their repository is private. Without it the page shows a plain icon.
@@ -92,7 +99,8 @@ Ask one short question at a time, and skip anything they already told you.
    1440 and 400 px wide, check every screen (`#today #health #workouts #race #me`) for errors.
    A new watch needs about 30 nights before HRV and resting heart rate can be compared with what is normal for them.
    Until then the page says it is still learning. Tell them that instead of calling it an error.
-6. **Publish** `dashboard.html` as a private Claude artifact, with the photos as supporting files:
+6. **Publish** `dashboard.html` as a private Claude artifact (if your publishing tool wants an `index.html`, serve it
+   under that name), with the photos as supporting files:
    `files` = every file in `bg/` at the same path (`bg/nyc.jpg`, `bg/nyc-t.jpg`, ...). Note the artifact URL.
 7. **Save the setup.** Commit `tools/config.json` (and `tools/me.jpg`, if used) and push, so later sessions have it. Nothing else.
 8. **Daily refresh.** Create a scheduled task (`create_trigger`, firing into this session) at the time they chose,

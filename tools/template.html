@@ -192,6 +192,7 @@ g[data-open]{cursor:pointer}g[data-open]:hover .bar2{fill:var(--acc);opacity:1!i
 .mc .act{position:relative;width:56%;border-radius:4px 4px 0 0;background:var(--acc);transform-origin:bottom;animation:gy .8s cubic-bezier(.2,.7,.2,1) backwards}
 .mc .lab{position:absolute;bottom:-22px;font-size:13px;color:var(--mut)}
 .mc .lrn{position:absolute;left:0;right:0;text-align:center;font-size:13px;color:var(--mut)}
+.mc.many{gap:3px}.mc.many .lab,.mc.many .lrn{font-size:11px}
 .mc .w.now .rgb{box-shadow:inset 0 0 0 2px var(--acc)}
 /* galaxy */
 .gx{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,320px);gap:var(--gap)}
@@ -413,7 +414,7 @@ const DEV = esc(DATA.pulled.device);
 const CFG = DATA.cfg || {}, LL = CFG.lift_log, LLN = LL ? esc(LL.source_line || LL.name) : '', GL = DATA.goal, RACE = DATA.races.at(-1), PREV = DATA.races.length > 1 ? DATA.races[0] : null;
 const RSHORT = esc(GL.race), SETON = CFG.set_on ? `set ${fd(CFG.set_on)}` : 'set by you', YR = s => pd(s).getFullYear();
 const SRC = { g: `<p class="src">${DEV}</p>`, gd: `<p class="src">Derived in part from Garmin device data · ${DEV}</p>`, po: `<p class="src">${LLN}</p>`,
-  mix: `<p class="src">Runs, rides and swims: ${DEV}.${LL ? ` Lifts: ${LLN}.` : ''}</p>` };
+  mix: `<p class="src">Runs, rides${LL ? '' : ', lifts'} and swims: ${DEV}.${LL ? ` Lifts: ${LLN}.` : ''}</p>` };
 const card = (title, body, src = '', cls = '', chip = '') => `<div class="card ${cls}"><div class="ch"><h3>${title}</h3>${chip}</div>${body}${src}</div>`;
 const chip = (label, open) => `<button class="chip" data-open="${open}">${esc(label)} <span aria-hidden="true">›</span></button>`;
 const ARROW = '<span class="go" aria-hidden="true">›</span>';
@@ -541,7 +542,7 @@ function metricDetail(key) {
     <p class="mut t15">${M.note} Move over the chart to read any day.</p>`, src: M.src};
 }
 function sessionBody(u) {
-  const big = u.s === 'lift' ? `${fmt(u.vol)}<small>lb volume</small>` : u.s === 'swim' ? `${u.yd ? fmt(u.yd) : '–'}<small>yd</small>` : `${u.mi ? fmt(u.mi, 2) : '–'}<small>mi</small>`;
+  const big = u.s === 'lift' ? (u.vol != null ? `${fmt(u.vol)}<small>lb volume</small>` : `${u.min ?? '–'}<small>min</small>`) : u.s === 'swim' ? `${u.yd ? fmt(u.yd) : '–'}<small>yd</small>` : `${u.mi ? fmt(u.mi, 2) : '–'}<small>mi</small>`;
   const kv = [];
   if (u.min) kv.push([u.min + ' min', 'moving time']);
   if (u.pace) kv.push([u.pace, u.s === 'swim' ? 'per 100 yd' : 'pace, /mi']);
@@ -560,12 +561,12 @@ function sessionBody(u) {
   if (same.length) extra += `<p class="mut t13" style="margin:16px 0 4px">Same day</p>${same.map(([x, i]) => sesRow(x, i)).join('')}`;
   return `<div class="row"><span class="big">${big}</span></div><div class="kv">${kv.map(k => `<div><b>${k[0]}</b><span>${k[1]}</span></div>`).join('')}</div>${extra}`;
 }
-const sesMain = u => u.s === 'lift' ? `${u.sets} sets` : u.s === 'swim' ? (u.yd ? `${fmt(u.yd)} yd` : '–') : u.mi ? `${fmt(u.mi, 1)} mi` : '–';
-const sesSub = u => u.s === 'lift' ? `${fmt(u.vol)} lb` : `${u.min ?? '–'} min${u.hr ? ' · ' + fmt(u.hr) + ' bpm' : ''}`;
-const sesRow = (u, i, withDate) => `<button class="lr ses" data-open="ses:${i}"><span class="ico">${ico(u.s)}</span><span><span style="display:block;font-weight:500">${esc(u.t)}${u.race ? ' · race' : ''}</span><span class="m">${withDate ? fdw(u.d) + ' · ' : ''}${u.s === 'lift' ? LLN : 'Garmin'}</span></span><span class="r">${sesMain(u)}<span class="m" style="display:block">${sesSub(u)}</span></span></button>`;
+const sesMain = u => u.s === 'lift' ? (u.sets ? `${u.sets} sets` : `${u.min ?? '–'} min`) : u.s === 'swim' ? (u.yd ? `${fmt(u.yd)} yd` : '–') : u.mi ? `${fmt(u.mi, 1)} mi` : '–';
+const sesSub = u => u.s === 'lift' ? (u.vol != null ? `${fmt(u.vol)} lb` : u.hr ? fmt(u.hr) + ' bpm' : '') : `${u.min ?? '–'} min${u.hr ? ' · ' + fmt(u.hr) + ' bpm' : ''}`;
+const sesRow = (u, i, withDate) => `<button class="lr ses" data-open="ses:${i}"><span class="ico">${ico(u.s)}</span><span><span style="display:block;font-weight:500">${esc(u.t)}${u.race ? ' · race' : ''}</span><span class="m">${withDate ? fdw(u.d) + ' · ' : ''}${u.s === 'lift' && LL ? LLN : 'Garmin'}</span></span><span class="r">${sesMain(u)}<span class="m" style="display:block">${sesSub(u)}</span></span></button>`;
 function weekBody(i) {
   const p = DATA.plan[i], cur = TODAY >= p.week_start && TODAY <= p.week_end, done = p.actual_mi != null ? p.actual_mi : cur ? DATA.week.mi : null;
-  return {t: `${p.phase} week`, sub: `${fd(p.week_start)} to ${fd(p.week_end)} · week ${i + 1} of ${DATA.plan.length}`, body: `<div class="row"><span class="big">${esc(p.target.replace(' mi', ''))}<small>mi target</small></span></div>
+  return {t: / week$/i.test(p.phase) ? p.phase : `${p.phase} week`, sub: `${fd(p.week_start)} to ${fd(p.week_end)} · week ${i + 1} of ${DATA.plan.length}`, body: `<div class="row"><span class="big">${esc(p.target.replace(' mi', ''))}<small>mi target</small></span></div>
     <div class="kv"><div><b>${esc(p.long_target)}</b><span>long run</span></div><div><b>${done != null ? fmt(done, 1) + ' mi' : '–'}</b><span>${cur ? 'done so far' : 'done'}</span></div><div><b>${esc(p.status || '')}</b><span>status</span></div></div>
     <div class="fact" style="margin-top:16px;border-top:1px solid var(--line);padding-top:14px"><small>Focus</small>${esc(p.focus)}</div><div class="fact"><small>Strength</small>${esc(p.strength)}</div>`, src: `<p class="src">Your plan, ${SETON}. Miles done: derived in part from Garmin device data · ${DEV}</p>`};
 }
@@ -573,7 +574,7 @@ const OPEN = {
   report: () => ({t: 'Mission report', sub: `Week of ${fd(reportWeek().wk.week_start)} to ${fd(reportWeek().wk.week_end)} · story size, ready to post`, body: `<canvas id="mrc" width="1080" height="1920" class="mrc" role="img" aria-label="Mission report image for this week"></canvas>
     <div class="mrb"><button class="mbtn on" id="mrshare">Share or save image</button></div><p class="mut t13" style="text-align:center">Shows training only: miles, lifts, climb and your race countdown. No heart rate, sleep or location.</p>`}),
   m: k => metricDetail(k),
-  ses: i => { const u = U[i]; return {t: u.t, sub: `${fdw(u.d)}, ${pd(u.d).getFullYear()} · ${SPORT[u.s]}${u.loc ? ' · ' + u.loc : ''}`, body: sessionBody(u), src: u.s === 'lift' ? SRC.po : SRC.g}; },
+  ses: i => { const u = U[i]; return {t: u.t, sub: `${fdw(u.d)}, ${pd(u.d).getFullYear()} · ${SPORT[u.s]}${u.loc ? ' · ' + u.loc : ''}`, body: sessionBody(u), src: u.s === 'lift' && LL ? SRC.po : SRC.g}; },
   day: d => { const ss = U.map((x, i) => [x, i]).filter(([x]) => x.d === d), t = T90.find(x => x.date === d);
     return {t: fdw(d), sub: ss.length ? `${ss.length} session${ss.length > 1 ? 's' : ''}` : 'No sessions logged', body: `${ss.map(([x, i]) => sesRow(x, i)).join('') || '<p class="mut">Rest day.</p>'}
       ${t ? `<div class="kv" style="margin-top:18px">${t.sleep != null ? `<div><b>${hm(t.sleep)}</b><span>sleep</span></div>` : ''}${t.hrv != null ? `<div><b>${fmt(t.hrv)} ms</b><span>HRV</span></div>` : ''}${t.rhr != null ? `<div><b>${fmt(t.rhr)}</b><span>resting HR</span></div>` : ''}${t.steps != null ? `<div><b>${fmt(t.steps)}</b><span>steps</span></div>` : ''}</div>` : ''}`, src: SRC.mix}; },
@@ -805,7 +806,7 @@ function planCard() {
   const wk = DATA.week, W = DATA.week_days, max = wk.target_hi * 1.15;
   const wkbar = `<div class="track" style="margin:14px 0 2px"><div class="rng" style="left:${wk.target_lo / Math.max(max, wk.mi) * 100}%;width:${(wk.target_hi - wk.target_lo) / Math.max(max, wk.mi) * 100}%"></div><div class="fill a" style="width:${Math.min(wk.mi / Math.max(max, wk.mi), 1) * 100}%"></div></div>`;
   return card(`Training plan · ${fd(W[0].date)}–${fd(W.at(-1).date)}`, `<div class="row"><span class="big">${N(wk.mi, 1)}<small>mi</small></span><span class="mut t15">of ${wk.target_lo}–${wk.target_hi}</span></div>${wkbar}
-     <div class="kv"><div><b>${N(wk.runs)}</b><span>runs</span></div><div><b>${N(wk.long_mi, 1)}</b><span>longest, mi</span></div><div><b>${N(wk.gain_ft)}</b><span>climb, ft</span></div><div><b>${wk.strength_n} of ${wk.lifts_target}</b><span>lifts</span></div></div>
+     <div class="kv"><div><b>${N(wk.runs)}</b><span>runs</span></div><div><b>${N(wk.long_mi, 1)}</b><span>longest, mi</span></div><div><b>${N(wk.gain_ft)}</b><span>climb, ft</span></div><div><b>${wk.strength_n}${wk.lifts_target ? ` of ${wk.lifts_target}` : ''}</b><span>lifts</span></div></div>
      <div style="margin-top:20px"><div class="days">${W.map(d => { const past = d.date < DD || (d.date === DD && d.done);
       return `<button class="day ${d.date === TODAY ? 'today' : ''}" data-open="day:${d.date}"><b>${DOW[pd(d.date).getDay()]} ${pd(d.date).getDate()}</b>${d.run_mi ? `<span class="m">${fmt(d.run_mi, 1)}</span><span class="mut">mi</span>` : d.planned_mi && !past ? `<span class="m">${fmt(d.planned_mi, 0)}</span><span class="mut">mi</span>` : ''}<span class="${past ? '' : 'mut'}">${d.done ? esc(d.run_mi ? d.done.replace(/Run [\d.]+ mi,?\s*/, '') : d.done) : d.planned ? esc(d.planned) : 'Rest'}</span></button>`; }).join('')}</div></div>`,
      `<button class="mbtn" data-open="report"><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><ellipse cx="12" cy="12" rx="10" ry="4" transform="rotate(-20 12 12)"/></svg>Weekly report</button>`, 's3 plan', chip(wk.mi > wk.target_hi ? 'Over target' : wk.mi >= wk.target_lo ? 'On track' : 'Under target', 'wkdays'));
@@ -823,12 +824,12 @@ function todayMission(v, plan) {
   let saved = {}; try { saved = JSON.parse(store.get('chk:' + TODAY) || '{}'); } catch (e) {}
   const wo = DATA.workout && DATA.workout.date === TODAY ? DATA.workout : null, ticks = items.slice(wo ? 1 : 0);
   const guard = wo && wo.guard && !/^none/i.test(wo.guard) ? wo.guard : '';
-  const chk = card(`Today's mission`, `${wo ? `<div class="msn"><p class="eyebrow">${esc(plan ? plan.phase + ' week' : '')}</p><b>${esc(wo.title)}</b><span>${esc(wo.detail || '')}</span>
+  const chk = card(`Today's mission`, `${wo ? `<div class="msn"><p class="eyebrow">${esc(plan ? / week$/i.test(plan.phase || '') ? plan.phase : plan.phase + ' week' : '')}</p><b>${esc(wo.title)}</b><span>${esc(wo.detail || '')}</span>
        ${wo.strength ? `<div class="msl"><span class="mut">Lift</span>${esc(wo.strength)}</div>` : ''}
        ${guard ? `<div class="msl warn"><span>Guard</span>${esc(guard)}</div>` : ''}
 </div>` : ''}
      <ul class="chk">${ticks.map((it, j) => { const i = j + (wo ? 1 : 0); return `<li><label><input type="checkbox" id="chk${i}" data-i="${i}" ${saved[i] ? 'checked' : ''}><span class="b"></span><span class="tx">${esc(it[0])}${it[1] ? `<small>${esc(it[1])}</small>` : ''}</span></label></li>`; }).join('')}</ul>`,
-     '', 's3', `<span class="chip">${wo ? 'Do this' : 'Today'}</span>`);
+     '', 's3', `<span class="chip">${(DATA.week_days.find(d => d.date === TODAY) || {}).done ? 'Trained today' : wo ? 'Do this' : 'Today'}</span>`);
   return chk;
 }
 
@@ -965,9 +966,10 @@ function raceScreen() {
      <div class="mk start" style="left:0"><span>${PREV ? `${esc(PREV.name)}, ${fd(PREV.date)}` : 'Block starts ' + fd(start)}</span></div>${TODAY > start && TODAY < end ? `<div class="mk now" style="left:${pos(TODAY)}%;background:var(--acc)"><span>Today</span></div>` : ''}
      <div class="mk end" style="left:calc(100% - 2px)"><span>${RSHORT}, ${fd(end)}</span></div>${months.map(m => `<div class="mo" style="left:${pos(m)}%">${MON[pd(m).getMonth()]}</div>`).join('')}</div>`;
   const top = Math.max(...P.map(p => Math.max(p.target_hi, p.actual_mi || 0)), DATA.week.mi) * 1.08;
-  const tlCard = card('The block', tl + `<div class="mc" style="margin-top:10px">${P.map((p, i) => { const act = p.actual_mi != null ? p.actual_mi : i === curIdx ? DATA.week.mi : null;
+  const every = Math.ceil(P.length / 20), show = i => (P.length - 1 - i) % every === 0; // long plans: label every other week
+  const tlCard = card('The block', tl + `<div class="mc${P.length > 12 ? ' many' : ''}" style="margin-top:10px;grid-template-columns:repeat(${P.length},minmax(0,1fr))">${P.map((p, i) => { const act = p.actual_mi != null ? p.actual_mi : i === curIdx ? DATA.week.mi : null;
       return `<button class="w ${i === curIdx ? 'now' : ''}" data-open="wk:${i}" data-tip="${esc(wtip(p))}${act != null ? '|Done ' + fmt(act, 1) + ' mi' : ''}"><div class="rgb" style="height:${p.target_hi / top * 100}%"></div><div class="bnd" style="bottom:${p.target_lo / top * 100}%;height:${(p.target_hi - p.target_lo) / top * 100}%"></div>
-      <div class="lrn" style="bottom:calc(${Math.max(p.target_hi, act || 0) / top * 100}% + 4px)">${p.long_hi ? (p.phase === 'Race week' ? fmt(GL.distance_mi, 0) : fmt(p.long_hi, 0)) : ''}</div>${act != null ? `<div class="act" style="height:${act / top * 100}%;animation-delay:${i * 50}ms"></div>` : ''}<span class="lab">${fd(p.week_end).split(' ')[1]}</span></button>`; }).join('')}</div>
+      <div class="lrn" style="bottom:calc(${Math.max(p.target_hi, act || 0) / top * 100}% + 4px)">${p.long_hi && show(i) ? (p.phase === 'Race week' ? fmt(GL.distance_mi, 0) : fmt(p.long_hi, 0)) : ''}</div>${act != null ? `<div class="act" style="height:${act / top * 100}%;animation-delay:${i * 50}ms"></div>` : ''}<span class="lab">${show(i) ? fd(p.week_end).split(' ')[1] : ''}</span></button>`; }).join('')}</div>
      <div class="lg" style="margin-top:34px"><span><i style="background:color-mix(in srgb,var(--ink) 30%,transparent)"></i>Target range</span><span><i style="background:var(--acc)"></i>Miles done</span><span>Top: long run, mi</span></div>`, `<p class="src">Plan ${SETON}. Miles done: derived in part from Garmin device data · ${DEV}</p>`, 's3');
   const Z = DATA.zones, f = Z.floors, edges = [...f, Z.max + 1], zmin = f[0], zmax = Z.max;
   const zoneCard = card('Zones', `${f.map((lo, i) => `<div class="zr"><b style="font-weight:600">Z${i + 1}</b><div class="track"><div class="fill" style="left:${(lo - zmin) / (zmax - zmin) * 100}%;width:${(edges[i + 1] - lo) / (zmax - zmin) * 100}%;opacity:${.25 + i * .19}"></div></div><span class="t15">${lo}–${edges[i + 1] - 1} bpm</span></div>`).join('')}
@@ -1056,7 +1058,7 @@ function initGalaxy() {
   const ctx = cv.getContext('2d'), RING = {run: .9, lift: .66, ride: .45, swim: .27}, t0 = pd(U[0].d).getTime(), t1 = pd(DD).getTime() + 864e5;
   let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
   const mx = {run: Math.max(1, ...U.filter(u => u.s === 'run').map(u => u.mi || 0)), lift: Math.max(1, ...U.filter(u => u.s === 'lift').map(u => u.vol || 0)), ride: Math.max(1, ...U.filter(u => u.s === 'ride').map(u => u.mi || 0)), swim: Math.max(1, ...U.filter(u => u.s === 'swim').map(u => u.yd || 0))};
-  GX.nodes = U.map((u, i) => { const mag = (u.s === 'lift' ? u.vol : u.s === 'swim' ? u.yd : u.mi) / mx[u.s] || 0;
+  GX.nodes = U.map((u, i) => { const mag = (u.s === 'lift' ? u.vol ?? mx.lift * .4 : u.s === 'swim' ? u.yd : u.mi) / mx[u.s] || 0;
     return {i, u, a: (pd(u.d).getTime() - t0) / (t1 - t0) * Math.PI * 2, r: RING[u.s] + (rnd() - .5) * .09, z: 1.8 + Math.sqrt(mag) * 4.2 + (u.pr || u.race ? 2.5 : 0), ph: rnd() * 6.28, t: pd(u.d).getTime(), x: 0, y: 0}; });
   const bgStars = Array.from({length: 90}, () => [rnd(), rnd(), rnd() * 1.1 + .3, rnd() * 6.28]);
   let W = 0, Hh = 0, dpr = 1, col = {}, last = performance.now();
