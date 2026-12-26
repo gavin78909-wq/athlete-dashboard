@@ -4,6 +4,18 @@ This repository turns one person's Garmin data into a glass-style training dashb
 Race and Me tabs (Me holds the profile, the galaxy map and the data sources). The person you are talking to owns this copy. Set it up for them, then keep it
 fresh every day. If they ask for the iPhone widgets too, do step 9.
 
+## What the page shows
+
+- **Today:** readiness score out of 100 with each signal orbiting it as a colored dot, today's mission, this week, sleep, latest run.
+- **Health:** sleep, HRV, resting heart rate, stress and Body Battery, steps, load.
+- **Train:** the week plan, the latest run with its route and heart rate zones, hybrid load (runs and lifts together),
+  fitness and fatigue, a weekly report picture to save, estimated race times, personal records, lifting.
+- **Race:** countdown, race trajectory, race readiness, the plan week by week, course facts, past races.
+- **Me:** profile, a galaxy map of every session, where the data comes from.
+
+A card only shows when its data exists. The page works with little data: a new watch, no races, no lifting, no
+sleep tracking, or rides and walks instead of runs. The runs, plan and race cards are built for running.
+
 ## What is here
 
 - `tools/template.html`: the whole page. `/*DATA*/null` is replaced by the data at build time.
@@ -35,29 +47,41 @@ fresh every day. If they ask for the iPhone widgets too, do step 9.
 
 Ask one short question at a time, and skip anything they already told you.
 
-1. **Interview.** Get: their time zone; the goal race (name, date, distance in miles, place, start time, and up to
+1. **Interview.** Get: their first name (for the page title); their time zone; the goal race (name, date, distance in miles, place, start time, and up to
    five short facts such as loops, aid stations or cutoffs); their most recent race, if any (name, date, result,
    distance); how many days a week they can train and roughly how many miles a week they run now; whether they log
    lifts in an app that Claude can read through a connector; and what time the daily refresh should run.
    No goal race? Use a 12-week "Fitness block" ending on a Saturday 12 weeks out, with its distance set to their
-   longest recent run, and say so.
+   longest recent run, leave `facts` empty and set `previous_race` to `null`, and say so. If they mostly ride, swim or walk, tell them the
+   plan counts running miles, and set `lo`, `hi`, `long_lo` and `long_hi` to 0 if they don't run at all.
 2. **Garmin access.** The refresh needs a Garmin Connect personal API key in the environment variable
    `GARMIN_API_KEY`, and network access to `personal.connectapi.garmin.com`.
    - Call `read_documentation` with topic `environment.secrets` and help them add `GARMIN_API_KEY` in this
-     environment's settings themselves (they create the key on connect.garmin.com, Personal API Key page). They
-     must never paste it in chat.
+     environment's settings themselves. They must never paste it in chat. They make the key on a computer: sign in at
+     connect.garmin.com, open the Personal API Key page, create a key, and copy it right away, because Garmin
+     shows it once. If Garmin asks how long the key should last, suggest one year. When it runs out the page stops
+     updating, so tell them they will need to make a new one then. Garmin emails a reminder about a week before.
+   - A session that is already open may not see a newly saved key. If `GARMIN_API_KEY` is still empty after they
+     say it is saved, tell them to start a new session on this repository and send the same setup message.
+     Save their interview answers first by writing `tools/config.json` (step 3), committing and pushing it, and
+     in the new session use that file instead of asking again.
    - If a request to that host is refused by the network proxy, call `get_environment`, then propose adding
      exactly `personal.connectapi.garmin.com` with `update_environment`.
 3. **Write `tools/config.json`** in the shape of `config.example.json`:
+   - `title`: `"<First name>'s training dashboard"`.
    - `plan`: one row per week, weeks run Sunday to Saturday, `week_end` is the Saturday. The first row is the
      current week; the last row is the week that contains race day, with phase `"Race week"` and
      `long_lo`/`long_hi` set to the race distance. Phases the planner understands: `Recover`, `Base`, `Build`,
      `Absorb`, `Peak`, `Taper`, `Race week`. Build sensibly from their current mileage (about 10% a week at most,
      a cut-back week every third or fourth week, two to three weeks of taper). Say what you based it on.
+     If setup happens midweek, set the first week's miles to what they have already run this week plus what fits in the
+     days left. `strength` is a short text and `lifts` the number of lifting days (0 if they don't lift).
    - `places`: optional latitude bands that name where runs happen, e.g. `[[40.4, 41.0, "NYC area"]]`.
    - `lift_log`: `null` unless they have a lifting app connector. If they do, set
      `{"name": "<app name>", "source_line": "<app name>", "about": "<one phrase>"}`.
-   - `set_on`: today's date. `locked`: `false`.
+   - `goal.set_on`: today's date. `locked`: `false`.
+   - Profile photo (optional): if they give you one, save it as `tools/me.jpg`, square, about 400 px,
+     and commit it only if their repository is private. Without it the page shows a plain icon.
 4. **Lifting data (optional).** Before each refresh, read their workouts through the connector and save them to
    `$DASH_WORK/po_workouts.json` as `{"items": [...]}`, newest first, each item
    `{"date": "YYYY-MM-DD", "name": "...", "exercises": [{"name": "...", "category": "Chest|Back|Shoulders|Biceps|Triceps|Legs|Glutes|Core|...", "equipment": "...", "sets": [{"weight": 135, "reps": 8, "label": "warmup|working"}]}]}`.
@@ -66,13 +90,15 @@ Ask one short question at a time, and skip anything they already told you.
    a few minutes while it downloads a year of activities). On a Garmin 401/403 at the token step the key is wrong
    or expired: say so plainly. Look at the result before publishing: open `dashboard.html` with Playwright at
    1440 and 400 px wide, check every screen (`#today #health #workouts #race #me`) for errors.
+   A new watch needs about 30 nights before HRV and resting heart rate can be compared with what is normal for them.
+   Until then the page says it is still learning. Tell them that instead of calling it an error.
 6. **Publish** `dashboard.html` as a private Claude artifact, with the photos as supporting files:
    `files` = every file in `bg/` at the same path (`bg/nyc.jpg`, `bg/nyc-t.jpg`, ...). Note the artifact URL.
-7. **Save the setup.** Commit `tools/config.json` and push, so later sessions have it. Nothing else.
+7. **Save the setup.** Commit `tools/config.json` (and `tools/me.jpg`, if used) and push, so later sessions have it. Nothing else.
 8. **Daily refresh.** Create a scheduled task (`create_trigger`, firing into this session) at the time they chose,
    in their time zone. Its prompt: pull this repository; if a lifting connector is set up, save the workouts as in
    step 4; run `OUTPUT=plain bash tools/refresh.sh`; if it fails, change nothing and report the error in one line;
-   otherwise republish `dashboard.html` to the same artifact URL (pass `url`) and reply with two lines: the
+   otherwise republish `dashboard.html` to the same artifact URL and reply with two lines: the
    readiness verdict and this week's miles against target.
 9. **iPhone widgets** (if they want them and have an iPhone with iOS 26.4 or later and the Claude app). Run
    `python3 tools/widget_data.py $DASH_WORK/data.json $DASH_WORK/widget/data.json`: it writes the readiness file
@@ -89,6 +115,16 @@ Ask one short question at a time, and skip anything they already told you.
    `url`, `file_path` the data.json and `root` its folder). Never commit the widget data files.
 10. **Tell them** what's on each screen in a few lines, where the artifact is, that it refreshes daily, and that
    the Customize button changes the style and background (their own photo works too).
+
+## What this copy can't include
+
+Say this plainly if they compare it with the demo or with someone else's page:
+
+- Their numbers will differ, and cards for data they don't have stay hidden.
+- Lifting cards need a lifting app that Claude can read. Lifts tracked only on the watch count as sessions,
+  without weights.
+- The page route is a line without a street map behind it, because the map would show where they run.
+- Scores, race times and trajectory are estimates from their own data, not medical advice.
 
 ## Changing things later
 

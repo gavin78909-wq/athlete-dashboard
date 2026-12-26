@@ -23,9 +23,9 @@ const gate = `
 .lock form{width:min(100%,380px);background:var(--card);border:1px solid var(--cb);border-radius:var(--rad);-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur);box-shadow:var(--sh);padding:30px 24px;animation:rise .6s cubic-bezier(.2,.7,.2,1) backwards}
 :root[data-style=editorial] .lock form{background:#fff;border-radius:4px;padding:30px 24px}
 .lock h1{font-size:34px;margin:0 0 6px}.lock p{color:var(--mut);font-size:15px;margin:0 0 18px}
-.lock input{width:100%;height:46px;border-radius:23px;border:1px solid var(--cb);background:var(--soft);color:var(--ink);font:500 16px Manrope,sans-serif;padding:0 18px}
+.lock input{width:100%;height:46px;border-radius:23px;border:1px solid var(--cb);background:var(--soft);color:var(--ink);font:500 16px var(--f);padding:0 18px}
 .lock input:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
-.lock button{margin-top:12px;width:100%;height:44px;border-radius:22px;border:0;background:var(--btn);color:var(--btnink);font:600 16px Manrope,sans-serif;cursor:pointer;text-align:center;transition:transform .15s}
+.lock button{margin-top:12px;width:100%;height:44px;border-radius:22px;border:0;background:var(--btn);color:var(--btnink);font:600 16px var(--f);cursor:pointer;text-align:center;transition:transform .15s}
 .lock button:active{transform:scale(.97)}
 .lock label{display:flex;gap:10px;align-items:center;margin-top:14px;font-size:15px;color:var(--mut);min-height:44px}
 .lock label input{width:20px;height:20px;accent-color:var(--acc)}

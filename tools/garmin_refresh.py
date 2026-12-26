@@ -35,9 +35,13 @@ SCORE_LONG_REF_MI = CFG.get("score_long_ref_mi") or max(13.1, min(GOAL["distance
 BASE = "https://personal.connectapi.garmin.com"
 # -------------------------------------------------------------------- API
 def token():
-    key = os.environ["GARMIN_API_KEY"]
+    key = os.environ.get("GARMIN_API_KEY") or sys.exit("GARMIN_API_KEY is not set: add your Garmin Connect personal API key to this environment.")
     req = urllib.request.Request(BASE + "/personalapitoken-service/personal-api/personal-api-key/token", method="POST", headers={"Authorization": f"ApiKey {key}"})
-    with urllib.request.urlopen(req, timeout=60) as r: return r.read().decode().strip()
+    try:
+        with urllib.request.urlopen(req, timeout=60) as r: return r.read().decode().strip()
+    except urllib.error.HTTPError as e:
+        if e.code in (401, 403): sys.exit(f"Garmin refused the API key (HTTP {e.code}): it is wrong or expired. Create a new one on connect.garmin.com.")
+        raise
 TOKEN = token()
 def get(path, params=None, raw=False, cache=True):
     url = BASE + path + ("?" + urllib.parse.urlencode(params) if params else "")
@@ -50,6 +54,9 @@ def get(path, params=None, raw=False, cache=True):
         except urllib.error.HTTPError as e:
             if e.code in (429, 500, 502, 503) and i < 4: time.sleep(5 * 2 ** i); continue
             raise RuntimeError(f"HTTP {e.code} {path}: {e.read()[:200]!r}")
+        except (urllib.error.URLError, ConnectionError, TimeoutError):   # a dropped connection, not an answer from Garmin
+            if i == 4: raise
+            time.sleep(5 * 2 ** i)
     if raw: open(f, "wb").write(body); return body
     data = json.loads(body) if body else None
     json.dump(data, open(f, "w")); return data
@@ -77,9 +84,15 @@ def fetch():
     return acts, hrv, daily, sleep, zones
 
 # -------------------------------------------------------------------- FIT files
-FIT_TYPES = {"running", "treadmill_running", "trail_running", "cycling", "indoor_cycling", "road_biking", "virtual_ride", "lap_swimming", "open_water_swimming"}
+RUN_TYPES = {"running", "treadmill_running", "trail_running", "track_running", "street_running", "indoor_running", "virtual_run", "ultra_run"}
+RIDE_TYPES = {"cycling", "indoor_cycling", "road_biking", "virtual_ride", "gravel_cycling", "mountain_biking", "cyclocross", "track_cycling"}
+FIT_TYPES = RUN_TYPES | RIDE_TYPES | {"lap_swimming", "open_water_swimming"}
 COLS = ["timestamp", "distance", "enhanced_speed", "heart_rate", "enhanced_altitude", "power", "temperature"]
 def fit_one(a):
+    """Saves one activity's records. Some activities have no readable FIT file (typed in by hand, imported): they keep their summary numbers only."""
+    try: _fit_one(a)
+    except (RuntimeError, zipfile.BadZipFile, IndexError, KeyError, ValueError) as e: print(f"activity {a['activityId']}: no FIT detail ({e.__class__.__name__}: {str(e)[:80]})", file=sys.stderr)
+def _fit_one(a):
     aid = a["activityId"]; out = os.path.join(SERIES, f"{aid}.json")
     if os.path.exists(out): return
     raw = get(f"/download-service/files/activity/{aid}", raw=True)
@@ -100,9 +113,10 @@ def series(aid):
 def grade_adjust(spd, g):
     g = np.clip(g, -0.25, 0.25); c = 155.4*g**5 - 30.4*g**4 - 43.3*g**3 + 46.3*g**2 + 19.5*g + 3.6   # Minetti cost curve, flat = 3.6
     return spd * c / 3.6
+def miles(a): return a["distance"]/1609.344 if a.get("distance") else None
 def run_metrics(a, EASY, HARD):
     r = dict(id=a["activityId"], date=a["startTimeLocal"][:10], start=a["startTimeLocal"], type=a["activityType"]["typeKey"],
-        dist_mi=a["distance"]/1609.344, moving_min=(a.get("movingDuration") or a["duration"])/60, avg_hr=a.get("averageHR"),
+        dist_mi=miles(a), moving_min=(a.get("movingDuration") or a.get("duration") or 0)/60, avg_hr=a.get("averageHR"),
         gain_ft=(a.get("elevationGain") or 0)*3.28084, load=a.get("activityTrainingLoad"), te_ana=a.get("anaerobicTrainingEffect"),
         gap_mps=a.get("avgGradeAdjustedSpeed"), spd_mps=a.get("averageSpeed"), lat=a.get("startLatitude"), lon=a.get("startLongitude"))
     s = series(a["activityId"]); r["vo2"] = s.get("vo2") if s else None
@@ -129,8 +143,8 @@ def run_metrics(a, EASY, HARD):
         r["curve"] = [[int(k*5), round(float(g["heart_rate"].mean()), 1), round(float(26.8224/g["gspd"].mean()), 2)] for k, g in st.groupby(bins) if len(g) > 120]
     return r
 def ride_metrics(a):
-    r = dict(id=a["activityId"], date=a["startTimeLocal"][:10], type=a["activityType"]["typeKey"], dist_mi=a["distance"]/1609.344,
-        moving_min=(a.get("movingDuration") or a["duration"])/60, avg_hr=a.get("averageHR"), avg_power=a.get("avgPower"), np_=a.get("normPower"),
+    r = dict(id=a["activityId"], date=a["startTimeLocal"][:10], type=a["activityType"]["typeKey"], dist_mi=miles(a),
+        moving_min=(a.get("movingDuration") or a.get("duration") or 0)/60, avg_hr=a.get("averageHR"), avg_power=a.get("avgPower"), np_=a.get("normPower"),
         spd_mph=(a.get("averageSpeed") or 0)*2.23694, gain_ft=(a.get("elevationGain") or 0)*3.28084, load=a.get("activityTrainingLoad"))
     s = series(a["activityId"])
     if s and "power" in s["cols"] and "heart_rate" in s["cols"]:
@@ -139,8 +153,8 @@ def ride_metrics(a):
         if len(df) > 1200: r["pw_hr"] = float(df["power"].mean()/df["heart_rate"].mean())
     return r
 def swim_metrics(a):
-    m, mv = a["distance"], a.get("movingDuration") or a["duration"]
-    return dict(id=a["activityId"], date=a["startTimeLocal"][:10], type=a["activityType"]["typeKey"], dist_yd=m*1.09361, moving_min=mv/60,
+    m, mv = a.get("distance"), a.get("movingDuration") or a.get("duration") or 0
+    return dict(id=a["activityId"], date=a["startTimeLocal"][:10], type=a["activityType"]["typeKey"], dist_yd=m*1.09361 if m else None, moving_min=mv/60,
         pace_100yd_s=(mv/(m*1.09361)*100) if m else None, swolf=a.get("averageSwolf"), avg_hr=a.get("averageHR"), load=a.get("activityTrainingLoad"))
 
 # -------------------------------------------------------------------- helpers
@@ -254,7 +268,7 @@ def lift_kind(a):
     return best if score[best] > 0 and list(score.values()).count(score[best]) == 1 else "Lift"
 
 def where(lat):
-    if not lat: return "Indoor"
+    if not lat or lat != lat: return "Indoor"
     for lo, hi, name in CFG.get("places") or []:
         if lo < lat < hi: return name
     return "Outdoor"
@@ -269,15 +283,21 @@ def latest():
 def main():
     if "--latest" in sys.argv: return latest()
     acts, hrv, daily, sleep, zones = fetch()
+    if not acts: sys.exit("No activities found on this Garmin account in the last 13 months, so there is nothing to build a dashboard from yet. Record or sync a workout, then run this again.")
     with ThreadPoolExecutor(4) as ex: list(ex.map(fit_one, [a for a in acts if a["activityType"]["typeKey"] in FIT_TYPES]))
-    z = next((z for z in zones if z.get("sport") == "DEFAULT"), zones[0])
-    LTHR, HRMAX = z["lactateThresholdHeartRateUsed"], z["maxHeartRateUsed"]; EASY, HARD = round(0.85 * LTHR), LTHR
+    z = next((z for z in zones or [] if z.get("sport") == "DEFAULT"), (zones or [{}])[0])
+    LTHR, HRMAX = z.get("lactateThresholdHeartRateUsed"), z.get("maxHeartRateUsed")
+    if not HRMAX: sys.exit("Garmin has no max heart rate for this account, so effort can't be scored. Set it in Garmin Connect under heart rate zones, then run this again.")
+    lt_known = bool(LTHR); LTHR = LTHR or round(0.9 * HRMAX)   # no lactate threshold on Garmin yet: 90% of max HR, labeled as an estimate
+    EASY, HARD = round(0.85 * LTHR), LTHR
     T = pd.Timestamp(TODAY)
     # ---------------- runs
-    run_types = {"running", "treadmill_running", "trail_running"}
+    run_types = RUN_TYPES
     R = pd.DataFrame([run_metrics(a, EASY, HARD) for a in acts if a["activityType"]["typeKey"] in run_types])
-    for col in ("gspd_at_140", "decoupling_pct", "hr_drift_bpm", "curve", "temp_watch_c", "easy_min", "mod_min", "hard_min"):
+    for col in ("id", "date", "start", "type", "curve"):
         if col not in R: R[col] = None
+    for col in ("dist_mi", "moving_min", "avg_hr", "gain_ft", "load", "te_ana", "gap_mps", "spd_mps", "lat", "lon", "vo2", "gspd_at_140", "decoupling_pct", "hr_drift_bpm", "temp_watch_c", "easy_min", "mod_min", "hard_min"):
+        R[col] = R[col].astype(float) if col in R else np.nan   # a column can be empty: no runs, no HR strap, no temperature sensor
     R["d"] = pd.to_datetime(R["date"]); R = R.sort_values("start").reset_index(drop=True)
     R["loc"] = R["lat"].map(where); R.loc[R.type == "treadmill_running", "loc"] = "Indoor"
     R["pace_min"] = 26.8224 / R["spd_mps"]; R["gap_min"] = 26.8224 / R["gap_mps"]
@@ -285,7 +305,7 @@ def main():
     R["gain_ft_mi"] = R["gain_ft"] / R["dist_mi"]
     R[["easy_min", "mod_min", "hard_min"]] = R[["easy_min", "mod_min", "hard_min"]].astype(float).fillna(0)
     R["steady_long"] = R["decoupling_pct"].notna() & (R["hard_min"] / R["moving_min"] < 0.05) & (R["type"] != "treadmill_running")
-    R["kind"] = np.select([R.type == "treadmill_running", R.dist_mi >= 10, (R.hard_min >= 8) | (R.te_ana.fillna(0) >= 2), R.avg_hr < EASY], ["Treadmill", "Long", "Hard/tempo", "Easy"], "Moderate")
+    R["kind"] = np.select([R.type == "treadmill_running", R.dist_mi >= 10, (R.hard_min >= 8) | (R.te_ana.fillna(0) >= 2), R.avg_hr < EASY], ["Treadmill", "Long", "Hard/tempo", "Easy"], np.where(R.avg_hr.isna(), "Outdoor", "Moderate"))   # no HR: effort unknown
     Rs = R[R.d >= pd.Timestamp(SHOW_FROM)]
     runs_out = [dict(id=str(x.id), date=x.date, kind=x.kind, loc=x.loc, dist_mi=rd(x.dist_mi), moving_min=rd(x.moving_min, 1), pace=mmss(x.pace_min), pace_min=rd(x.pace_min, 3),
         gap_min=rd(x.gap_min, 3), avg_hr=rd(x.avg_hr, 0), gain_ft_mi=rd(x.gain_ft_mi, 1), temp_watch_c=rd(x.temp_watch_c, 0), pace140_min=rd(x.pace140_min, 3), pace140=mmss(x.pace140_min),
@@ -299,7 +319,7 @@ def main():
     wk = wk.reindex(pd.date_range(wend(pd.Timestamp(SHOW_FROM)), wend(T), freq="W-SAT"), fill_value=0); wk["long_mi"] = wk["long_mi"].fillna(0)
     wk["prior4_avg"] = wk["mi"].shift(1).rolling(4).mean(); wk["acwr"] = wk["mi"] / wk["prior4_avg"]
     wk["long_share"] = np.where(wk["mi"] > 0, wk["long_mi"] / wk["mi"].replace(0, np.nan), np.nan); wk["partial"] = wk.index > T
-    ST = pd.DataFrame([{"d": pd.Timestamp(a["startTimeLocal"][:10]), "min": (a.get("movingDuration") or a["duration"]) / 60, "kind": lift_kind(a), "start": a["startTimeLocal"]}
+    ST = pd.DataFrame([{"d": pd.Timestamp(a["startTimeLocal"][:10]), "min": (a.get("movingDuration") or a.get("duration") or 0) / 60, "kind": lift_kind(a), "start": a["startTimeLocal"]}
                        for a in acts if a["activityType"]["typeKey"] == "strength_training"])
     _gdays = set(ST.d.dt.strftime("%Y-%m-%d")) if len(ST) else set()
     _po_only = [dict(d=pd.Timestamp(w["date"][:10]), min=max(20.0, 2.5 * sum(len(e.get("sets") or []) for e in w.get("exercises") or [])), kind=po_kind(w), start=w["date"][:10] + "T12:00:00")
@@ -316,12 +336,13 @@ def main():
     H = pd.DataFrame(hrv).drop_duplicates("calendarDate") if hrv else pd.DataFrame(columns=["calendarDate"])
     H.index = pd.to_datetime(H["calendarDate"]); H = H.reindex(days)
     Y = pd.DataFrame([{"date": x["calendarDate"], "rhr": (x.get("heartRate") or {}).get("restingValue"), "stress": (x.get("stress") or {}).get("avgLevel"),
-        "steps": ((x.get("movement") or {}).get("steps") or {}).get("value"), "steps_goal": ((x.get("movement") or {}).get("steps") or {}).get("goal")} for x in daily]).drop_duplicates("date")
+        "steps": ((x.get("movement") or {}).get("steps") or {}).get("value"), "steps_goal": ((x.get("movement") or {}).get("steps") or {}).get("goal")} for x in daily], columns=["date", "rhr", "stress", "steps", "steps_goal"]).drop_duplicates("date")
     Y.index = pd.to_datetime(Y["date"]); Y = Y.reindex(days)
-    S = pd.DataFrame(sleep).drop_duplicates("calendarDate"); S.index = pd.to_datetime(S["calendarDate"]); S = S.reindex(days)
-    st_ = pd.to_datetime(S["sleepStartTimestampLocal"], unit="ms"); bed = st_.dt.hour + st_.dt.minute / 60; bed = bed.where(bed >= 12, bed + 24)
+    S = pd.DataFrame(sleep, columns=["calendarDate", "sleepTimeSeconds", "sleepStartTimestampLocal", "sleepScores", "sleepNeed"]).drop_duplicates("calendarDate"); S.index = pd.to_datetime(S["calendarDate"]); S = S.reindex(days)
+    st_ = pd.to_datetime(S["sleepStartTimestampLocal"].astype(float), unit="ms"); bed = st_.dt.hour + st_.dt.minute / 60; bed = bed.where(bed >= 12, bed + 24)
     L = pd.DataFrame([{"date": a["startTimeLocal"][:10], "load": a.get("activityTrainingLoad") or 0} for a in acts])
     load = L.groupby(pd.to_datetime(L["date"]))["load"].sum().reindex(days, fill_value=0)
+    if not any(a.get("activityTrainingLoad") for a in acts): load = load * np.nan   # this watch doesn't compute training load
     D = pd.DataFrame(index=days); g = lambda col, f: col.map(lambda x: f(x) if isinstance(x, dict) else None)
     D["hrv"] = H.get("lastNightAvg"); D["hrv_bl_lo"] = g(H.get("baseline", pd.Series(index=days, dtype=object)), lambda x: x.get("balancedLow")); D["hrv_bl_hi"] = g(H.get("baseline", pd.Series(index=days, dtype=object)), lambda x: x.get("balancedUpper"))
     D = D.astype(float)
@@ -337,7 +358,7 @@ def main():
     Ds = D[D.index >= pd.Timestamp(SHOW_FROM)]
     daily_out = [{"date": f"{i:%Y-%m-%d}", **{k: rd(v, 2) for k, v in row.items()}} for i, row in Ds.iterrows()]
     # ---------------- rides / swims
-    ride_types = {"cycling", "indoor_cycling", "road_biking", "virtual_ride"}; swim_types = {"lap_swimming", "open_water_swimming"}
+    ride_types = RIDE_TYPES; swim_types = {"lap_swimming", "open_water_swimming"}
     RI = pd.DataFrame([ride_metrics(a) for a in acts if a["activityType"]["typeKey"] in ride_types and a["startTimeLocal"][:10] >= str(SHOW_FROM)])
     SW = pd.DataFrame([swim_metrics(a) for a in acts if a["activityType"]["typeKey"] in swim_types and a["startTimeLocal"][:10] >= str(SHOW_FROM)])
     rides_out = [dict(id=str(x.id), date=x.date, type="Indoor" if x.type in ("indoor_cycling", "virtual_ride") else "Outdoor", dist_mi=rd(x.dist_mi, 1), moving_min=rd(x.moving_min, 0),
@@ -349,45 +370,54 @@ def main():
     o = Rs[(Rs.type != "treadmill_running") & (Rs.moving_min >= 20) & Rs.gap_mps.notna() & Rs.avg_hr.notna()].copy(); o["q"] = o.d.dt.to_period("Q")
     quarters = []
     for q, gq in o.groupby("q"):
-        if len(gq) >= 6:
+        if len(gq) >= 6 and gq.avg_hr.nunique() > 1:
             k = np.polyfit(gq.avg_hr, gq.gap_mps, 1); p150, p165 = 26.8224 / np.polyval(k, 150), 26.8224 / np.polyval(k, 165)
+            if not (0 < p150 < 30 and 0 < p165 < 30): continue   # not a usable fit
             quarters.append(dict(quarter=f"{q.year} Q{q.quarter}", runs=len(gq), pace150_min=rd(p150, 3), pace150=mmss(p150), pace165_min=rd(p165, 3), pace165=mmss(p165), median_temp_c=rd(gq.temp_watch_c.median(), 0)))
 
     # ================= readiness (rule documented on the Method tab)
     last = D.dropna(subset=["hrv"]).index.max(); t = D.loc[T]
     l3 = D.loc[T - pd.Timedelta(days=2):T]
     hrv3, rhr3, sl3 = l3.hrv.mean(), l3.rhr.mean(), l3.sleep_h.mean()
-    bl_lo, bl_hi = D.hrv_bl_lo.loc[:T].dropna().iloc[-1], D.hrv_bl_hi.loc[:T].dropna().iloc[-1]
-    base_hrv, sd_hrv = D.hrv_base60.loc[:T].dropna().iloc[-1], D.hrv_sd60.loc[:T].dropna().iloc[-1]
-    base_rhr, sd_rhr = D.rhr_base60.loc[:T].dropna().iloc[-1], D.rhr_sd60.loc[:T].dropna().iloc[-1]
-    need = D.sleep_need_h.loc[:T].dropna().iloc[-1] if D.sleep_need_h.loc[:T].notna().any() else 8.0
+    def latest_of(col, default=np.nan): v_ = col.loc[:T].dropna(); return v_.iloc[-1] if len(v_) else default   # NaN: no baseline yet (new watch, or not worn at night)
+    bl_lo, bl_hi = latest_of(D.hrv_bl_lo), latest_of(D.hrv_bl_hi)
+    base_hrv, sd_hrv = latest_of(D.hrv_base60), latest_of(D.hrv_sd60)
+    base_rhr, sd_rhr = latest_of(D.rhr_base60), latest_of(D.rhr_sd60)
+    need_known = D.sleep_need_h.loc[:T].notna().any(); need = latest_of(D.sleep_need_h, 8.0)
     below = 0
     for v in D.hrv.loc[:T].dropna()[::-1]:
         if v < bl_lo: below += 1
         else: break
-    sig = []
+    sig, body = [], 0   # body: recovery signals (HRV, resting HR, sleep) that could be scored
     if np.isfinite(hrv3):
         hz = (hrv3 - base_hrv) / sd_hrv
-        h_last = D.hrv.get(T); rebound = h_last is not None and np.isfinite(h_last) and h_last >= bl_lo and (h_last - base_hrv) / sd_hrv >= -1
+        h_last = D.hrv.get(T); rebound = h_last is not None and np.isfinite(h_last) and h_last >= bl_lo and not (h_last - base_hrv) / sd_hrv < -1
         s = "caution" if (hrv3 < bl_lo or hz < -1) and not rebound else ("good" if hz >= -0.5 else "neutral")
-        sig.append(dict(item="HRV, 3 nights", value=f"{hrv3:.0f} ms", baseline=f"avg {base_hrv:.0f} · normal {bl_lo:.0f}–{bl_hi:.0f}", status=s, basis="Measured",
-            note=f"{hz:+.1f} SD vs your 60-day baseline; {'inside' if bl_lo <= hrv3 <= bl_hi else 'below' if hrv3 < bl_lo else 'above'} Garmin's balanced band." + (f" {below} nights in a row below the band." if below >= 2 else "")))
-    else: sig.append(dict(item="HRV, 3 nights", value="No data", baseline=f"{base_hrv:.0f} ms 60-day mean", status="neutral", basis="Measured", note=f"No HRV recorded in the last 3 nights; last reading {nice_date(last)}."))
+        body += bool(np.isfinite(hz) or np.isfinite(bl_lo))
+        sig.append(dict(item="HRV, 3 nights", value=f"{hrv3:.0f} ms", status=s, basis="Measured",
+            baseline=" · ".join(([f"avg {base_hrv:.0f}"] if np.isfinite(base_hrv) else []) + ([f"normal {bl_lo:.0f}–{bl_hi:.0f}"] if np.isfinite(bl_lo) else [])) or "no baseline yet",
+            note="; ".join(([f"{hz:+.1f} SD vs your 60-day baseline"] if np.isfinite(hz) else [f"{int(D.hrv.notna().sum())} nights recorded so far, 30 needed for your own baseline"])
+                + ([f"{'inside' if bl_lo <= hrv3 <= bl_hi else 'below' if hrv3 < bl_lo else 'above'} Garmin's balanced band"] if np.isfinite(bl_lo) else [])) + "." + (f" {below} nights in a row below the band." if below >= 2 else "")))
+    elif pd.notna(last): sig.append(dict(item="HRV, 3 nights", value="No data", baseline=f"{base_hrv:.0f} ms 60-day mean" if np.isfinite(base_hrv) else "no baseline yet", status="neutral", basis="Measured", note=f"No HRV recorded in the last 3 nights; last reading {nice_date(last)}."))
     if np.isfinite(rhr3):
         rz = (rhr3 - base_rhr) / sd_rhr
         r_last = D.rhr.get(T); r_ok = r_last is not None and np.isfinite(r_last) and r_last - base_rhr < 3
         s = "caution" if (rz > 1.5 or rhr3 - base_rhr >= 3) and not r_ok else ("good" if rz <= 0.5 else "neutral")
-        sig.append(dict(item="Resting HR, 3 days", value=f"{rhr3:.0f} bpm", baseline=f"avg {base_rhr:.0f}", status=s, basis="Measured", note=f"{rhr3 - base_rhr:+.1f} bpm vs baseline ({rz:+.1f} SD). Lower is fresher."))
+        body += bool(np.isfinite(rz))
+        sig.append(dict(item="Resting HR, 3 days", value=f"{rhr3:.0f} bpm", baseline=f"avg {base_rhr:.0f}" if np.isfinite(rz) else "no baseline yet", status=s, basis="Measured",
+            note=f"{rhr3 - base_rhr:+.1f} bpm vs baseline ({rz:+.1f} SD). Lower is fresher." if np.isfinite(rz) else f"{int(D.rhr.notna().sum())} days recorded so far, 30 needed for your own baseline."))
     nights = [f"{v:.1f} h" for v in l3.sleep_h if np.isfinite(v)]
     if nights:
         s_last = D.sleep_h.get(T); slept = s_last is not None and np.isfinite(s_last) and s_last >= need - 1.5
         s = "caution" if sl3 < need - 1.5 and not slept else ("neutral" if sl3 < need - 0.5 else "good")
-        sig.append(dict(item="Sleep, 3 nights", value=f"{sl3:.1f} h avg", baseline=f"need {need:.1f} h", status=s, basis="Measured",
+        body += bool(need_known)
+        sig.append(dict(item="Sleep, 3 nights", value=f"{sl3:.1f} h avg", baseline=f"need {need:.1f} h" if need_known else f"{need:.0f} h guideline", status=s, basis="Measured",
             note=f"Nights: {', '.join(nights)}." + (f" Bedtime varied by {t.bedtime_sd14:.1f} h (SD) over 14 days." if np.isfinite(t.bedtime_sd14) else "")))
-    ratio = t.load_ratio; last_run = R.iloc[-1]; since = (T - last_run.d).days
+    ratio = t.load_ratio; last_run = R.iloc[-1] if len(R) else None; since = (T - last_run.d).days if len(R) else None
     s = "good" if ratio < 1.3 else ("caution" if ratio > 1.5 else "neutral")
-    sig.append(dict(item="Load, 7 days", value=f"{t.load_7d:.0f}", baseline=f"avg {t.load_28d_wk:.0f}/wk", status=s, basis="Garmin metric",
-        note=f"Ratio {ratio:.2f}." + (f" Last run {nice_date(last_run.d)} ({since} days ago)." if since >= 2 else f" Last run {nice_date(last_run.d)}.")))
+    if np.isfinite(ratio) and (T - pd.Timestamp(L["date"].min())).days >= 27:   # the 4-week average needs 4 weeks of history
+        sig.append(dict(item="Load, 7 days", value=f"{t.load_7d:.0f}", baseline=f"avg {t.load_28d_wk:.0f}/wk", status=s, basis="Garmin metric",
+            note=f"Ratio {ratio:.2f}." + ("" if last_run is None else f" Last run {nice_date(last_run.d)} ({since} days ago)." if since >= 2 else f" Last run {nice_date(last_run.d)}.")))
     c = R.dropna(subset=["pace140_min"])
     if len(c):
         lc = c.iloc[-1]; prior = c[(c.d < lc.d) & (c.d >= lc.d - pd.Timedelta(days=60))]
@@ -399,7 +429,7 @@ def main():
             base = f"avg {mmss(similar.pace140_min.median())} (similar temp)"
         else:
             s = "neutral"; base = f"avg {mmss(prior.pace140_min.median()) if len(prior) else '—'}"
-            note = f"Last comparable run {nice_date(lc.d)} at {lc.temp_watch_c:.0f}°C watch temperature, with too few similar-temperature runs to compare, so it isn't scored."
+            note = f"Last comparable run {nice_date(lc.d)}{f' at {lc.temp_watch_c:.0f}°C watch temperature' if pd.notna(lc.temp_watch_c) else ''}, with too few similar-temperature runs to compare, so it isn't scored."
         sig.append(dict(item="Easy-run pace", value=f"{lc.pace140}/mi", baseline=base, status=s, basis="Estimate", note=note))
     cautions = [x["item"] for x in sig if x["status"] == "caution"]; phys = [x for x in cautions if x.startswith(("HRV", "Resting"))]
     if len(cautions) >= 3 or below >= 5: verdict = "Rest"
@@ -411,6 +441,8 @@ def main():
     goodies = [x["item"].split(",")[0] for x in sig if x["status"] == "good"]
     detail = f"Good: {', '.join(goodies) or 'none'} · Caution: {', '.join(c.split(',')[0] for c in cautions) or 'none'}"
     headline = lines[verdict] + (" Sleep is short, so keep it controlled." if verdict == "Push" and any(c.startswith("Sleep") for c in cautions) else "")
+    if not body and verdict == "Push":   # no recovery signal has a baseline or recent data: don't call it a green light
+        verdict = "Maintain"; headline = "Train as planned. Not enough recovery data yet to score readiness."
     verdict_out = [dict(date=f"{T:%Y-%m-%d}", verdict=verdict, good=len(goodies), caution=len(cautions), headline=headline, detail=detail)]
 
     # ================= insights (every number computed here)
@@ -457,7 +489,7 @@ def main():
     mid = Rs[Rs.dist_mi.between(4, 7.5)]; hot = int((mid.avg_hr >= EASY + 8).sum())
     easyruns = Rs[(Rs.dist_mi >= 6) & (Rs.avg_hr < EASY) & Rs.pace140_min.notna()]
     proof = f" Your best low-HR run: {easyruns.loc[easyruns.pace140_min.idxmin()].dist_mi:.0f} mi on {nice_date(easyruns.loc[easyruns.pace140_min.idxmin()].d)} at {easyruns.loc[easyruns.pace140_min.idxmin()].avg_hr:.0f} bpm average, which posted {easyruns.loc[easyruns.pace140_min.idxmin()].pace140}/mi at 135–145 bpm." if len(easyruns) else ""
-    ins.append(dict(id="int1", q="3", area="Intensity distribution", basis="Estimate",
+    if np.isfinite(s90.easy_min): ins.append(dict(id="int1", q="3", area="Intensity distribution", basis="Estimate",
         headline=f"Make easy runs easy: only {s90.easy_min:.0%} of run time is easy" if s90.easy_min < 0.65 else "Intensity balance is on target",
         measured=f"Run time by HR, 12 months: {s12.easy_min:.0%} easy (<{EASY} bpm), {s12.mod_min:.0%} moderate ({EASY}–{HARD - 1}), {s12.hard_min:.0%} hard (≥{HARD}). Last 90 days: {s90.easy_min:.0%} / {s90.mod_min:.0%} / {s90.hard_min:.0%}. {hot} of {len(mid)} runs of 4–7.5 mi averaged ≥{EASY + 8} bpm.",
         comparison="12 months vs last 90 days, against the roughly 75–80% easy that endurance programs commonly target.",
@@ -494,7 +526,7 @@ def main():
             interpretation="Under 5% is the usual marker of solid aerobic endurance. Heat and hills raise drift without meaning fatigue." + (" Some high-drift runs were in cool conditions, which points more toward fatigue or fueling." if len(cool_hi) else ""),
             action="Watch for >5% in cool weather."))
     dd_ = D.copy(); dd_["prev"] = dd_.load.shift(1); big = dd_.prev > dd_.prev.quantile(0.9)
-    ins.append(dict(id="rec1", q="2", area="Sleep", basis="Measured",
+    if Ds.sleep_h.notna().any(): ins.append(dict(id="rec1", q="2", area="Sleep", basis="Measured",
         headline=f"Sleep {Ds.sleep_h.mean():.1f} h vs {Ds.sleep_need_h.mean():.1f} h need: your biggest limiter" if Ds.sleep_h.mean() < need - 1 else "Sleep is close to your need",
         measured=f"12-month average {Ds.sleep_h.mean():.1f} h/night vs Garmin's computed need of {Ds.sleep_need_h.mean():.1f} h. {(Ds.sleep_h < 6).mean():.0%} of nights under 6 h. HRV averaged {dd_.hrv[dd_.sleep_h < 6].mean():.0f} ms after <6 h nights vs {dd_.hrv[dd_.sleep_h >= 7].mean():.0f} ms after ≥7 h nights.",
         comparison="All nights in the last 12 months.", change=f"Last 28 nights averaged {D.sleep_h.iloc[-28:].mean():.1f} h.",
@@ -543,31 +575,33 @@ def main():
     SCd["score"] = SCd[parts].sum(axis=1, min_count=len(parts)).round()
     score_out = [dict(date=f"{i:%Y-%m-%d}", score=int(x.score) if np.isfinite(x.score) else None, **{k: rd(x[k], 0) for k in parts},
         pace150=mmss(26.8224 / x.s150) if x.s150 else None, mpw=rd(x.mpw, 1), long42=rd(x.long42, 1), dec=rd(x.dec, 1)) for i, x in SCd.iterrows()]
-    valid = SCd.dropna(subset=["score"]); now = valid.iloc[-1]
-    ago = lambda n: valid.score.asof(T - pd.Timedelta(days=n)) if len(valid) else np.nan
-    def gain(k):  # points for a realistic next step on each part
-        x = now
-        if k == "engine": return lin(x.s150 * 1.02, 2.0, 4.0, SC[k]) - x.engine, "about 10 s/mi faster at 150 bpm"
-        if k == "base": return lin(x.mpw + 5, 0, 50, SC[k]) - x.base, "+5 mi/week, sustained"
-        if k == "longrun": return lin(x.long42 + 3, 0, SCORE_LONG_REF_MI, SC[k]) - x.longrun, "+3 mi on the long run"
-        return (lin(-(x.dec - 2), -10, 0, SC[k]) - x.durability) if np.isfinite(x.dec) else 0, "2 points less HR drift"
-    names = dict(engine="Engine", base="Aerobic base", longrun="Long run", durability="Durability")
-    raw = dict(engine=f"{mmss(26.8224 / now.s150)}/mi at 150 bpm" if now.s150 else "—", base=f"{now.mpw:.1f} mi/week (fitness avg)", longrun=f"{now.long42:.1f} mi (8 wk)",
-               durability=f"{now.dec:.1f}% drift (recent-weighted)" if np.isfinite(now.dec) else "—")
-    parts_out = []
-    for k in parts:
-        g_, how = gain(k)
-        parts_out.append(dict(part=names[k], points=int(round(now[k])), max=SC[k], value=raw[k], next_step=how, next_gain=int(round(g_ or 0))))
-    best = max(parts_out, key=lambda p_: p_["next_gain"])
-    score_now = [dict(date=f"{T:%Y-%m-%d}", score=int(now.score), max=sum(SC.values()), d7=rd(now.score - ago(7), 0), d28=rd(now.score - ago(28), 0), d365=rd(now.score - valid.score.iloc[0], 0),
-        first_date=f"{valid.index[0]:%Y-%m-%d}", first=int(valid.score.iloc[0]), best=int(valid.score.max()), best_date=f"{valid.score.idxmax():%Y-%m-%d}",
-        tip=f"Fastest gain: {best['part'].lower()}, {best['next_step']} (≈+{best['next_gain']})")]
-    ins.append(dict(id="score1", q="1", area="Run Score", basis="Estimate",
-        headline=f"Run Score {int(now.score):,} ({score_now[0]['d365']:+,.0f} since {short_date(valid.index[0])})",
-        measured="; ".join(f"{p_['part']} {p_['points']:,}/{p_['max']:,}" for p_ in parts_out) + ".",
-        comparison=f"{nice_date(valid.index[0])} vs today.", change=f"{score_now[0]['d28']:+,.0f} in 28 days.",
-        interpretation="Fitness only: pace at 150 bpm, slowly-fading aerobic base, long-run capacity and HR drift. A few rest days barely move it. Not Garmin's Endurance Score.",
-        action=score_now[0]["tip"] + "."))
+    valid = SCd.dropna(subset=["score"]); score_now, parts_out = [], []   # stay empty until all four parts have data (outdoor runs with HR, and a steady run of 60+ min)
+    if len(valid):
+        now = valid.iloc[-1]
+        ago = lambda n: valid.score.asof(T - pd.Timedelta(days=n)) if len(valid) else np.nan
+        def gain(k):  # points for a realistic next step on each part
+            x = now
+            if k == "engine": return lin(x.s150 * 1.02, 2.0, 4.0, SC[k]) - x.engine, "about 10 s/mi faster at 150 bpm"
+            if k == "base": return lin(x.mpw + 5, 0, 50, SC[k]) - x.base, "+5 mi/week, sustained"
+            if k == "longrun": return lin(x.long42 + 3, 0, SCORE_LONG_REF_MI, SC[k]) - x.longrun, "+3 mi on the long run"
+            return (lin(-(x.dec - 2), -10, 0, SC[k]) - x.durability) if np.isfinite(x.dec) else 0, "2 points less HR drift"
+        names = dict(engine="Engine", base="Aerobic base", longrun="Long run", durability="Durability")
+        raw = dict(engine=f"{mmss(26.8224 / now.s150)}/mi at 150 bpm" if now.s150 else "—", base=f"{now.mpw:.1f} mi/week (fitness avg)", longrun=f"{now.long42:.1f} mi (8 wk)",
+                   durability=f"{now.dec:.1f}% drift (recent-weighted)" if np.isfinite(now.dec) else "—")
+        parts_out = []
+        for k in parts:
+            g_, how = gain(k)
+            parts_out.append(dict(part=names[k], points=int(round(now[k])), max=SC[k], value=raw[k], next_step=how, next_gain=int(round(g_ or 0))))
+        best = max(parts_out, key=lambda p_: p_["next_gain"])
+        score_now = [dict(date=f"{T:%Y-%m-%d}", score=int(now.score), max=sum(SC.values()), d7=rd(now.score - ago(7), 0), d28=rd(now.score - ago(28), 0), d365=rd(now.score - valid.score.iloc[0], 0),
+            first_date=f"{valid.index[0]:%Y-%m-%d}", first=int(valid.score.iloc[0]), best=int(valid.score.max()), best_date=f"{valid.score.idxmax():%Y-%m-%d}",
+            tip=f"Fastest gain: {best['part'].lower()}, {best['next_step']} (≈+{best['next_gain']})")]
+        ins.append(dict(id="score1", q="1", area="Run Score", basis="Estimate",
+            headline=f"Run Score {int(now.score):,} ({score_now[0]['d365']:+,.0f} since {short_date(valid.index[0])})",
+            measured="; ".join(f"{p_['part']} {p_['points']:,}/{p_['max']:,}" for p_ in parts_out) + ".",
+            comparison=f"{nice_date(valid.index[0])} vs today.", change=f"{score_now[0]['d28']:+,.0f} in 28 days.",
+            interpretation="Fitness only: pace at 150 bpm, slowly-fading aerobic base, long-run capacity and HR drift. A few rest days barely move it. Not Garmin's Endurance Score.",
+            action=score_now[0]["tip"] + "."))
 
     # ================= goal: race + strength
     race = pd.Timestamp(GOAL["date"]); days_to = (race - T).days
@@ -586,28 +620,30 @@ def main():
             long_target=(f"{GOAL['race']} race" if pw["phase"] == "Race week" else ("No long run" if pw["long_hi"] == 0 else f"{pw['long_lo']}–{pw['long_hi']} mi")), long_lo=pw["long_lo"], long_hi=pw["long_hi"],
             strength=pw["strength"], focus=pw["focus"], actual_mi=act_mi, actual_long=act_long, strength_done=act_str, status=status))
     cur = next((p for p in plan_out if pd.Timestamp(p["week_start"]) <= T <= pd.Timestamp(p["week_end"])), None)
-    six = Rs[Rs.d > T - pd.Timedelta(days=42)]; longest6 = six.dist_mi.max() if len(six) else 0.0
-    longest12 = Rs.dist_mi.max(); peakwk = full.mi.max() if len(full) else 0.0
+    six = Rs[Rs.d > T - pd.Timedelta(days=42)]; longest6 = six.dist_mi.max() if six.dist_mi.notna().any() else 0.0
+    longest12 = Rs.dist_mi.max() if Rs.dist_mi.notna().any() else 0.0; peakwk = full.mi.max() if len(full) else 0.0
     str4 = wk[~wk.partial].tail(4).strength_n.mean() if len(wk[~wk.partial]) else 0.0
     done = [p for p in plan_out if p["status"] in ("On track", "Under", "Over")]; under = [p for p in done if p["status"] == "Under"]
     if days_to < 0: headline = "Race done. Recover, then pick the next goal."
     elif cur: headline = f"{cur['phase']}: {cur['target']}" + (", no long run." if cur["long_hi"] == 0 else f", long run {cur['long_target']}.")
     else: headline = f"{days_to} days to go."
-    pk = max((x for x in PLAN if x["phase"] != "Race week"), key=lambda x: x["long_hi"])
+    build = [x for x in PLAN if x["phase"] != "Race week"] or PLAN   # a plan can be race week alone
+    pk = max(build, key=lambda x: x["long_hi"])
     tip = (f"Ahead of you: the peak long run of {pk['long_lo']}–{pk['long_hi']} mi (week ending {short_date(pk['week_end'])}), the biggest jump in the plan."
-           if longest6 < pk["long_lo"] - 4 else f"Your {longest6:.0f} mi run in the last 6 weeks already covers the peak long run; the new load is weekly volume (peak {max(x['hi'] for x in PLAN if x['phase'] != 'Race week')} mi vs your biggest {peakwk:.0f}).")
+           if longest6 < max(pk["long_lo"] - 4, pk["long_lo"] * 0.75) else f"Your {longest6:.0f} mi run in the last 6 weeks already covers the peak long run; the new load is weekly volume (peak {max(x['hi'] for x in build)} mi vs your biggest {peakwk:.0f}).")
     if under: tip = f"{len(under)} planned week(s) came in under target. Don't make up the miles; drop the extra and keep the long-run progression." 
     goal_out = [dict(race=GOAL["race"], date=GOAL["date"], date_label=nice_date(race), distance_mi=GOAL["distance_mi"], days_to_go=days_to, weeks_to_go=rd(days_to / 7, 1),
         phase=cur["phase"] if cur else ("Recovery" if days_to < 0 else "Pre-plan"), week_target=cur["target"] if cur else None, week_long=cur["long_target"] if cur else None,
         week_actual_mi=cur["actual_mi"] if cur else None, week_focus=cur["focus"] if cur else None, week_strength=cur["strength"] if cur else None,
-        longest_6wk_mi=rd(longest6, 1), longest_12mo_mi=rd(longest12, 1), peak_week_12mo_mi=rd(peakwk, 1), long_pct_of_race=rd(longest6 / GOAL["distance_mi"], 2),
+        longest_6wk_mi=rd(longest6, 1), longest_12mo_mi=rd(longest12, 1), peak_week_12mo_mi=rd(peakwk, 1), long_pct_of_race=rd(longest6 / GOAL["distance_mi"], 2) if GOAL["distance_mi"] else None,
         strength_per_week_4wk=rd(str4, 1), strength_target=GOAL["strength_per_week"], headline=headline, note=tip)]
-    pkw = max((x for x in PLAN if x["phase"] != "Race week"), key=lambda x: x["hi"])
+    of_race = f" ({longest6 / GOAL['distance_mi']:.0%} of race distance)" if GOAL["distance_mi"] else ""
+    pkw = max(build, key=lambda x: x["hi"])
     ins.append(dict(id="goal1", q="3", area=f"{GOAL['race']} goal", basis="Measured",
         headline=(f"{GOAL['race']}: longest recent run {longest6:.0f} mi; peak week {pkw['lo']}–{pkw['hi']} mi, long run {pk['long_lo']}–{pk['long_hi']}"
                   if days_to >= 0 else f"{GOAL['race']} complete"),
-        measured=f"Longest run in the last 6 weeks {longest6:.1f} mi ({longest6 / GOAL['distance_mi']:.0%} of race distance). Longest in 12 months {longest12:.1f} mi; biggest week {peakwk:.1f} mi. Strength: {str4:.1f} sessions/week over the last 4 weeks (target {GOAL['strength_per_week']}).",
-        comparison=f"Against the plan set on {nice_date(GOAL['set_on'])}: {len(done)} planned weeks completed, {len(under)} under target.",
+        measured=f"Longest run in the last 6 weeks {longest6:.1f} mi{of_race}. Longest in 12 months {longest12:.1f} mi; biggest week {peakwk:.1f} mi. Strength: {str4:.1f} sessions/week over the last 4 weeks (target {GOAL['strength_per_week']}).",
+        comparison=f"Against the plan set on {nice_date(GOAL.get('set_on') or T)}: {len(done)} planned weeks completed, {len(under)} under target.",
         change=f"{days_to} days to go." + (f" This week: {cur['phase']}, {cur['target']}." if cur else ""),
         interpretation=f"{PLAN_NOTE}, with a peak week above your biggest so far ({peakwk:.0f} mi). The top of each range is only used on Push days; HRV, resting HR and sleep pull it back automatically.",
         action=(cur["focus"] if cur else "Recover, then pick the next goal.")))
@@ -626,13 +662,13 @@ def main():
     y_load = float(D.load.get(T - pd.Timedelta(days=1), 0) or 0)
     overload = typical > 0 and y_load >= max(150, 1.6 * typical)
     w42 = reg[reg.d > T - pd.Timedelta(days=42)]
-    if len(w42) >= 5:
+    if len(w42) >= 5 and w42.avg_hr.max() - w42.avg_hr.min() >= 10:
         k = np.polyfit(w42.avg_hr, w42.gap_mps, 1); easy_band = f"{mmss(26.8224 / np.polyval(k, EASY - 2))}–{mmss(26.8224 / np.polyval(k, 135))}/mi"
     else: easy_band = "conversational pace"
     push = {"Push": "hi", "Maintain": "mid", "Train easy": "lo", "Rest": "lo"}[verdict]
     def tgt(lo, hi, level): return hi if level == "hi" else ((lo + hi) / 2 if level == "mid" else lo)
     QUAL = {"Build": [f"Hills: 2 mi easy, 6×90 s uphill hard (≥{HARD} bpm), jog down, 2 mi easy", f"Tempo: 2 mi easy, 3×10 min at {HARD - 12}–{HARD - 3} bpm, 2 mi easy"],
-            "Peak": [f"Hills: 2 mi easy, 30 min of hill or bridge repeats at {EASY}–{EASY + 8} bpm (race effort; power-hike the steep parts), 2 mi easy"],
+            "Peak": [f"Hills: 2 mi easy, 30 min of hill repeats at {EASY}–{EASY + 8} bpm (race effort; power-hike the steep parts), 2 mi easy"],
             "Absorb": [f"Race effort: 2 mi easy, 2×2 mi at {EASY}–{EASY + 8} bpm, 1 mi easy"]}
     build_wk = [x["week_end"] for x in PLAN if x["phase"] == "Build"]
     TAPER_T = {6: "easy", 0: "rest", 1: "long", 2: "easy", 3: "easy", 4: "rest", 5: "shakeout"}   # taper week right before a Sunday race: last long run Tuesday, shakeout the day before
@@ -673,7 +709,8 @@ def main():
         return miss, (tgt(pp["long_lo"], pp["long_hi"], level) if miss else 0.0)
     _cl, _cm = carry_from(wk_start - pd.Timedelta(days=7), push)
     wst = new_week(wk_start, push, carry_long=_cl, carry_mi=_cm)
-    up = last_upper; end = pd.Timestamp(PLAN[-1]["week_end"]); d = T
+    longest_4wk = float(run_mi_day[run_mi_day.index > T - pd.Timedelta(days=28)].max() or 0) if (run_mi_day.index > T - pd.Timedelta(days=28)).any() else 0.0
+    up = last_upper; plan_end = pd.Timestamp(PLAN[-1]["week_end"]); end = max(plan_end, wk_start + pd.Timedelta(days=6)); d = T
     _ld = [k_ for k_, v_ in lift_day.items() if v_ == "Legs"]; last_legs = max(_ld) if _ld else pd.Timestamp("2000-01-01")
     while d <= end:
         if d.dayofweek == 6 and d != T:   # new week; a long run missed last week carries to Sunday
@@ -693,6 +730,8 @@ def main():
         lift, recov, note = None, False, None
         # ---- run decision
         if d == race_day: kind, mi = "race", GOAL["distance_mi"]
+        elif d > plan_end: kind, mi, note = "rest", 0, "Your plan has ended: set the next goal."
+        elif p is not None and p["hi"] == 0: kind, mi = "rest", 0   # no running in this week's plan
         elif ph == "Race week" and d < race_day:   # days before a race at the end of the week, counted back from race day
             kind, mi = RACE_WK_PRE.get((race_day - d).days, ("easy", 4))
         elif ph == "Race week": kind, mi = ("rest", 0) if d <= race_day + pd.Timedelta(days=3) else ("easy", 3)
@@ -720,6 +759,7 @@ def main():
                 if per < 2.5 and kind == "easy" and not today and prev["kind"] != "rest": kind, per = "rest", 0
                 mi = (max(float(np.clip(per, 3, 10)) + 1, 5) if kind == "quality" else float(np.clip(per, 3, 10))) if kind != "rest" else 0
                 if after_long: mi = min(mi, 4 if ph != "Peak" else 8)
+                mi = min(mi, max(2.0, round(1.2 * longest_4wk)))   # never a big jump on your longest run of the last 4 weeks
                 if today and verdict == "Train easy": mi = max(3, mi * 0.7)
             else: mi = 0
         if avail == "off" and kind not in ("race",): kind, mi, note = "rest", 0, "Busy day: no training planned."
@@ -768,7 +808,7 @@ def main():
     LIFT_TXT = {"Push": "Push: bench or push-ups, overhead press, dips, lateral raises, triceps.",
                 "Pull": "Pull: pull-ups, rows, face pulls, curls, shrugs.",
                 "Legs": "Legs: squats, Romanian deadlifts, lunges or step-ups, hip thrusts, calf raises.",
-                "Recovery": "Recovery: abs, sauna, stretching, mobility, small accessories."}
+                "Recovery": "Recovery: abs, stretching, mobility, small accessories."}
     light_legs = pw is not None and (pw["phase"] in ("Peak", "Absorb", "Taper") or pw["week_end"] in build_wk[1:])
     if s == "quality":
         bi = build_wk.index(pw["week_end"]) if pw["week_end"] in build_wk else 0
@@ -780,11 +820,11 @@ def main():
     elif s == "done": run_t = f"Run done ({today_mi:.1f} mi)"; detail = "Refuel, stretch, sleep 8 h+."
     else: run_t = None; detail = "No run today." if verdict != "Rest" else "Off. Walk, stretch, sleep."
     lift_t = (lift + (" (light)" if lift == "Legs" and light_legs else "")) if lift else None
-    extras = " + recovery (abs, sauna, stretch)" if recov else ""
+    extras = " + recovery (abs, stretch)" if recov else ""
     if run_t and lift_t: full = f"AM: {run_t} · PM: {lift_t}{extras}"; one = f"{run_t}, then 10 min core"
-    elif run_t: full = f"AM: {run_t}" + (" · PM: recovery (abs, sauna, stretch)" if recov else ""); one = run_t
+    elif run_t: full = f"AM: {run_t}" + (" · PM: recovery (abs, stretch)" if recov else ""); one = run_t
     elif lift_t: full = f"{lift_t}{extras}"; one = lift_t
-    else: full = "Recovery: abs, sauna, stretching" if verdict != "Rest" else "Rest"; one = "Rest, or a 30-minute walk"
+    else: full = "Recovery: abs, stretching" if verdict != "Rest" else "Rest"; one = "Rest, or a 30-minute walk"
     title = (run_t or (lift_t + " day" if lift_t else ("Recovery day" if verdict != "Rest" else "Rest day"))) + (f" + {lift_t.lower()}" if run_t and lift_t else "")
     lt = pw["lifts"] if pw else 0
     strength_txt = (LIFT_TXT[lift] + (" Keep it light; legs are for running this week." if lift == "Legs" and light_legs else "") + f" Lift {w0['lifts'] + 1} of {lt} this week.") if lift else \
@@ -795,11 +835,11 @@ def main():
     week_plan_out = [dict(x, today=(x["date"] == f"{T:%Y-%m-%d}")) for x in plan_days]
     # ================= calendar: what was done (past) + projected plan (future, through race week)
     def act_label(a):
-        k = a["activityType"]["typeKey"]; mi = a["distance"] / 1609.344 if a.get("distance") else 0; mins = (a.get("movingDuration") or a["duration"] or 0) / 60
+        k = a["activityType"]["typeKey"]; mi = a["distance"] / 1609.344 if a.get("distance") else 0; mins = (a.get("movingDuration") or a.get("duration") or 0 or 0) / 60
         hr = f", {a['averageHR']:.0f} bpm" if a.get("averageHR") else ""
-        if k in run_types: return "run", f"Run {mi:.1f} mi, {mmss((a['movingDuration'] or a['duration']) / 60 / mi) if mi else '—'}/mi{hr}"
-        if k in ride_types: return "ride", f"Ride {mi:.1f} mi, {mins:.0f} min{hr}"
-        if k in swim_types: return "swim", f"Swim {a['distance'] * 1.09361:,.0f} yd, {mins:.0f} min"
+        if k in run_types: return "run", f"Run {mi:.1f} mi, {mmss(mins / mi)}/mi{hr}" if mi else f"Run, {mins:.0f} min{hr}"
+        if k in ride_types: return "ride", f"Ride {mi:.1f} mi, {mins:.0f} min{hr}" if mi else f"Ride, {mins:.0f} min{hr}"
+        if k in swim_types: return "swim", f"Swim {a['distance'] * 1.09361:,.0f} yd, {mins:.0f} min" if mi else f"Swim, {mins:.0f} min"
         if k == "strength_training":
             kk = lift_kind(a); return ("recovery" if kk == "Recovery" else "lift"), f"{kk if kk != 'Lift' else 'Strength'} {mins:.0f} min"
         return "other", f"{a['activityType']['typeKey'].replace('_', ' ').capitalize()} {mins:.0f} min"
@@ -812,7 +852,7 @@ def main():
             by_day.setdefault(dd, []).append(("lift", f"{po_kind(w)} · {len(w.get('exercises') or [])} exercises"))
     KLAB = {"easy": "Easy run", "quality": "Quality run", "long": "Long run", "rest": "Rest", "race": f"{GOAL['race']} race", "done": "Run done", "shakeout": "Shakeout"}
     cal_out = []
-    for day in pd.date_range(T - pd.Timedelta(days=120), pd.Timestamp(PLAN[-1]["week_end"])):
+    for day in pd.date_range(T - pd.Timedelta(days=120), end):
         key = f"{day:%Y-%m-%d}"; done = by_day.get(key, []); pl = planned.get(key) if day >= T else None
         ptxt = None
         if pl:
@@ -823,7 +863,7 @@ def main():
         row = D.loc[day] if day in D.index else None
         cal_out.append(dict(date=key, when="past" if day < T else ("today" if day == T else "future"),
             done=" | ".join(x[1] for x in done) if done else None, done_types=",".join(sorted({x[0] for x in done})) if done else None,
-            run_mi=rd(sum(float(x[1].split()[1]) for x in done if x[0] == "run"), 1) if any(x[0] == "run" for x in done) else None,
+            run_mi=rd(sum(float(x[1].split()[1]) for x in done if x[1].startswith("Run ")), 1) if any(x[1].startswith("Run ") for x in done) else None,
             planned=ptxt, planned_kind=pl["kind"] if pl else None, planned_mi=pl.get("miles") if pl else None, planned_lift=pl.get("lift") if pl else None,
             phase=next((x["phase"] for x in PLAN if pd.Timestamp(x["week_end"]) - pd.Timedelta(days=6) <= day <= pd.Timestamp(x["week_end"])), None),
             sleep_h=rd(row.sleep_h, 1) if row is not None else None, hrv=rd(row.hrv, 0) if row is not None else None, rhr=rd(row.rhr, 0) if row is not None else None,
@@ -839,7 +879,7 @@ def main():
         best, bd = min(c_)
         prs.append(dict(event=name, time=secs(best), date=bd, recent=pd.Timestamp(bd) >= RECENT))
         if pd.Timestamp(bd) >= RECENT: hl.append(dict(kind="pr", title=f"{name} PR", value=secs(best), sub=short_date(bd)))
-    lr_ = Rs.loc[Rs.dist_mi.idxmax()] if len(Rs) else None
+    lr_ = Rs.loc[Rs.dist_mi.idxmax()] if Rs.dist_mi.notna().any() else None
     if lr_ is not None:
         prs.append(dict(event="Longest run", time=f"{lr_.dist_mi:.1f} mi", date=lr_.date, recent=lr_.d >= RECENT))
         if lr_.d >= RECENT: hl.append(dict(kind="pr", title="Longest run", value=f"{lr_.dist_mi:.1f} mi", sub=short_date(lr_.d)))
@@ -848,12 +888,12 @@ def main():
         b_ = cp.loc[cp.pace140_min.idxmin()]
         prs.append(dict(event="Easy pace @140 bpm", time=f"{b_.pace140}/mi", date=b_.date, recent=b_.d >= RECENT))
         if b_.d >= RECENT: hl.append(dict(kind="pr", title="Best easy pace", value=f"{b_.pace140}/mi", sub="at 140 bpm · " + short_date(b_.d)))
-    bw = fw.mi.idxmax() if len(fw) else None
+    bw = fw.mi.idxmax() if len(fw) and fw.mi.max() > 0 else None
     if bw is not None:
         prs.append(dict(event="Biggest week", time=f"{fw.mi.max():.1f} mi", date=f"{bw - pd.Timedelta(days=6):%Y-%m-%d}", recent=bw >= RECENT))
         if bw >= RECENT: hl.append(dict(kind="pr", title="Biggest week", value=f"{fw.mi.max():.1f} mi", sub="week of " + short_date(bw - pd.Timedelta(days=6))))
-    if valid.score.idxmax() >= RECENT: hl.append(dict(kind="pr", title="Run Score high", value=f"{int(valid.score.max()):,}", sub=short_date(valid.score.idxmax())))
-    d28 = score_now[0]["d28"]
+    if len(valid) and valid.score.idxmax() >= RECENT: hl.append(dict(kind="pr", title="Run Score high", value=f"{int(valid.score.max()):,}", sub=short_date(valid.score.idxmax())))
+    d28 = score_now[0]["d28"] if score_now else None
     if d28 is not None and d28 >= 50: hl.append(dict(kind="up", title="Run Score", value=f"+{int(d28)}", sub="last 28 days"))
     elif d28 is not None and d28 <= -150: hl.append(dict(kind="down", title="Run Score", value=f"{int(d28)}", sub="last 28 days"))
     if len(quarters) >= 2:
@@ -882,7 +922,7 @@ def main():
     steps_out = [dict(date=f"{T:%Y-%m-%d}", today=rd(sd.steps.iloc[-1], 0), yesterday=rd(D.steps.get(T - pd.Timedelta(days=1)), 0),
         avg7=rd(sd.steps_7d.iloc[-1], 0), goal=rd(D.steps_goal.get(T - pd.Timedelta(days=1)), 0), avg30=rd(D.steps.loc[T - pd.Timedelta(days=30):T - pd.Timedelta(days=1)].mean(), 0))]
     meta = [dict(key=k, value=str(val)) for k, val in [("Data through", f"{T:%Y-%m-%d}"), ("Refreshed at", dt.datetime.now(TZ).strftime("%Y-%m-%d %H:%M %Z")), ("History", f"{SHOW_FROM} to {T:%Y-%m-%d}"),
-        ("Max HR (Garmin setting)", f"{HRMAX} bpm"), ("Lactate threshold HR (Garmin)", f"{LTHR} bpm"), ("Easy ceiling used", f"{EASY} bpm (85% of LTHR)"), ("Hard floor used", f"{HARD} bpm (LTHR)"),
+        ("Max HR (Garmin setting)", f"{HRMAX} bpm"), ("Lactate threshold HR (Garmin)" if lt_known else "Lactate threshold HR (estimated: 90% of max HR)", f"{LTHR} bpm"), ("Easy ceiling used", f"{EASY} bpm (85% of LTHR)"), ("Hard floor used", f"{HARD} bpm (LTHR)"),
         ("Runs analyzed", len(runs_out)), ("Rides / swims", f"{len(rides_out)} / {len(swims_out)}"), ("Nights with HRV", int(Ds.hrv.notna().sum()))]]
     out = dict(runs=runs_out, curves=curves, weeks=weeks_out, daily=daily_out, rides=rides_out, swims=swims_out, quarters=quarters, readiness=sig, verdict=verdict_out, insights=ins, settings=meta, goal=goal_out, plan=plan_out, score=score_out, score_now=score_now, score_parts=parts_out, workout=workout_out, week_plan=week_plan_out, steps=steps_out, calendar=cal_out, highlights=hl, prs=prs, **LO)
     for k, rows in out.items(): json.dump(rows, open(os.path.join(OUT, f"{k}.json"), "w"), separators=(",", ":"), allow_nan=False)
