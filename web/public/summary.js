@@ -73,3 +73,27 @@ export function training({ activities }, today) {
     hidden: activities.length > 0 && done.length === 0,
     garmin: done.some(a => /garmin/i.test(`${a.device_name} ${a.source}`)) };
 }
+
+// The last 14 days of one reading, with what is normal for this person around it.
+export function history({ wellness }, field, today) {
+  const by = new Map(wellness.filter(w => w[field] > 0).map(w => [w.id, w[field]]));
+  const days = [];
+  for (let i = 13; i >= 0; i--) { const day = addDays(today, -i); days.push({ day, value: by.get(day) ?? null }); }
+  const latest = days.findLast(d => d.value != null) || null;
+  const now = reading(wellness, field, today);
+  // The same margins `readiness` uses, so a dot outside the band is a day it would have flagged.
+  const margin = now?.usual ? Math.max(now.spread, field === 'hrv' ? now.usual * 0.05 : 3) : null;
+  return { days, latest, usual: now?.usual ?? null, margin };
+}
+
+// How far off the race is, and what recent runs say about it.
+export function race({ activities, race }, today) {
+  const days = Math.round((Date.parse(race.date) - Date.parse(today)) / 864e5);
+  const runs = activities.filter(a => sport(a.type || '') === 'Run' && a.distance && a.moving_time && a.start_date_local.slice(0, 10) <= today);
+  const since = n => runs.filter(a => a.start_date_local.slice(0, 10) > addDays(today, -n));
+  const longest = since(28).sort((a, b) => b.distance - a.distance)[0] || null;
+  // Riegel's formula: time grows a little faster than distance. Runs under 5 km say too little about a race.
+  const finish = since(56).filter(a => a.distance >= 5000)
+    .map(from => ({ from, seconds: from.moving_time * (race.meters / from.distance) ** 1.06 })).sort((a, b) => a.seconds - b.seconds)[0] || null;
+  return { days, longest, covered: longest ? longest.distance / race.meters : 0, finish };
+}

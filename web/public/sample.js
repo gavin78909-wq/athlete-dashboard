@@ -16,5 +16,10 @@ export function sample(today) {
       activities.push({ id: `s${i}`, start_date_local: `${day}T07:10:00`, type: p[0], name: p[1], distance: Math.round(p[2] * grow), moving_time: Math.round(p[3] * grow), average_heartrate: p[4], device_name: null, source: null });
     }
   }
-  return { name: 'Sample athlete', wellness, activities };
+  return {
+    name: 'Sam Sample', email: 'sam@example.com', wellness, activities,
+    connections: ['garmin', 'progressive-overload'],
+    race: { name: 'Spring half marathon', date: addDays(today, 68), meters: 21097.5 },
+    lifts: [{ date: addDays(today, -1), name: 'Legs', exercises: [{ name: 'Back squat', sets: 4, weight: 185, reps: 6 }, { name: 'Romanian deadlift', sets: 3, weight: 155, reps: 8 }, { name: 'Walking lunge', sets: 3, weight: 40, reps: 12 }] }],
+  };
 }

@@ -7,7 +7,7 @@ import { fileURLToPath } from 'node:url';
 import { sample } from './public/sample.js';
 import { iso } from './public/summary.js';
 
-const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.png': 'image/png', '.jpg': 'image/jpeg', '.woff2': 'font/woff2', '.webmanifest': 'application/manifest+json' };
+const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.png': 'image/png', '.svg': 'image/svg+xml', '.jpg': 'image/jpeg', '.woff2': 'font/woff2', '.webmanifest': 'application/manifest+json' };
 const root = fileURLToPath(new URL('./public/', import.meta.url));
 
 function standIn(url) {
