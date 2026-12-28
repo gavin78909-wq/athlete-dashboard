@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { addDays, readiness, training } from '../public/summary.js';
+import { addDays, readiness, training, history, race } from '../public/summary.js';
 
 const TODAY = '2026-12-24';
 const days = (last = {}) => Array.from({ length: 30 }, (_, i) => ({ id: addDays(TODAY, -i), sleepSecs: 7.5 * 3600, hrv: 60 + i % 3, restingHR: 48, ctl: 40, atl: 42, ...(i ? {} : last) }));
@@ -56,4 +56,22 @@ test('notices when every workout is withheld because it came through Strava', ()
 test('date steps survive month ends and clock changes', () => {
   assert.equal(addDays('2026-03-01', -1), '2026-02-28');
   assert.equal(addDays('2026-11-02', -1), '2026-11-01');
+});
+
+test('a 14-day history keeps gaps and flags the same days the verdict would', () => {
+  const wellness = Array.from({ length: 30 }, (_, i) => ({ id: addDays('2026-06-30', -i), restingHR: 50 })).filter(w => w.id !== '2026-06-25');
+  const h = history({ wellness }, 'restingHR', '2026-06-30');
+  assert.equal(h.days.length, 14);
+  assert.equal(h.days.find(d => d.day === '2026-06-25').value, null);
+  assert.deepEqual([h.latest.value, h.usual, h.margin], [50, 50, 3]);
+});
+
+test('race: counts days across a clock change and estimates only from long enough runs', () => {
+  const run = (day, distance, moving_time) => ({ type: 'Run', start_date_local: `${day}T07:00:00`, distance, moving_time });
+  const event = { name: 'Half', date: '2026-03-15', meters: 20000 };
+  const r = race({ race: event, activities: [run('2026-02-28', 10000, 3000), run('2026-02-27', 1000, 180), run('2026-01-20', 15000, 9000)] }, '2026-03-01');
+  assert.equal(r.days, 14);
+  assert.equal(r.covered, 0.5);
+  assert.equal(Math.round(r.finish.seconds), Math.round(3000 * 2 ** 1.06));
+  assert.equal(race({ race: event, activities: [] }, '2026-03-01').finish, null);
 });
