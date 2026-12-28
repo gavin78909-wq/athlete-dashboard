@@ -112,19 +112,23 @@ function healthTab({ data, today }) {
 // ---------- Train ----------
 const workoutRow = (a, today) => `<li><span class="t">${esc(a.name || sport(a.type))}<span class="m">${dayName(a.start_date_local.slice(0, 10), today)}${a.device_name ? ` · ${esc(a.device_name)}` : ''}</span></span><span class="r">${a.distance ? far(a.distance) : hours(a.moving_time || 0)}<span class="m">${[a.distance ? hours(a.moving_time || 0) : '', a.average_heartrate ? `${Math.round(a.average_heartrate)} bpm` : ''].filter(Boolean).join(' · ')}</span></span></li>`;
 
+// Progressive Overload is where lifts come from, so an empty spot for lifts offers it.
+const liftsCard = () => { const a = APPS.find(x => x.id === 'progressive-overload');
+  return `<section class="card lifts"><div class="pair"><img src="${a.logo}" alt="" width="56" height="56"><div><h2>See your lifts here</h2><p class="quiet">Log them in ${a.name}, our free gym app.</p></div></div><button class="btn main" data-do="app" data-app="${a.id}">Add my lifts</button></section>`; };
+
 function trainTab({ data, t, today }) {
-  if (!t.recent.length) return `<section class="card"><h2>No workouts yet</h2><p class="quiet gap">${t.hidden ? 'Yours came in through Strava, and Strava doesn’t let other sites show them. Connect your watch directly instead.' : 'Connect your watch or lifting app and they’ll show up here.'}</p><a class="btn main" href="#profile">Connect an app</a></section>`;
+  if (!t.recent.length) return (data.connections.includes('progressive-overload') ? '' : liftsCard()) + `<section class="card"><h2>No workouts yet</h2><p class="quiet gap">${t.hidden ? 'Yours came in through Strava, and Strava doesn’t let other sites show them. Connect your watch directly instead.' : 'Connect your watch or lifting app and they’ll show up here.'}</p><a class="btn main" href="#profile">Connect an app</a></section>`;
   const { week, usual, weeks } = t, top = Math.max(...weeks.map(w => w.seconds), 1);
   const diff = usual ? week.seconds / usual : null;
   const compare = diff == null ? '' : diff > 1.15 ? 'more than usual' : diff < 0.85 ? 'less than usual' : 'about the same as usual';
-  const lift = data.lifts?.[0];
+  const linked = data.connections.includes('progressive-overload'), lift = linked && data.lifts?.[0];
   return `<section class="card week"><h2>Last 7 days</h2>
     <p class="hero"><span class="num">${hours(week.seconds)}</span><span>${plural(week.count, 'workout')}${compare ? `, ${compare}` : ''}</span></p>
     ${week.count ? `<ul class="rows">${Object.entries(week.sports).sort((a, b) => b[1].seconds - a[1].seconds).map(([name, s]) => `<li><span>${name} × ${s.count}</span><span class="r">${s.meters ? `${far(s.meters)} · ` : ''}${hours(s.seconds)}</span></li>`).join('')}</ul>` : ''}
     <div class="chart"><div class="plot bars" role="group" aria-label="Training time in each of the last 8 weeks" style="--n:8">${weeks.map(w => { const say = `${shortDay(w.from)} to ${shortDay(w.to)}: ${hours(w.seconds)}, ${plural(w.count, 'workout')}`; return `<button data-read="${say}" aria-label="${say}"><i style="height:${w.seconds / top * 100}%"></i></button>`; }).join('')}</div>
     <div class="axis"><span>8 weeks ago</span><span>Now</span></div><p class="read">Tap a bar to see that week.</p></div></section>
     ${lift ? `<section class="card"><h2>Last lift: ${esc(lift.name)}</h2><p class="quiet">${dayName(lift.date, today)} · from Progressive Overload</p>
-      <ul class="rows">${lift.exercises.map(e => `<li><span>${esc(e.name)}</span><span class="r">${plural(e.sets, 'set')} · best ${e.weight} lb × ${e.reps}</span></li>`).join('')}</ul></section>` : ''}
+      <ul class="rows">${lift.exercises.map(e => `<li><span>${esc(e.name)}</span><span class="r">${plural(e.sets, 'set')} · best ${e.weight} lb × ${e.reps}</span></li>`).join('')}</ul></section>` : linked ? '' : liftsCard()}
     <section class="card recent"><h2>Latest workouts</h2><ul>${t.recent.map(a => workoutRow(a, today)).join('')}</ul></section>`;
 }
 
@@ -166,11 +170,16 @@ function profileTab({ data }) {
     ${on.has('garmin') && !shown.isSample ? '<p class="credit">Derived in part from Garmin device data.</p>' : ''}`;
 }
 
-function appSheet(id) {
+// `got` is true once they've gone to get the app: the sheet then waits with Connect as the next step.
+function appSheet(id, got = false) {
   const a = APPS.find(x => x.id === id), on = shown.data.connections.includes(id);
+  // There's no Android app, so Android gets the web version.
+  const store = a.get && (/Android/.test(navigator.userAgent) ? a.get.web : a.get.appStore);
   open(`<img class="big" src="${a.logo}" alt="" width="72" height="72"><h2 id="sheet-title">${a.name}</h2>
-    <p class="quiet">${a.gives}.</p>
+    <p class="quiet">${a.get && !on ? a.get.say : `${a.gives}.`}</p>
     ${on ? `<p class="gap go state">${OK}<span>Connected</span></p><button class="btn" data-do="unlink" data-app="${id}">Disconnect</button>`
+      : a.get && !got ? `<div class="stack"><a class="btn main" href="${store}" target="_blank" rel="noopener" data-do="get" data-app="${id}">Get ${a.name}</a><button class="btn" data-do="link" data-app="${id}">I already have an account</button></div>`
+      : a.get ? `<p class="gap">Made your account? Connect it and your lifts show up here.</p><div class="stack"><button class="btn main" data-do="link" data-app="${id}">Connect</button><a class="btn" href="${store}" target="_blank" rel="noopener">Get ${a.name}</a></div>`
       : a.live ? `<p class="gap">You’ll sign in on ${a.at}’s own page, then come straight back. We never see your password.</p><button class="btn main" data-do="link" data-app="${id}">Continue to ${a.at}</button>`
       : `<p class="gap">This connection isn’t ready yet. We’re working on it.</p><button class="btn" data-do="close">OK</button>`}
     ${shown.isSample && a.live ? '<p class="quiet small">This is the sample, so nothing real gets connected.</p>' : ''}`);
@@ -242,6 +251,7 @@ const actions = {
   unit: b => { unit = b.dataset.unit; save('unit', unit); draw(); },
   race: raceSheet,
   app: b => appSheet(b.dataset.app),
+  get: b => setTimeout(() => appSheet(b.dataset.app, true)), // after the browser has followed the link
   link: b => setLinks(s => s.add(b.dataset.app)),
   unlink: b => setLinks(s => s.delete(b.dataset.app)),
 };
